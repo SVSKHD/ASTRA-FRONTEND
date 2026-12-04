@@ -9,6 +9,7 @@ to the Aureon backend (`SVSKHD/Aureon_agents_Assembler`).
 ```bash
 npm install
 npm run dev                          # mock data, opens on the sign-in screen (any password; "wrong" fails)
+npm run build                        # production build: type-check + tests + vite; talks to Aureon (VITE_ADAPTER=aureon)
 VITE_START_SIGNED_IN=1 npm run dev   # skip sign-in
 VITE_ADAPTER=aureon AUREON_URL=http://localhost:8000 npm run dev   # real Aureon, /api proxied
 npm run type-check
@@ -56,3 +57,33 @@ passkeys, MFA, password reset.
 
 Mocked surfaces are labelled in the UI. See [ARCHITECTURE.md](ARCHITECTURE.md)
 for the code layout and conventions.
+
+## Deploy (Spasta server, next to dev01)
+
+Same pipeline as dev01's `scripts/deploy.sh`, but **separate by default**: releases go to
+`/srv/www/spasta-dev02` with their own lock and state files, so dev01's live site
+(`/srv/www/spasta`, spasta.online) is never touched.
+
+One-time setup on the server:
+
+```bash
+git clone -b dev02 https://github.com/SVSKHD/ASTRA-FRONTEND ~/astra-dev02
+sudo mkdir -p /srv/www/spasta-dev02/releases && sudo chown -R "$USER" /srv/www/spasta-dev02
+sudo cp ~/astra-dev02/deploy/nginx/astra-dev02.conf /etc/nginx/sites-available/
+sudo ln -s /etc/nginx/sites-available/astra-dev02.conf /etc/nginx/sites-enabled/
+sudo certbot --nginx -d dev02.spasta.online     # DNS for dev02.spasta.online must point at the server
+sudo nginx -t && sudo nginx -s reload
+```
+
+Each deploy (pulls `origin/dev02`, builds in `node:22-alpine`, publishes, smoke-checks, rolls back on failure):
+
+```bash
+~/astra-dev02/scripts/deploy.sh            # or --force / --rollback
+```
+
+`/api/` is proxied to Aureon on `127.0.0.1:8000`, the same upstream as dev01, so the
+session and CSRF cookies work on the same origin. To make dev02 the live spasta.online
+instead, stop dev01's deploys and run with `SPASTA_WEB_ROOT=/srv/www/spasta SMOKE_HOST=spasta.online`.
+
+Docker image (any host): `docker build -t astra-workspace .` — serves the SPA on port 80;
+put it behind a proxy that routes `/api/` to Aureon.

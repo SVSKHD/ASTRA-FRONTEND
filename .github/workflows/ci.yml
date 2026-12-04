@@ -1,0 +1,19 @@
+name: CI
+on:
+  push:
+    branches: [dev02]
+  pull_request:
+    branches: [dev02]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build # type-check + tests + vite build
+      - name: Docker image builds
+        run: docker build -t astra-workspace:ci .

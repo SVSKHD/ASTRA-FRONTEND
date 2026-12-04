@@ -6,11 +6,13 @@
   "description": "Astra Workspace v4 — liquid-glass personal productivity workspace (Vue 3 + Pinia + Tailwind) talking to Aureon.",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "npm run verify && vite build",
     "preview": "vite preview",
     "type-check": "vue-tsc -b",
     "test": "vitest run",
-    "api:gen": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts"
+    "api:gen": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts",
+    "verify": "vue-tsc -b && vitest run",
+    "build:only": "vite build"
   },
   "dependencies": {
     "openapi-fetch": "^0.13.8",
@@ -30,5 +32,8 @@
     "vite": "^6.4.6",
     "vitest": "^3.2.7",
     "vue-tsc": "^2.2.12"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

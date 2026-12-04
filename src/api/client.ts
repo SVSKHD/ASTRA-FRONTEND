@@ -181,8 +181,12 @@ export function must<T>(r: { data?: T; error?: unknown; response: Response }): T
   return r.data as T
 }
 
-/** Which adapter family to use. Components never choose; services and stores do. */
-export const useMockAdapters = () => (import.meta.env.VITE_ADAPTER ?? 'mock') !== 'aureon'
+/**
+ * Which adapter family to use. Components never choose; services and stores do.
+ * Production builds talk to Aureon unless VITE_ADAPTER=mock; `npm run dev` and tests use mocks
+ * unless VITE_ADAPTER=aureon.
+ */
+export const useMockAdapters = () => (import.meta.env.VITE_ADAPTER ?? (import.meta.env.PROD ? 'aureon' : 'mock')) !== 'aureon'
 
 /** Small helper for mock latency. */
 export const mockDelay = (ms = 500) => new Promise((r) => setTimeout(r, ms))
