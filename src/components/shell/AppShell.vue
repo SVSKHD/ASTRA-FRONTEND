@@ -18,6 +18,7 @@ import AppTooltip from './AppTooltip.vue'
 import SignInScreen from '@/features/auth/SignInScreen.vue'
 import CosmosBackground from '@/features/bubbles/CosmosBackground.vue'
 import VoiceMini from '@/features/bubbles/VoiceMini.vue'
+import TradingOverlay from '@/features/integrations/TradingOverlay.vue'
 import TodoView from '@/features/todo/TodoView.vue'
 import TodoToolbar from '@/features/todo/TodoToolbar.vue'
 import CalendarView from '@/features/calendar/CalendarView.vue'
@@ -135,6 +136,7 @@ onBeforeUnmount(() => {
         </div>
 
         <DialogHost />
+        <TradingOverlay />
         <AppToast />
         <AppMenu />
         <SignInScreen v-if="auth.ph" />

@@ -24,7 +24,7 @@ export const seedMailSuggestions = (): MailSuggestion[] => F.MSUG() as MailSugge
 /** Follow-up email on the same thread that moves a deadline (supersedes an approved reminder). */
 export const mailDeadlineChange = (approved: MailSuggestion, reminderId: string): MailSuggestion =>
   F.MSUG4(approved, reminderId) as MailSuggestion
-export const makeReminder = F.mkRem as (id: string, title: string, o?: Partial<Reminder> & { rec?: Partial<Reminder['rec']> }) => Reminder
+export const makeReminder = F.mkRem as (id: string, title: string, o?: Omit<Partial<Reminder>, 'rec'> & { rec?: Partial<Reminder['rec']> }) => Reminder
 
 export const HOLIDAYS = F.HOL as Holiday[]
 export const HOLIDAY_ICON = F.HOLI as Record<Holiday['k'], string>

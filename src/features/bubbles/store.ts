@@ -1,15 +1,333 @@
+import { mailApprove } from '@/features/v4/mail'
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import type { BubbleState } from './types'
+import { useActions } from '@/features/actions'
+import { useWorkspace } from '@/stores/workspace'
+import { useSettings } from '@/stores/settings'
+import { useUi } from '@/stores/ui'
+import { useTheme } from '@/stores/theme'
+import { useMail } from '@/stores/mail'
+import { THEMES } from '@/theme/themes'
+import { TODAY, addDays, fmtDate, fmtStamp, fmtTime, nowStamp, relDate } from '@/lib/date'
+import { uid } from '@/lib/util'
+import type { Reminder, Task } from '@/types'
 
-/** Voice conversation with Bubbles. Extended by the Bubbles feature. */
+export type VoiceLang = 'en' | 'te' | 'hi' | 'mx'
+export interface VoiceMsg {
+  key: string
+  who: 'you' | 'bubbles'
+  text: string
+}
+export interface VoiceProposal {
+  items: { i: string; t: string; sub: string }[]
+  run: () => void
+}
+/** Voice conversation with Bubbles (simulated until the voice backend is connected). */
 export interface VoiceSession {
   st: BubbleState
   mode: 'expanded' | 'mini'
-  [k: string]: unknown
+  muted: boolean
+  speaker: boolean
+  /** keyboard input shown */
+  kb: boolean
+  lang: VoiceLang
+  msgs: VoiceMsg[]
+  /** live transcription of what you're saying */
+  partial: string
+  proposal: VoiceProposal | null
+  /** settings panel open */
+  set: boolean
+  /** expressions gallery open */
+  gal: boolean
+  /** position in the sample script */
+  step: number
+  input: string
+}
+export interface VoicePrefs {
+  voice: string
+  speed: number
+  vol: number
+  mode: 'continuous' | 'ptt'
+  transcribe: boolean
+  saveNotes: boolean
+  wake: boolean
+  privacy: boolean
+}
+
+/** Sample scripts the simulated microphone "hears", per language. */
+export const SCR: Partial<Record<VoiceLang, string[]>> = {
+  en: ['What tasks do I have today?', 'Move the trading task to tomorrow and remind me at 9 AM'],
+  te: ['ఈ రోజు నాకు ఏ పనులు ఉన్నాయి?', 'ట్రేడింగ్ టాస్క్‌ని రేపటికి మార్చి, ఉదయం 9 గంటలకు గుర్తు చేయి'],
+  mx: ['Today naaku enni tasks unnayi?', 'Trading task ni tomorrow ki move chesi, 9 AM ki remind cheyyi'],
+}
+/** Moods shown in the expressions gallery. */
+export const BSTATES: BubbleState[] = ['idle', 'sleeping', 'listening', 'thinking', 'analyzing', 'speaking', 'suggestion', 'awaiting', 'happy', 'error', 'disconnected', 'interrupted']
+export const STATE_LABEL: Record<BubbleState, string> = {
+  idle: 'Ready', sleeping: 'Sleeping', listening: 'Listening…', thinking: 'Thinking…', analyzing: 'Analyzing…', speaking: 'Speaking',
+  suggestion: 'Has a suggestion', awaiting: 'Waiting for your confirmation', happy: 'Done', error: 'Something went wrong',
+  disconnected: 'Disconnected', interrupted: 'Interrupted', concerned: 'Concerned', shy: 'Shy',
+}
+
+/** A one-off reminder with the prototype's defaults. */
+export function makeReminder(id: string, title: string, o: Partial<Reminder> = {}): Reminder {
+  return {
+    id, title, desc: '', date: TODAY, time: '09:00', priority: 'medium', notify: ['banner'], paused: false, done: false, doneAt: null,
+    doneOcc: [], skip: [], over: {}, link: null, created: nowStamp(), ...o,
+    rec: { freq: 'none', interval: 1, days: [], monthDay: null, unit: 'day', end: { type: 'never', date: '', count: 10 }, ...(o.rec || {}) },
+  }
 }
 
 export const useBubbles = defineStore('bubbles', () => {
   const voice = ref<VoiceSession | null>(null)
-  return { voice }
+  const vs = reactive<VoicePrefs>({ voice: 'Aria · warm', speed: 1, vol: 0.8, mode: 'continuous', transcribe: true, saveNotes: false, wake: false, privacy: true })
+
+  let vT: ReturnType<typeof setInterval> | undefined
+  let vT2: ReturnType<typeof setTimeout> | undefined
+  let vT3: ReturnType<typeof setTimeout> | undefined
+
+  function vUpd(p: Partial<VoiceSession>) {
+    if (voice.value) voice.value = { ...voice.value, ...p }
+  }
+
+  function openVoice(mode: 'expanded' | 'mini' = 'expanded', listen = true) {
+    if (!voice.value)
+      voice.value = { mode, st: 'idle', muted: false, speaker: true, kb: !listen, lang: 'en', msgs: [], partial: '', proposal: null, set: false, gal: false, step: 0, input: '' }
+    else vUpd({ mode })
+    if (mode === 'expanded') useUi().open('voice')
+    if (listen) setTimeout(() => vListen(), 400)
+  }
+
+  function vListen() {
+    const v = voice.value
+    if (!v || useSettings().s.voiceConn === 'disconnected') return
+    const sc = SCR[v.lang] || SCR.en!
+    if (v.step >= sc.length) {
+      vUpd({ st: 'idle', partial: '', kb: true })
+      return
+    }
+    const text = sc[v.step]
+    vUpd({ st: 'listening', partial: '' })
+    let i = 0
+    clearInterval(vT)
+    vT = setInterval(() => {
+      const v2 = voice.value
+      if (!v2 || v2.st !== 'listening') {
+        clearInterval(vT)
+        return
+      }
+      i += 2
+      if (i >= text.length) {
+        clearInterval(vT)
+        vUser(text)
+        return
+      }
+      vUpd({ partial: text.slice(0, i) })
+    }, 70)
+  }
+
+  function vUser(text: string) {
+    const v = voice.value
+    if (!v) return
+    vUpd({ msgs: [...v.msgs, { key: uid('m'), who: 'you', text }], partial: '', st: 'thinking' })
+    clearTimeout(vT2)
+    vT2 = setTimeout(() => vReply(text), 1100)
+  }
+
+  function vReply(text: string) {
+    const v = voice.value
+    if (!v) return
+    const r = intent(text)
+    vUpd({ st: 'speaking', msgs: [...v.msgs, { key: uid('m'), who: 'bubbles', text: r.say }], proposal: r.proposal || null })
+    clearTimeout(vT3)
+    vT3 = setTimeout(
+      () => {
+        const v2 = voice.value
+        if (!v2 || v2.st !== 'speaking') return
+        vUpd({ st: r.proposal ? 'awaiting' : 'idle', step: v2.step + 1 })
+        if (!r.proposal && !v2.kb)
+          setTimeout(() => {
+            const v3 = voice.value
+            if (v3 && v3.st === 'idle') vListen()
+          }, 900)
+      },
+      Math.min(6500, 1800 + r.say.length * 45),
+    )
+  }
+
+  /** Move a task to another day (same as dragging it), with a log entry and toast. */
+  function moveTask(t: Task, date: string) {
+    const ws = useWorkspace()
+    if (t.scheduled === date) return
+    ws.updTask(t.id, { scheduled: date })
+    ws.addLog('task_moved', t.title, { k: 'task', id: t.id }, fmtDate(t.scheduled) + (t.time ? ' ' + fmtTime(t.time) : '') + ' → ' + fmtDate(date) + (t.time ? ' ' + fmtTime(t.time) : ''))
+    useUi().toast('Moved to ' + relDate(date) + (t.time ? ', ' + fmtTime(t.time) : ''), 'drag_pan')
+  }
+
+  /** Approve a pending Gmail suggestion through the Gmail feature (same follow-ups as the inbox). */
+  function approveMail(id: string) {
+    mailApprove(id, true)
+  }
+
+  /** Simulated intent handling. Anything that changes data comes back as a proposal you confirm. */
+  function intent(text: string): { say: string; proposal?: VoiceProposal } {
+    const ws = useWorkspace()
+    const ui = useUi()
+    const t = text.toLowerCase()
+    const lang = voice.value?.lang || 'en'
+    const open = ws.tasks.filter((x) => x.scheduled === TODAY && !x.done)
+    const aq = open.filter((x) => x.tags.includes('aquakart')).length
+    const dev = open.filter((x) => x.tags.includes('development')).length
+    const trade = ws.tasks.find((x) => x.tags.includes('trading') && !x.done && x.scheduled <= TODAY)
+    const mp = useMail().suggestions.filter((m) => m.status === 'pending')
+    const m1 = mp.find((m) => m.id === 'm1')
+    const m2 = mp.find((m) => m.id === 'm2')
+
+    if (/mail|email|inbox|requirement|payment/.test(t)) {
+      if (!mp.length) return { say: 'Nothing in Gmail needs your attention right now.' }
+      const kinds = mp.map((m) => m.kind.toLowerCase())
+      const n = mp.length + ' email' + (mp.length > 1 ? 's' : '')
+      if (!(m1 || m2)) return { say: 'I found ' + n + ' to review: ' + kinds.join(', ') + '. Open Gmail Intelligence to decide.' }
+      return {
+        say:
+          'I found ' + n + ' that may need your attention: ' + kinds.join(', ') + '. Shall I ' +
+          (m2 ? 'create a task for the development requirements' : '') + (m1 && m2 ? ' and ' : '') + (m1 ? 'remind you about the payment' : '') + '?',
+        proposal: {
+          items: [
+            ...(m2 ? [{ i: 'add_task', t: 'New task · ' + m2.title, sub: relDate(m2.date) + ' · from ' + m2.from }] : []),
+            ...(m1 ? [{ i: 'notification_add', t: 'Reminder · ' + m1.title, sub: relDate(m1.date) + ', ' + fmtTime(m1.time) + ' · from ' + m1.from }] : []),
+          ],
+          run: () => {
+            if (m2) approveMail('m2')
+            if (m1) approveMail('m1')
+            ws.addLog('voice', 'Approved email suggestions by voice', null, 'Gmail agent · you confirmed')
+          },
+        },
+      }
+    }
+    if (/move|మార్చ/.test(t) && trade) {
+      const tm = addDays(TODAY, 1)
+      return {
+        say:
+          lang === 'te' ? `“${trade.title}” ని రేపటికి మార్చి, ఉదయం 9 గంటలకు రిమైండర్ పెట్టమంటారా?`
+          : lang === 'mx' ? `“${trade.title}” ni tomorrow ki move chesi, 9 AM reminder pettana?`
+          : `Shall I move “${trade.title}” to tomorrow and create a 9 AM reminder?`,
+        proposal: {
+          items: [
+            { i: 'event_upcoming', t: 'Move “' + trade.title + '”', sub: relDate(trade.scheduled) + ' → Tomorrow · start date unchanged' },
+            { i: 'notification_add', t: 'Create reminder', sub: 'Tomorrow, 9am · linked to the task' },
+          ],
+          run: () => {
+            moveTask(trade, tm)
+            const id = uid('r')
+            ws.reminders = [...ws.reminders, makeReminder(id, trade.title, { date: tm, time: '09:00', link: { k: 'task', id: trade.id } })]
+            ws.updTask(trade.id, { remId: id })
+            ws.addLog('voice', 'Moved “' + trade.title + '” to tomorrow and added a 9am reminder', { k: 'task', id: trade.id }, 'Confirmed in voice conversation')
+          },
+        },
+      }
+    }
+    if (/task|పని|tasks/.test(t))
+      return {
+        say:
+          lang === 'te' ? `మీకు ఈ రోజు ${open.length} పనులు ఉన్నాయి. అందులో ${aq} AquaKart, ${dev} డెవలప్‌మెంట్ పనులు.`
+          : lang === 'mx' ? `Meeku today ${open.length} tasks unnayi, andulo ${aq} AquaKart tasks, ${dev} development tasks.`
+          : `You have ${open.length} open tasks today, including ${aq} AquaKart tasks and ${dev} development tasks.`,
+      }
+    const th = Object.keys(THEMES).find((k) => t.includes(THEMES[k].name.toLowerCase()))
+    if (/theme/.test(t) && th)
+      return {
+        say: `Switch the theme to ${THEMES[th].name}?`,
+        proposal: { items: [{ i: 'palette', t: 'Change theme', sub: THEMES[th].name }], run: () => useTheme().patch({ id: th, auto: false }) },
+      }
+    const add = text.match(/^(?:add|create)(?: a)? task (.+)$/i)
+    if (add)
+      return {
+        say: `Add “${add[1]}” to ${relDate(ui.selDate)}?`,
+        proposal: { items: [{ i: 'add_task', t: 'New task', sub: add[1] + ' · ' + relDate(ui.selDate) }], run: () => useActions().quickAdd(add[1]) },
+      }
+    return { say: 'In this prototype I can read today’s tasks, check emails that need attention, move a task with a reminder, add a task, or change the theme.' }
+  }
+
+  function vConfirm(ok: boolean) {
+    const v = voice.value
+    if (!v || !v.proposal) return
+    if (ok) {
+      v.proposal.run()
+      const done = v.lang === 'te' ? 'అయిపోయింది! రెండు మార్పులు సేవ్ అయ్యాయి.' : v.lang === 'mx' ? 'Done! Rendu changes save ayyayi.' : 'Done. Both changes are saved.'
+      vUpd({ proposal: null, st: 'happy', msgs: [...v.msgs, { key: uid('m'), who: 'bubbles', text: done }] })
+      setTimeout(() => {
+        if (voice.value?.st === 'happy') vUpd({ st: 'idle' })
+      }, 2400)
+    } else vUpd({ proposal: null, st: 'idle', msgs: [...v.msgs, { key: uid('m'), who: 'bubbles', text: 'Okay, nothing changed.' }] })
+  }
+
+  function vEnd() {
+    clearInterval(vT)
+    clearTimeout(vT2)
+    clearTimeout(vT3)
+    voice.value = null
+    useUi().close('voice')
+  }
+  function vMin() {
+    vUpd({ mode: 'mini' })
+    useUi().close('voice')
+  }
+  function vExpand() {
+    vUpd({ mode: 'expanded' })
+    useUi().open('voice')
+  }
+  /** Main mic button: start listening, stop, or interrupt Bubbles. */
+  function vMic() {
+    const v = voice.value
+    if (!v) return
+    if (v.st === 'listening') {
+      clearInterval(vT)
+      vUpd({ st: 'idle', partial: '' })
+    } else if (v.st === 'speaking') {
+      clearTimeout(vT3)
+      vUpd({ st: 'interrupted' })
+      setTimeout(() => vListen(), 800)
+    } else vListen()
+  }
+  /** Interrupt from the voice backend (barge-in). */
+  function vInterrupt() {
+    const v = voice.value
+    if (v && v.st === 'speaking') {
+      clearTimeout(vT3)
+      vUpd({ st: 'interrupted' })
+      setTimeout(() => {
+        if (voice.value?.st === 'interrupted') vUpd({ st: 'listening' })
+      }, 500)
+    }
+  }
+  function vSend() {
+    const v = voice.value
+    const t = (v?.input || '').trim()
+    if (!t) return
+    vUpd({ input: '' })
+    vUser(t)
+  }
+  /** Save the conversation as a Markdown note, open it, and minimise the call. */
+  function saveConv() {
+    const v = voice.value
+    const ui = useUi()
+    if (!v || !v.msgs.length) {
+      ui.toast('Nothing to save yet', 'info')
+      return
+    }
+    const ws = useWorkspace()
+    const id = uid('n')
+    const now = nowStamp()
+    const md =
+      '# Conversation with Bubbles\n\n_' + fmtStamp(now) + ' · simulated session_\n\n' +
+      v.msgs.map((m) => `**${m.who === 'you' ? 'You' : 'Bubbles'}:** ${m.text}`).join('\n\n') + '\n'
+    const title = 'Bubbles conversation · ' + fmtDate(TODAY)
+    ws.notes = [{ id, kind: 'md', md, versions: [], consolidated: null, title, body: '', check: [], tags: [], pinned: false, files: [], created: now, updated: now }, ...ws.notes]
+    ws.addLog('note_created', title, { k: 'note', id })
+    useActions().openNote(id)
+    vMin()
+  }
+
+  return { voice, vs, vUpd, openVoice, vListen, vUser, vReply, intent, vConfirm, vEnd, vMin, vExpand, vMic, vInterrupt, vSend, saveConv }
 })

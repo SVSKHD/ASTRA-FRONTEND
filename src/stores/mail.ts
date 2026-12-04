@@ -6,7 +6,7 @@ import type { MailSuggestion } from '@/types'
 /**
  * Gmail Intelligence state (MockGmailAdapter until Aureon has a Gmail agent).
  * Behaviour (approve/reject/link/merge, follow-up deadline changes) lives in
- * src/features/mail.
+ * src/features/v4/mail.ts.
  */
 export interface MailSettings {
   tab: 'sug' | 'done' | 'acct' | 'rules' | string

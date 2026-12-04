@@ -1,6 +1,13 @@
 import { provideActions } from '@/features/actions'
+import { useUi } from '@/stores/ui'
 
 /** Registers this feature's actions (see AppActions). */
 export function install() {
-  provideActions({})
+  const ui = useUi()
+  provideActions({
+    openAgents: () => ui.open('agents', {}),
+    openGithub: () => ui.open('gh', {}),
+    openKeys: () => ui.open('keys', {}),
+    openTrade: () => ui.open('trade', {}),
+  })
 }

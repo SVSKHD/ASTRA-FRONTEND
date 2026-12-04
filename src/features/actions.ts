@@ -6,6 +6,7 @@
  * is missing.
  */
 import { useUi, type DialogName } from '@/stores/ui'
+import { useWorkspace } from '@/stores/workspace'
 import type { ISODate } from '@/types'
 
 export interface NewTaskInit {
@@ -30,7 +31,8 @@ export interface AppActions {
   newEvent(o?: { title?: string; date?: ISODate; start?: string }): void
   openEvent(id: string): void
   // notes
-  newNote(o?: { title?: string; md?: boolean }): void
+  /** md: true for an empty Markdown note, or Markdown content */
+  newNote(o?: { title?: string; md?: string | boolean; body?: string; tags?: string[]; attachTo?: string; onCreated?: (id: string) => void }): void
   openNote(id: string): void
   importMarkdown(): void
   mergeNotes(): void
@@ -98,13 +100,14 @@ function defaults(): AppActions {
     openSettings: (section = null) => ui.open('settings', { section }),
     openRef: (ref) => {
       const a = useActions()
-      if (ref.k === 'task') a.openTask(ref.id)
-      else if (ref.k === 'note') a.openNote(ref.id)
-      else if (ref.k === 'rem') a.openReminder(ref.id)
+      const ws = useWorkspace()
+      if (ref.k === 'task') ws.task(ref.id) ? a.openTask(ref.id) : ui.toast('This task was deleted · history kept', 'history')
+      else if (ref.k === 'note') ws.note(ref.id) ? a.openNote(ref.id) : ui.toast('This note was deleted', 'history')
+      else if (ref.k === 'rem') ws.reminder(ref.id) ? a.openReminder(ref.id, null) : ui.toast('This reminder was deleted', 'history')
       else if (ref.k === 'event') a.openEvent(ref.id)
-      else if (ref.k === 'agent') a.openAgents()
-      else if (ref.k === 'repo') a.openGithub()
-      else if (ref.k === 'key') a.openKeys()
+      else if (ref.k === 'agent') ui.open('agents', { sel: ref.id, detail: true, pane: 'activity' })
+      else if (ref.k === 'repo') ui.open('gh', { sel: ref.id, detail: true, pane: 'activity' })
+      else if (ref.k === 'key' || ref.k === 'keys') a.openKeys()
     },
   }
 }
