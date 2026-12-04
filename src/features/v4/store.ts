@@ -13,7 +13,8 @@ export type InboxFilter = 'all' | 'bubbles' | 'gmail' | 'aureon'
  */
 export const useV4 = defineStore('v4', () => {
   /** Aureon approvals (GET /v1/approvals/inbox; fixtures in mock mode). */
-  const approvals = ref<AureonApproval[]>(seedApprovals())
+  // mock mode shows the prototype's two sample approvals; Aureon mode starts empty until the inbox loads
+  const approvals = ref<AureonApproval[]>(useMockAdapters() ? seedApprovals() : [])
   const inboxFilter = ref<InboxFilter>('all')
   /** inbox items deferred with "Later" this session */
   const later = reactive<Record<string, boolean>>({})
@@ -31,11 +32,8 @@ export const useV4 = defineStore('v4', () => {
 
   async function loadApprovals() {
     if (useMockAdapters()) return
-    try {
-      approvals.value = await approvalsService.inbox()
-    } catch {
-      /* keep what we have; the inbox still shows the other sources */
-    }
+    // errors propagate to the Aureon sync store, which records them per source
+    approvals.value = await approvalsService.inbox()
   }
   function setApproval(id: string, status: AureonApproval['status']) {
     approvals.value = approvals.value.map((a) => (a.id === id ? { ...a, status } : a))

@@ -63,7 +63,13 @@ const groups = computed(() => {
     .map((g) => ({ label: g, rows: m[g].map(row) }))
 })
 const cats = computed(() =>
-  [{ k: 'all', l: 'All', i: 'apps' }, ...Object.keys(KEY_CATEGORIES).map((c) => ({ k: c, l: KEY_CATEGORIES[c][0], i: KEY_CATEGORIES[c][1] }))].map((c) => ({
+  [
+    { k: 'all', l: 'All', i: 'apps' },
+    // known categories first, then whatever else the server reports
+    ...[...Object.keys(KEY_CATEGORIES), ...ws.keys.map((x) => x.cat).filter((c) => !KEY_CATEGORIES[c])]
+      .filter((c, i, arr) => arr.indexOf(c) === i && (mock || ws.keys.some((x) => x.cat === c)))
+      .map((c) => ({ k: c, l: KEY_CATEGORIES[c]?.[0] ?? c.replace(/[_-]+/g, ' ').replace(/^\w/, (m) => m.toUpperCase()), i: KEY_CATEGORIES[c]?.[1] ?? 'key' })),
+  ].map((c) => ({
     ...c,
     n: String(c.k === 'all' ? ws.keys.length : ws.keys.filter((x) => x.cat === c.k).length),
     on: k.cat === c.k,
@@ -81,6 +87,7 @@ const grpOpts: { k: typeof k.group; l: string }[] = [
   { k: 'environment', l: 'Env' },
 ]
 const eye = (r: ReturnType<typeof row>) => (r.shown ? st.hideValue(r.x.id) : st.askReauth(r.x.id, 'reveal'))
+const isMock = useMockAdapters()
 </script>
 
 <template>
@@ -90,7 +97,7 @@ const eye = (r: ReturnType<typeof row>) => (r.shown ? st.hideValue(r.x.id) : st.
         <span class="ms text-[22px] text-accent">key</span>
         <div class="flex min-w-0 flex-1 flex-col">
           <span class="text-[1.05em] font-[680]">Environment keys</span>
-          <span class="truncate text-[.74em] text-text3">Masks from the Aureon server · values in this prototype are fictional</span>
+          <span class="truncate text-[.74em] text-text3">{{ isMock ? 'Masks from the Aureon server · values in this prototype are fictional' : 'Masks from the Aureon server · values are never stored in the browser' }}</span>
         </div>
         <button aria-label="Import .env" data-tip="Import .env" class="hbtn" @click="ui.open('kImp', {})"><span class="ms text-[20px]">upload</span></button>
         <button aria-label="Add key" data-tip="Add key" class="hbtn" @click="ui.open('kEdit', { id: null })"><span class="ms text-[20px]">add</span></button>

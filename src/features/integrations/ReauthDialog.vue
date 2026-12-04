@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refusal } from '@/services/approvals'
 /**
  * Password check before a credential is shown or changed. The password lives
  * only in this component and is sent once to Aureon's re-auth endpoint (the mock
@@ -46,9 +47,9 @@ async function go() {
   busy.value = true
   try {
     await approvalsService.reauth(pw.value)
-  } catch {
+  } catch (e) {
     busy.value = false
-    err.value = 'That password was not accepted.'
+    err.value = refusal(e, 'That password was not accepted.')
     return
   }
   pw.value = ''

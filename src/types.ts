@@ -200,6 +200,10 @@ export interface EnvKey {
   rot: boolean
   exp: string
   desc: string
+  /** Aureon: changing it needs the password or a fresh re-auth stamp */
+  reauth?: boolean
+  /** Aureon: managed by the server (bootstrap/.env only) */
+  managed?: boolean
 }
 
 export interface MailSuggestion {

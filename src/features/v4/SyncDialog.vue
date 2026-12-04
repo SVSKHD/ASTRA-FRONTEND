@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMockAdapters } from '@/api/client'
 /** Connections: one status per integration, each checked independently. */
 import GlassDialog from '@/components/ui/GlassDialog.vue'
 import { useAuth } from '@/stores/auth'
@@ -16,6 +17,7 @@ function previewExpiry() {
   ui.close('sync')
   auth.expire()
 }
+const isMock = useMockAdapters()
 </script>
 
 <template>
@@ -25,7 +27,7 @@ function previewExpiry() {
         <span class="ms text-[24px] text-accent">cloud_sync</span>
         <div class="flex min-w-0 flex-1 flex-col">
           <span class="text-[1.05em] font-[680]">Connections</span>
-          <span class="text-[.74em] text-text2">{{ conn.summary.l }} · mock adapter</span>
+          <span class="text-[.74em] text-text2">{{ conn.summary.l }}{{ isMock ? ' · mock adapter' : ' · live from Aureon' }}</span>
         </div>
         <button class="h-8 cursor-pointer rounded-2xl border-0 bg-fill px-3 text-[.8em] font-semibold text-text" @click="checkAll">Check all</button>
         <button aria-label="Close" data-tip="Close" class="sync-close" @click="close"><span class="ms text-[20px]">close</span></button>

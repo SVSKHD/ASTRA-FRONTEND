@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { ApiError, onUnauthorized } from '@/api/client'
+import { ApiError, onUnauthorized, useMockAdapters } from '@/api/client'
 import { authService } from '@/services/auth'
 import { useUi } from './ui'
 import type { SessionInfo, UserInfo } from '@/types'
@@ -66,10 +66,14 @@ export const useAuth = defineStore('auth', () => {
     } catch (e) {
       const ae = e as ApiError
       if (ae.status === 429) ph.value = 'locked'
-      else if (ae.status === 401) {
+      else if (ae.status === 401 || ae.status === 400 || ae.status === 422) {
         ph.value = b
         err.value = 'That email and password don’t match.'
-      } else ph.value = 'offline'
+      } else if (ae.status === 403) {
+        ph.value = b
+        err.value = ae.message || 'Aureon refused this sign-in.'
+      }
+      else ph.value = 'offline'
       return
     }
     ph.value = 'ok'
@@ -122,6 +126,35 @@ export const useAuth = defineStore('auth', () => {
     if (ph.value === null) expire()
   })
 
+  /**
+   * Aureon mode: on page load, ask GET /api/auth/me whether the cookie session is
+   * still valid and skip the sign-in screen if so. A network failure shows the
+   * "Can't reach Aureon" screen rather than signing out.
+   */
+  const restoring = ref(false)
+  async function restore() {
+    if (useMockAdapters() || startSignedIn) return
+    restoring.value = true
+    // Bubbles shows "Checking with Aureon…" while the cookie session is checked
+    ph.value = 'busy'
+    base.value = 'signin'
+    try {
+      const u = await authService.me()
+      if (!u) ph.value = 'signin'
+      else {
+        user.value = u
+        ph.value = null
+        hello.value = false
+        bootAt.value = Date.now()
+        afterSignIn.splice(0).forEach((fn) => setTimeout(fn, 1200))
+      }
+    } catch {
+      ph.value = 'offline'
+    } finally {
+      restoring.value = false
+    }
+  }
+
   async function loadSessions() {
     sessions.value = await authService.sessions()
   }
@@ -138,6 +171,6 @@ export const useAuth = defineStore('auth', () => {
 
   return {
     ph, base, from, email, focus, err, hello, others, leaving, bootAt, user, sessions, isAdmin, signedIn, hideShell,
-    set, signIn, signOut, expire, loadSessions, revokeSession, whenSignedIn,
+    set, signIn, signOut, expire, restore, restoring, loadSessions, revokeSession, whenSignedIn,
   }
 })

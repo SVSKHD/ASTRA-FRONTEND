@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
-import type { ConnState } from '@/services/health'
+import { sectionState, type ConnState } from '@/services/health'
+import { useAureon } from './aureon'
 import { useAuth } from './auth'
 import { useMail } from './mail'
 import { useUi } from './ui'
@@ -43,7 +44,61 @@ export const useConnection = defineStore('connection', () => {
   const offline = ref(false)
   const busy = reactive<Record<string, boolean>>({})
 
+  const row = (key: string, i: string, l: string, ep: string, st: ConnState, sub: string): ConnRow => ({
+    key, i, l, ep, st, sub: st === 'syncing' ? 'Checking…' : sub, sl: STATUS[st][0], dot: STATUS[st][1],
+    canRetry: st !== 'syncing' && st !== 'connected', retryL: key === 'gmail' && !mailStore.mail.accts.length ? 'Connect' : key === 'gcal' ? 'Details' : 'Retry',
+  })
+  const LABELS: Record<string, [string, string]> = {
+    dhan: ['candlestick_chart', 'Dhan broker'], mt5: ['monitoring', 'MetaTrader 5'], discord: ['notifications', 'Discord'],
+    webhooks: ['webhook', 'Webhook worker'], webhook_worker: ['webhook', 'Webhook worker'], backups: ['backup', 'Backups'], db_role: ['database', 'Database role'],
+  }
+
+  /** Aureon mode: every row is read from the backend. */
+  const liveRows = computed<ConnRow[]>(() => {
+    const au = useAureon()
+    const ma = mailStore.mail.accts
+    const busyOr = (k: string, st: ConnState): ConnState => (busy[k] ? 'syncing' : st)
+    const checks = Object.entries(au.ready?.checks || {})
+    const badChecks = checks.filter(([, c]) => c.ok === false).map(([n]) => n)
+    const aureonSt: ConnState = au.reachable === null ? 'syncing' : !au.reachable ? 'failed' : badChecks.length ? 'degraded' : 'connected'
+    const aureonSub = !au.reachable
+      ? 'Unreachable · your workspace keeps working'
+      : badChecks.length ? badChecks.join(', ') + ' not ready' : checks.map(([n, c]) => n + (c.latency_ms != null ? ` ${Math.round(c.latency_ms)}ms` : '')).join(' · ') || 'Ready'
+    const off = au.reachable === false
+    const agBad = ws.agents.filter((a) => a.status === 'failed' || a.status === 'disconnected').length
+    const agSt: ConnState = off ? 'failed' : au.errors.agents ? 'failed' : !au.loadedAt.agents ? 'syncing' : agBad ? 'degraded' : 'connected'
+    const sections = au.integrations?.integrations || {}
+    const claude = sectionState(sections.claude)
+    const gh = au.github
+    const ghSt: ConnState = off ? 'failed' : au.errors.github ? 'failed' : !au.loadedAt.github ? 'syncing' : gh && !gh.configured ? 'disconnected' : gh?.ok === false ? 'failed' : 'connected'
+    const out: ConnRow[] = [
+      row('session', 'verified_user', 'Your session', 'GET /api/auth/me', 'connected', auth.user.email + ' · ' + auth.user.role),
+      row('aureon', 'dns', 'Aureon backend', 'GET /api/health/ready', busyOr('aureon', aureonSt), aureonSub),
+      row('agents', 'smart_toy', 'Agent assembler', 'GET /api/agents', busyOr('agents', agSt),
+        au.errors.agents || `${ws.agents.length} agents · ${agBad ? agBad + ' need attention' : 'all healthy'}`),
+      row('ai', 'neurology', 'Claude gateway', 'GET /api/v1/system/integrations', busyOr('ai', off ? 'failed' : !au.integrations ? (au.loadedAt.health ? 'auth_required' : 'syncing') : claude || 'degraded'),
+        !au.integrations ? 'Admin only' : sections.claude?.error || String(sections.claude?.model_main || sections.claude?.status || 'Not reported')),
+      row('voice', 'graphic_eq', 'Voice agent', 'POST /api/v1/voice/intent', off ? 'failed' : 'degraded', 'Navigation intents only · no speech stream yet'),
+      row('github', 'commit', 'GitHub', 'GET /api/v1/github/connection', busyOr('github', ghSt),
+        au.errors.github || (gh && !gh.configured ? 'Not configured on the server' : `${gh?.login || 'GitHub'} · ${ws.repos.length} repositories`)),
+    ]
+    for (const [k, sec] of Object.entries(sections)) {
+      if (k === 'claude' || k === 'github') continue
+      const st = sectionState(sec)
+      if (!st) continue
+      const [i, l] = LABELS[k] || ['extension', k.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase())]
+      out.push(row(k, i, l, 'GET /api/v1/system/integrations', off ? 'failed' : st, sec.error || String(sec.status || '')))
+    }
+    out.push(
+      row('gmail', 'mail', 'Gmail', 'Proposed agent · no Aureon API yet', !ma.length ? 'disconnected' : 'degraded', 'Proposed · mock mail only'),
+      row('gcal', 'calendar_month', 'Google Calendar', 'Not wired · Google sign-in is off in Astra', 'auth_required', 'Needs Google sign-in in Aureon'),
+    )
+    return out
+  })
+
   const rows = computed<ConnRow[]>(() => {
+    if (useAureon().live) return liveRows.value
+
     void ui.now
     const boot = Date.now() - auth.bootAt
     const off = offline.value
@@ -90,6 +145,16 @@ export const useConnection = defineStore('connection', () => {
     }
     if (k === 'gcal') {
       ui.toast('Google Calendar needs Google sign-in, which Aureon doesn’t offer yet', 'calendar_month')
+      return
+    }
+    const au = useAureon()
+    if (au.live) {
+      busy[k] = true
+      const load = k === 'agents' ? au.loadAgents : k === 'github' ? au.loadGithub : au.loadHealth
+      void load().finally(() => {
+        busy[k] = false
+        if (au.reachable === false && k !== 'session') ui.toast('Still unreachable · the core workspace keeps working', 'cloud_off')
+      })
       return
     }
     busy[k] = true

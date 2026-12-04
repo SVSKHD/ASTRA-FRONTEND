@@ -2,9 +2,14 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
 import { installFeatures } from './features'
+import { useAuth } from './stores/auth'
+import { useAureon } from './stores/aureon'
 import './styles/main.css'
 
 const app = createApp(App)
 app.use(createPinia())
 installFeatures()
+// Aureon mode: restore the cookie session and start live sync once signed in (no-ops with mock adapters)
+useAureon()
+void useAuth().restore()
 app.mount('#app')

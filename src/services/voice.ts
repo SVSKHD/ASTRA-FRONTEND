@@ -1,17 +1,13 @@
-import { api, useMockAdapters } from '@/api/client'
+import { aureon, must, useMockAdapters, type Schemas } from '@/api/client'
 
-/** Aureon voice intent: transcript → navigation intent. Never performs actions itself. */
-export interface VoiceIntent {
-  intent: string
-  route: string | null
-  params: Record<string, string>
-  source: 'rules' | 'model'
-}
+/** Aureon voice intent: transcript → navigation intent. It never performs actions itself. */
+export type VoiceIntent = Schemas['VoiceOut']
 export interface VoiceService {
-  intent(transcript: string): Promise<VoiceIntent>
+  /** null in mock mode (Bubbles keeps its simulated replies) */
+  intent(transcript: string): Promise<VoiceIntent | null>
 }
-const aureon: VoiceService = { intent: (transcript) => api.post('/v1/voice/intent', { transcript }) }
-const mock: VoiceService = {
-  intent: async (t) => ({ intent: /task/i.test(t) ? 'open_todo' : 'unknown', route: /task/i.test(t) ? '/todo' : null, params: {}, source: 'rules' }),
+const live: VoiceService = {
+  intent: async (transcript) => must(await aureon.POST('/api/v1/voice/intent', { body: { transcript } })),
 }
-export const voiceService: VoiceService = useMockAdapters() ? mock : aureon
+const mock: VoiceService = { intent: async () => null }
+export const voiceService: VoiceService = useMockAdapters() ? mock : live

@@ -1,22 +1,9 @@
-import { api, mockDelay, setCsrf, useMockAdapters, ApiError } from '@/api/client'
+import { aureon, must, mockDelay, setCsrf, useMockAdapters, ApiError, type Schemas } from '@/api/client'
 import { seedSessions } from '@/data/seed'
 import type { SessionInfo, UserInfo } from '@/types'
 
-/** Aureon: POST /auth/login → {user, csrf_token, expires_at}; 401 generic; 429 Retry-After. */
-interface AureonUser {
-  id: string
-  email: string
-  role: 'admin' | 'user'
-  last_login_at: string | null
-}
-interface AureonSession {
-  id: string
-  created_at: string
-  expires_at: string
-  ip: string | null
-  user_agent: string | null
-  current: boolean
-}
+type AureonUser = Schemas['UserOut']
+type AureonSession = Schemas['SessionOut']
 
 export interface AuthService {
   login(email: string, password: string): Promise<UserInfo>
@@ -28,7 +15,7 @@ export interface AuthService {
 }
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '—')
-const toUser = (u: AureonUser): UserInfo => ({ email: u.email, role: u.role, last: fmt(u.last_login_at) })
+const toUser = (u: AureonUser): UserInfo => ({ email: u.email, role: u.role === 'admin' ? 'admin' : 'user', last: fmt(u.last_login_at ?? null) })
 const uaIcon = (ua: string) => (/iphone|android|mobile/i.test(ua) ? 'smartphone' : /windows/i.test(ua) ? 'desktop_windows' : 'laptop_mac')
 const uaLabel = (ua: string) => {
   const b = /firefox/i.test(ua) ? 'Firefox' : /edg/i.test(ua) ? 'Edge' : /chrome/i.test(ua) ? 'Chrome' : /safari/i.test(ua) ? 'Safari' : 'Browser'
@@ -36,36 +23,34 @@ const uaLabel = (ua: string) => {
   return o ? `${b} on ${o}` : b
 }
 
-const aureon: AuthService = {
+const aureonAuth: AuthService = {
   async login(email, password) {
-    const r = await api.post<{ user: AureonUser; csrf_token: string }>('/auth/login', { email, password })
+    const r = must(await aureon.POST('/api/auth/login', { body: { email, password } }))
     setCsrf(r.csrf_token)
     return toUser(r.user)
   },
   async logout() {
-    await api.post('/auth/logout')
+    must(await aureon.POST('/api/auth/logout'))
     setCsrf(null)
   },
+  /** Current session, or null when signed out. Network failures throw (they are not a sign-out). */
   async me() {
-    try {
-      return toUser(await api.get<AureonUser>('/auth/me'))
-    } catch (e) {
-      if ((e as ApiError).status === 401) return null
-      throw e
-    }
+    const r = await aureon.GET('/api/auth/me')
+    if (r.response.status === 401) return null
+    return toUser(must(r))
   },
   async sessions() {
-    const list = await api.get<AureonSession[]>('/auth/sessions')
+    const list = must(await aureon.GET('/api/auth/sessions'))
     return list.map((s) => ({
       id: s.id, ua: uaLabel(s.user_agent || ''), i: uaIcon(s.user_agent || ''), ip: s.ip || 'Unknown IP',
       created: fmt(s.created_at), exp: 'Expires ' + fmt(s.expires_at), cur: s.current,
     }))
   },
   async revokeSession(id) {
-    await api.del(`/auth/sessions/${encodeURIComponent(id)}`)
+    must(await aureon.DELETE('/api/auth/sessions/{session_id}', { params: { path: { session_id: id } } }))
   },
   async revokeAll() {
-    return (await api.post<{ revoked: number }>('/auth/sessions/revoke-all')).revoked
+    return must(await aureon.POST('/api/auth/sessions/revoke-all')).revoked
   },
 }
 
@@ -108,7 +93,7 @@ const mock: AuthService = {
   },
 }
 
-export const authService: AuthService = useMockAdapters() ? mock : aureon
+export const authService: AuthService = useMockAdapters() ? mock : aureonAuth
 /** Exposed for tests. */
 export const __resetMockAuth = () => {
   mockFails = 0

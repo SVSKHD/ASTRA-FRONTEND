@@ -16,15 +16,30 @@ npm test
 npm run build
 ```
 
-## What's real and what's mocked
+## Backend wiring
 
-| Area | Backend |
+All Aureon calls go through one typed client (`src/api/client.ts`) generated from the
+backend's OpenAPI spec (`src/api/openapi.json`, taken from ASTRA dev01;
+`npm run api:gen` regenerates `src/api/schema.d.ts`). A call that doesn't match the
+backend fails type-check. With `VITE_ADAPTER=aureon`:
+
+| Area | Aureon endpoints |
 |---|---|
-| Sign in / out, session expiry (401), rate limit (429), sessions list and revoke | Aureon `/api/auth/*` |
-| Agents pause/resume, approvals, settings/keys (reveal, test, save), health, voice intent | Aureon adapters in `src/services/` (used when `VITE_ADAPTER=aureon`) |
-| Tasks, notes, reminders, events, timeline | In-memory store — Aureon has no workspace data API yet |
-| Gmail Intelligence | Mock adapter — the Gmail agent is a proposed Aureon contract (`src/services/gmail.ts`) |
-| Google sign-in, passkeys, MFA, registration | Shown as *Proposed*, not clickable |
+| Sign in / out, session restore on load, expiry (401), lockout (429) | `/api/auth/login`, `/logout`, `/me` |
+| Account → active sessions, sign out one / everywhere | `/api/auth/sessions`, `DELETE /sessions/{id}`, `/sessions/revoke-all` |
+| Agents list, status, schedule; pause / resume; run now | `/api/agents`, `/api/scheduler/jobs`, `/agents/{id}/pause|resume`, `/scheduler/jobs/{id}/run` |
+| Agent logs and run history | `/api/agents/{id}/logs`, `/runs` |
+| Approval inbox (engine + Claude tool approvals), approve with password or re-auth stamp, deny | `/api/v1/approvals/inbox`, `/approve`, `/deny`, `/reauth`, `/api/ai/approvals` |
+| Environment keys: list, reveal, edit, delete, test | `/api/v1/settings`, `/{key}`, `/{key}/reveal`, `/{key}/test` |
+| GitHub: connection, repositories, files, branches, commits, PRs, issues, Actions | `/api/v1/github/connection`, `/repositories`, `/repositories/{owner}/{repo}/*` |
+| Connections panel | `/api/health/ready`, `/api/v1/system/integrations` + the above |
+| Voice navigation (approvals, agents, repairs, PRs) | `/api/v1/voice/intent` |
+
+Agents, approvals and health refresh every 15–30 s while the tab is visible.
+
+**Not wired yet (no Aureon API):** tasks, notes, reminders, events and timeline (in-memory),
+Gmail Intelligence (mock contract in `src/services/gmail.ts`), agent create/stop/delete,
+key rotation, Google sign-in / Calendar, passkeys, MFA, password reset.
 
 Mocked surfaces are labelled in the UI. See [ARCHITECTURE.md](ARCHITECTURE.md)
 for the code layout and conventions.

@@ -1,139 +1,187 @@
 /**
  * Aureon HTTP client.
  *
- * - Session lives in an HttpOnly, SameSite=Strict cookie; we never see the token.
- * - Unsafe methods echo the readable `__Host-aureon_csrf` cookie as `X-CSRF-Token`
- *   (double-submit; Aureon checks it equals HMAC(secret, session)).
- * - 401 on any request means the session expired: `onUnauthorized` handlers run
- *   (the auth store drops to the "Your session ended" screen and keeps drafts).
- * - Safe GETs time out after 10 s and retry with backoff; mutations never retry.
- * - Every request is abortable; pass an AbortSignal from the caller.
+ * Typed from the backend's own OpenAPI schema (src/api/openapi.json →
+ * `npm run api:gen` → src/api/schema.d.ts), the same way ASTRA dev01 does it:
+ *
+ *   const r = await aureon.GET('/api/agents/{agent_id}/runs', { params: { path: { agent_id }, query: { limit: 20 } } })
+ *   const page = must(r)
+ *
+ * A request that doesn't match the backend is a type error.
+ *
+ * - Session lives in an HttpOnly, SameSite=Strict cookie; the page never sees it.
+ *   The API must be same-origin (nginx routes /api/* to Aureon).
+ * - Unsafe methods echo the readable CSRF cookie (`__Host-aureon_csrf` over https,
+ *   `aureon_csrf` on plain-http LAN) as `X-CSRF-Token`.
+ * - Any 401 runs the `onUnauthorized` handlers (the auth store shows "Your session
+ *   ended" and keeps open dialogs and drafts).
+ * - Safe reads time out after 10 s and retry with backoff on network errors, 429,
+ *   502/503/504; mutations are sent exactly once.
  */
+import createClient, { type Middleware } from 'openapi-fetch'
+import type { components, paths } from './schema'
 
-export const API_BASE = import.meta.env.VITE_API_BASE ?? '/api'
-const CSRF_COOKIE = '__Host-aureon_csrf'
+export type { components, paths }
+export type Schemas = components['schemas']
+
+/** Where Aureon lives. Empty = same origin (production shape). */
+export const API_BASE = String(import.meta.env.VITE_API_BASE ?? '').replace(/\/+$/, '')
+const CSRF_COOKIES = ['__Host-aureon_csrf', 'aureon_csrf']
+const SAFE = new Set(['GET', 'HEAD', 'OPTIONS'])
 const GET_TIMEOUT = 10_000
 const GET_RETRIES = 2
+const MAX_RETRY_WAIT = 8_000
 
 export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** FastAPI `detail.code`, e.g. reauth_failed, rate_limited */
     public code?: string,
+    /** seconds, from Retry-After */
     public retryAfter?: number,
   ) {
     super(message)
+    this.name = 'ApiError'
   }
 }
 
-type UnauthorizedHandler = () => void
+type UnauthorizedHandler = (path: string) => void
 const unauthorized = new Set<UnauthorizedHandler>()
+/** Called whenever Aureon answers 401. Returns an unsubscribe. */
 export const onUnauthorized = (fn: UnauthorizedHandler) => {
   unauthorized.add(fn)
-  return () => unauthorized.delete(fn)
+  return () => {
+    unauthorized.delete(fn)
+  }
 }
+/** Endpoints whose 401 means "wrong credentials", not "session ended". */
+const NOT_A_SESSION_401 = ['/api/auth/login']
 
 /** The CSRF token from the login response, kept in memory as a fallback to the cookie. */
 let csrfMemory: string | null = null
 export const setCsrf = (t: string | null) => (csrfMemory = t)
-export function csrfToken(): string | null {
-  if (typeof document !== 'undefined') {
-    const m = document.cookie.split('; ').find((c) => c.startsWith(CSRF_COOKIE + '='))
-    if (m) return decodeURIComponent(m.slice(CSRF_COOKIE.length + 1))
+export function csrfToken(cookie: string = globalThis.document?.cookie ?? ''): string | null {
+  for (const part of cookie.split(';')) {
+    const eq = part.indexOf('=')
+    if (eq < 0) continue
+    if (CSRF_COOKIES.includes(part.slice(0, eq).trim())) return decodeURIComponent(part.slice(eq + 1).trim())
   }
   return csrfMemory
 }
 
-/** FastAPI errors: {detail: string | {code, detail} | [{msg}]} → readable text. */
+/** FastAPI errors: {detail: string | {code, detail} | [{msg}]} → readable text + code. */
 export function errorMessage(body: unknown, fallback = 'Something went wrong'): { message: string; code?: string } {
   const d = (body as { detail?: unknown } | null)?.detail
   if (typeof d === 'string') return { message: d }
   if (Array.isArray(d)) return { message: d.map((x) => (x as { msg?: string }).msg).filter(Boolean).join('; ') || fallback }
   if (d && typeof d === 'object') {
     const o = d as { code?: string; detail?: string }
-    return { message: o.detail || fallback, code: o.code }
+    return { message: o.detail || (o.code ? o.code.replaceAll('_', ' ') : fallback), code: o.code }
   }
   return { message: fallback }
 }
 
-export interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-  body?: unknown
-  query?: Record<string, string | number | boolean | undefined | null>
-  signal?: AbortSignal
-  /** Client-generated id so a future backend can dedupe creates. */
-  requestId?: string
-}
-
-const sleep = (ms: number, signal?: AbortSignal) =>
+const sleep = (ms: number, signal?: AbortSignal | null) =>
   new Promise<void>((res, rej) => {
+    if (signal?.aborted) return rej(signal.reason)
     const t = setTimeout(res, ms)
     signal?.addEventListener('abort', () => {
       clearTimeout(t)
-      rej(new DOMException('Aborted', 'AbortError'))
-    })
+      rej(signal.reason)
+    }, { once: true })
   })
 
-export async function request<T>(path: string, o: RequestOptions = {}): Promise<T> {
-  const method = o.method || 'GET'
-  const safe = method === 'GET'
-  const url = new URL(API_BASE + path, typeof location === 'undefined' ? 'http://localhost' : location.origin)
-  for (const [k, v] of Object.entries(o.query || {})) if (v != null) url.searchParams.set(k, String(v))
+const retryAfterMs = (v: string | null) => {
+  if (!v) return null
+  const s = Number(v)
+  if (Number.isFinite(s)) return Math.max(0, s * 1000)
+  const at = Date.parse(v)
+  return Number.isFinite(at) ? Math.max(0, at - Date.now()) : null
+}
 
-  const headers: Record<string, string> = { Accept: 'application/json' }
-  if (o.body !== undefined) headers['Content-Type'] = 'application/json'
-  if (!safe) {
-    const t = csrfToken()
-    if (t) headers['X-CSRF-Token'] = t
-  }
-  if (o.requestId) headers['X-Request-Id'] = o.requestId
-
-  for (let attempt = 0; ; attempt++) {
-    const ctl = new AbortController()
-    const abort = () => ctl.abort()
-    o.signal?.addEventListener('abort', abort)
-    const timer = safe ? setTimeout(abort, GET_TIMEOUT) : undefined
-    try {
-      const res = await fetch(url, {
-        method,
-        headers,
-        credentials: 'include',
-        body: o.body === undefined ? undefined : JSON.stringify(o.body),
-        signal: ctl.signal,
-      })
-      if (res.status === 401) {
-        unauthorized.forEach((fn) => fn())
-        throw new ApiError(401, 'Your session ended')
+/**
+ * fetch with a timeout and retries for safe reads. Mutations pass straight through.
+ * The global fetch is looked up per call so tests can stub it.
+ */
+export function resilientFetch(base: typeof fetch = (i, o) => globalThis.fetch(i, o)): typeof fetch {
+  return async (input, init) => {
+    const req = input instanceof Request ? input : new Request(input, init)
+    if (!SAFE.has(req.method.toUpperCase())) return base(req)
+    for (let attempt = 0; ; attempt++) {
+      const ctl = new AbortController()
+      const outer = req.signal
+      const abort = () => ctl.abort(outer?.reason)
+      outer?.addEventListener('abort', abort, { once: true })
+      const timer = setTimeout(() => ctl.abort(new DOMException('Timed out', 'TimeoutError')), GET_TIMEOUT)
+      let attemptReq: Request
+      try {
+        attemptReq = new Request(req.clone(), { signal: ctl.signal })
+      } catch {
+        attemptReq = req.clone() // runtimes that reject foreign signals (jsdom): no timeout
       }
-      if (!res.ok) {
-        const body = await res.json().catch(() => null)
-        const { message, code } = errorMessage(body, res.statusText)
-        const ra = Number(res.headers.get('Retry-After')) || undefined
-        const err = new ApiError(res.status, message, code, ra)
-        if (safe && res.status >= 500 && attempt < GET_RETRIES) throw err
-        throw Object.assign(err, { final: true })
+      try {
+        const res = await base(attemptReq)
+        const retryable = res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504
+        if (!retryable || attempt >= GET_RETRIES) return res
+        const wait = retryAfterMs(res.headers.get('retry-after')) ?? 400 * 2 ** attempt
+        if (wait > MAX_RETRY_WAIT) return res
+        await sleep(wait, outer)
+      } catch (e) {
+        if (outer?.aborted || attempt >= GET_RETRIES) throw e
+        await sleep(400 * 2 ** attempt, outer)
+      } finally {
+        clearTimeout(timer)
+        outer?.removeEventListener('abort', abort)
       }
-      if (res.status === 204) return undefined as T
-      return (await res.json()) as T
-    } catch (e) {
-      const final = (e as { final?: boolean }).final || (e as ApiError).status === 401 || o.signal?.aborted
-      if (!safe || final || attempt >= GET_RETRIES) throw e
-      await sleep(400 * 2 ** attempt, o.signal)
-    } finally {
-      clearTimeout(timer)
-      o.signal?.removeEventListener('abort', abort)
     }
   }
 }
 
-export const api = {
-  get: <T>(p: string, o?: Omit<RequestOptions, 'method' | 'body'>) => request<T>(p, { ...o, method: 'GET' }),
-  post: <T>(p: string, body?: unknown, o?: Omit<RequestOptions, 'method' | 'body'>) => request<T>(p, { ...o, method: 'POST', body }),
-  put: <T>(p: string, body?: unknown, o?: Omit<RequestOptions, 'method' | 'body'>) => request<T>(p, { ...o, method: 'PUT', body }),
-  del: <T>(p: string, o?: Omit<RequestOptions, 'method' | 'body'>) => request<T>(p, { ...o, method: 'DELETE' }),
+export const authMiddleware: Middleware = {
+  onRequest({ request }) {
+    if (!SAFE.has(request.method.toUpperCase())) {
+      const t = csrfToken()
+      if (t) request.headers.set('X-CSRF-Token', t)
+    }
+    return request
+  },
+  onResponse({ request, response }) {
+    if (response.status === 401) {
+      const path = new URL(request.url, globalThis.location?.href ?? 'http://localhost').pathname
+      if (!NOT_A_SESSION_401.includes(path)) unauthorized.forEach((fn) => fn(path))
+    }
+    return response
+  },
 }
 
-/** Which adapter family to use. Components never choose; services do. */
+export function createAureonClient(baseUrl = API_BASE, fetchImpl?: typeof fetch) {
+  const client = createClient<paths>({
+    baseUrl: baseUrl || globalThis.location?.origin || 'http://localhost',
+    credentials: 'include',
+    fetch: resilientFetch(fetchImpl ? (i, o) => fetchImpl(i, o) : undefined),
+  })
+  client.use(authMiddleware)
+  return client
+}
+
+/** The typed client every Aureon adapter uses. */
+export const aureon = createAureonClient()
+
+/**
+ * Unwrap an openapi-fetch result: the data, or an ApiError carrying the status,
+ * FastAPI error code and Retry-After.
+ */
+export function must<T>(r: { data?: T; error?: unknown; response: Response }): T {
+  if (r.error !== undefined || !r.response.ok) {
+    const { message, code } = errorMessage(r.error, `Aureon answered HTTP ${r.response.status}`)
+    const ra = retryAfterMs(r.response.headers.get('retry-after'))
+    throw new ApiError(r.response.status, message, code, ra == null ? undefined : Math.round(ra / 1000))
+  }
+  return r.data as T
+}
+
+/** Which adapter family to use. Components never choose; services and stores do. */
 export const useMockAdapters = () => (import.meta.env.VITE_ADAPTER ?? 'mock') !== 'aureon'
 
 /** Small helper for mock latency. */

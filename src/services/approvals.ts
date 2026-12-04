@@ -1,27 +1,103 @@
-import { api, mockDelay, useMockAdapters } from '@/api/client'
+import { aureon, must, mockDelay, useMockAdapters, type Schemas } from '@/api/client'
 import type { AureonApproval } from '@/types'
 
 /**
- * Aureon approval engine (/v1/approvals). Decisions are admin-only and need
- * either the password or a fresh session stamp from POST /v1/approvals/reauth.
+ * Aureon approval engine (/api/v1/approvals). Decisions are admin-only and need
+ * either the password or this session's fresh re-auth stamp
+ * (POST /api/v1/approvals/reauth, which also unlocks settings reveal/edit).
  */
 export interface ApprovalsService {
   inbox(): Promise<AureonApproval[]>
+  /** password: re-verify now; otherwise use this session's re-auth stamp */
   approve(id: string, auth: { password?: string }): Promise<void>
   deny(id: string, reason?: string): Promise<void>
-  reauth(password: string): Promise<void>
+  reauth(password: string): Promise<{ expiresAt: string }>
 }
 
-const aureon: ApprovalsService = {
-  inbox: async () => (await api.get<{ items: AureonApproval[] }>('/v1/approvals/inbox')).items,
-  approve: (id, auth) => api.post<void>(`/v1/approvals/${id}/approve`, auth.password ? { password: auth.password } : {}),
-  deny: (id, reason) => api.post<void>(`/v1/approvals/${id}/deny`, { reason }),
-  reauth: (password) => api.post<void>('/v1/approvals/reauth', { password }),
+type InboxItem = Schemas['InboxItem']
+const RISKS = ['low', 'medium', 'high'] as const
+const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+
+export function toUiApproval(x: InboxItem): AureonApproval {
+  const risk = (RISKS as readonly string[]).includes(x.risk_level) ? (x.risk_level as AureonApproval['risk']) : x.risk_level === 'critical' ? 'high' : 'medium'
+  const reauth = x.reauth === 'password' ? 'password' : x.reauth === 'none' || !x.reauth ? null : 'session_stamp'
+  const status = x.status === 'approved' || x.status === 'executed' ? 'approved' : x.status === 'denied' || x.status === 'rejected' ? 'denied' : 'pending'
+  return { id: x.id, kind: x.kind, target: x.target, summary: x.summary || x.kind, risk, reauth, at: when(x.created_at), status }
 }
+
+type AiApproval = Schemas['app__api__v1__ai__ApprovalOut']
+/** Claude tool-call approvals share the inbox; their ids are prefixed so decisions route back. */
+const AI = 'ai:'
+export function toUiAiApproval(x: AiApproval): AureonApproval {
+  return {
+    id: AI + x.id,
+    kind: 'ai.' + x.action,
+    target: x.agent,
+    summary: x.summary || x.action,
+    // a write Claude asked to make: always re-verified with the password
+    risk: 'high',
+    reauth: 'password',
+    at: when(x.created_at),
+    status: x.status === 'pending' ? 'pending' : x.status === 'rejected' || x.status === 'expired' ? 'denied' : 'approved',
+  }
+}
+
+const live: ApprovalsService = {
+  async inbox() {
+    const [engine, ai] = await Promise.all([
+      aureon.GET('/api/v1/approvals/inbox').then(must),
+      // admin-only; a non-admin simply has none
+      aureon.GET('/api/ai/approvals', { params: { query: { status: 'pending', limit: 50 } } }).then((r) => (r.response.ok ? (r.data ?? []) : [])),
+    ])
+    return [...engine.items.map(toUiApproval), ...ai.map(toUiAiApproval)]
+  },
+  async approve(id, auth) {
+    if (id.startsWith(AI)) {
+      must(await aureon.POST('/api/ai/approvals/{approval_id}', { params: { path: { approval_id: id.slice(AI.length) } }, body: { action: 'approve', password: auth.password ?? null } }))
+      return
+    }
+    must(
+      await aureon.POST('/api/v1/approvals/{approval_id}/approve', {
+        params: { path: { approval_id: id } },
+        body: auth.password ? { password: auth.password, use_reauth: false } : { password: null, use_reauth: true },
+      }),
+    )
+  },
+  async deny(id, reason) {
+    if (id.startsWith(AI)) {
+      must(await aureon.POST('/api/ai/approvals/{approval_id}', { params: { path: { approval_id: id.slice(AI.length) } }, body: { action: 'reject', password: null } }))
+      return
+    }
+    must(await aureon.POST('/api/v1/approvals/{approval_id}/deny', { params: { path: { approval_id: id } }, body: { reason: reason ?? null } }))
+  },
+  reauth: async (password) => ({ expiresAt: must(await aureon.POST('/api/v1/approvals/reauth', { body: { password } })).expires_at }),
+}
+
 const mock: ApprovalsService = {
   inbox: async () => [],
   approve: async () => void (await mockDelay(600)),
   deny: async () => void (await mockDelay(300)),
-  reauth: async () => void (await mockDelay(600)),
+  reauth: async (password) => {
+    await mockDelay(600)
+    if (password.length < 4) throw new Error('reauth_failed')
+    return { expiresAt: new Date(Date.now() + 5 * 6e4).toISOString() }
+  },
 }
-export const approvalsService: ApprovalsService = useMockAdapters() ? mock : aureon
+export const approvalsService: ApprovalsService = useMockAdapters() ? mock : live
+
+/** Readable text for Aureon's refusal codes (from ASTRA dev01). */
+export const REFUSALS: Record<string, string> = {
+  reauth_failed: 'That password was not accepted.',
+  too_many_reauth_failures: 'Too many wrong passwords. Wait 15 minutes and try again.',
+  rate_limited: 'Too many changes in a short time. Try again in a few minutes.',
+  not_pending: 'This request was already decided.',
+  reauth_required: 'Confirm your password first · the re-auth window has expired.',
+  settings_key_missing: 'The server has no SETTINGS_MASTER_KEY, so nothing can be stored yet.',
+  settings_key_invalid: 'The server’s SETTINGS_MASTER_KEY is not valid.',
+  bootstrap_key: 'That key can only be set in the server’s .env.',
+  not_in_db: 'It already comes from .env.',
+}
+export const refusal = (e: unknown, fallback: string) => {
+  const x = e as { code?: string; message?: string }
+  return (x?.code && REFUSALS[x.code]) || x?.message || fallback
+}

@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { useMockAdapters } from '@/api/client'
 /**
  * Agents: list + detail panes (activity / logs / history). Runs on the
  * workspace's fixture agents; pause/resume also go to Aureon when it's the
  * adapter. Create, configure, schedule, start, stop, restart and delete have no
  * Aureon endpoint yet and are marked Proposed.
  */
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { agentsService, type LogRow, type RunRow } from '@/services/agents'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
 import SegPills from './SegPills.vue'
@@ -116,7 +118,7 @@ const tl = computed(() =>
     .filter((l) => l.ref && l.ref.k === 'agent' && l.ref.id === agent.value?.id)
     .map((l) => ({ id: l.id, icon: TIMELINE_TYPES[l.type]?.i || 'smart_toy', title: l.title, sub: l.meta, right: fmtStamp(l.at) })),
 )
-const logs = computed(() => {
+const sampleLogs = computed(() => {
   const a = agent.value!
   const L: [string, string, string][] = [
     ['02:00:01', 'INFO', 'Agent ' + a.name + ' booted on ai-server-01'],
@@ -129,13 +131,54 @@ const logs = computed(() => {
   ]
   return L.map((x) => ({ t: x[0], lv: x[1], m: x[2], c: x[1] === 'ERROR' ? 'var(--bad)' : x[1] === 'WARN' ? 'var(--warn)' : 'var(--text3)' }))
 })
-const hist = [
+const sampleHist = [
   ['Today, 2:00am', '38m', 'Succeeded', 'var(--ok)'],
   ['Yesterday, 2:00am', '41m', 'Succeeded', 'var(--ok)'],
   ['Mon, 2:00am', '12m', 'Failed', 'var(--bad)'],
   ['Sun, 2:00am', '36m', 'Succeeded', 'var(--ok)'],
   ['Sat, 2:00am', '35m', 'Succeeded', 'var(--ok)'],
 ].map(([when, dur, res, c]) => ({ when, dur, res, c }))
+
+/** Aureon mode: real logs and run history for the selected agent, read when the pane opens. */
+const liveLogs = ref<LogRow[] | null>(null)
+const liveRuns = ref<RunRow[] | null>(null)
+const liveErr = ref('')
+const liveBusy = ref(false)
+async function loadLive() {
+  const a = agent.value
+  if (!a?.live || (st.agPane !== 'logs' && st.agPane !== 'history')) return
+  liveBusy.value = true
+  liveErr.value = ''
+  try {
+    if (st.agPane === 'logs') liveLogs.value = await agentsService.logs(a.id)
+    else liveRuns.value = await agentsService.runs(a.id)
+  } catch (e) {
+    const code = (e as { status?: number }).status
+    liveErr.value = code === 403 ? 'Logs are admin-only in Aureon.' : (e as Error).message || 'Couldn’t load from Aureon'
+  } finally {
+    liveBusy.value = false
+  }
+}
+watch(() => [agent.value?.id, st.agPane], () => {
+  liveLogs.value = null
+  liveRuns.value = null
+  void loadLive()
+}, { immediate: true })
+const lvColor = (lv: string) => (lv === 'ERROR' || lv === 'CRITICAL' ? 'var(--bad)' : lv === 'WARN' || lv === 'WARNING' ? 'var(--warn)' : 'var(--text3)')
+const logs = computed(() => (agent.value?.live ? (liveLogs.value || []).map((l) => ({ ...l, c: lvColor(l.lv) })) : sampleLogs.value))
+const hist = computed(() =>
+  agent.value?.live
+    ? (liveRuns.value || []).map((r) => ({ when: r.when, dur: r.dur, res: r.res, c: r.ok === true ? 'var(--ok)' : r.ok === false ? 'var(--bad)' : 'var(--text3)' }))
+    : sampleHist,
+)
+const liveNote = computed(() => {
+  if (!agent.value?.live) return ''
+  if (liveBusy.value) return 'Loading from Aureon…'
+  if (liveErr.value) return liveErr.value
+  if (st.agPane === 'logs' && liveLogs.value && !liveLogs.value.length) return 'No log lines yet.'
+  if (st.agPane === 'history' && liveRuns.value && !liveRuns.value.length) return 'No runs yet.'
+  return ''
+})
 const panes: { k: AgentPane; l: string }[] = [
   { k: 'activity', l: 'Activity' },
   { k: 'logs', l: 'Logs' },
@@ -148,6 +191,7 @@ const pick = (id: string) => {
 const create = () => ui.open('agF', { id: null, mode: 'create' })
 const retry = () => (st.demo.agents = 'normal')
 const pulse = (on: boolean) => (on ? 'pulse 1.8s infinite' : 'none')
+const isMock = useMockAdapters()
 </script>
 
 <template>
@@ -163,7 +207,7 @@ const pulse = (on: boolean) => (on ? 'pulse 1.8s infinite' : 'none')
         <button aria-label="Orchestration view" data-tip="Orchestration view" class="hbtn text-text2" @click="actions.openOrchestration()">
           <span class="ms text-[20px]">account_tree</span>
         </button>
-        <span class="grid h-[22px] place-items-center rounded-[11px] bg-fill px-2 text-[.7em] font-[650] text-text2">Sample data</span>
+        <span v-if="isMock" class="grid h-[22px] place-items-center rounded-[11px] bg-fill px-2 text-[.7em] font-[650] text-text2">Sample data</span>
         <button aria-label="Create agent" data-tip="Create agent · Proposed" class="hbtn" @click="create"><span class="ms text-[20px]">add</span></button>
         <button aria-label="Close" data-tip="Close" class="hbtn text-text2" @click="close"><span class="ms text-[20px]">close</span></button>
       </div>
@@ -258,13 +302,14 @@ const pulse = (on: boolean) => (on ? 'pulse 1.8s infinite' : 'none')
               <span class="text-[.86em] text-text3">{{ t.right }}</span>
             </div>
           </div>
-          <div v-if="st.agPane === 'logs'" class="overflow-x-auto rounded-r3 bg-fill p-3 font-mono text-[.76em] leading-[1.7] [scrollbar-width:none]">
+          <div v-if="liveNote && st.agPane !== 'activity'" class="py-3 text-center text-[.84em] text-text2">{{ liveNote }}</div>
+          <div v-if="st.agPane === 'logs' && logs.length" class="overflow-x-auto rounded-r3 bg-fill p-3 font-mono text-[.76em] leading-[1.7] [scrollbar-width:none]">
             <div v-for="(l, i) in logs" :key="i" class="flex gap-2.5 whitespace-nowrap">
               <span class="text-text3">{{ l.t }}</span><span class="w-11" :style="{ color: l.c }">{{ l.lv }}</span><span>{{ l.m }}</span>
             </div>
           </div>
           <div v-if="st.agPane === 'history'" class="flex flex-col">
-            <div v-for="h in hist" :key="h.when" class="flex items-center gap-2.5 border-b border-sep py-[9px] text-[.86em]">
+            <div v-for="(h, i) in hist" :key="i" class="flex items-center gap-2.5 border-b border-sep py-[9px] text-[.86em]">
               <span class="h-2 w-2 rounded-full" :style="{ background: h.c }" />
               <span class="flex-1">{{ h.when }}</span>
               <span class="tabular-nums text-text3">{{ h.dur }}</span>

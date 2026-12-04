@@ -74,7 +74,7 @@ function go() {
     <div class="flex max-h-[180px] flex-col gap-1 overflow-y-auto [scrollbar-width:none]">
       <div v-for="(x, i) in parsed" :key="i" class="flex items-center gap-2.5 px-0.5 py-1 text-[.8em]">
         <span class="flex-1 break-all font-mono">{{ x.key }}</span>
-        <span class="text-text3">{{ KEY_CATEGORIES[x.cat][0] }}</span>
+        <span class="text-text3">{{ KEY_CATEGORIES[x.cat]?.[0] ?? x.cat }}</span>
         <span class="font-mono text-text2">{{ x.mask }}</span>
       </div>
     </div>

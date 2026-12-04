@@ -1,4 +1,6 @@
 import { mailApprove } from '@/features/v4/mail'
+import { voiceService } from '@/services/voice'
+import { voiceRoute } from './voiceRoutes'
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 import type { BubbleState } from './types'
@@ -131,7 +133,33 @@ export const useBubbles = defineStore('bubbles', () => {
     if (!v) return
     vUpd({ msgs: [...v.msgs, { key: uid('m'), who: 'you', text }], partial: '', st: 'thinking' })
     clearTimeout(vT2)
-    vT2 = setTimeout(() => vReply(text), 1100)
+    vT2 = setTimeout(() => void vReplyLive(text), 1100)
+  }
+
+  /**
+   * Aureon mode: ask POST /api/v1/voice/intent first. It only ever returns a
+   * navigation route (never an action); the five safe routes open the matching
+   * dialog. Anything else falls through to the local assistant, which answers
+   * about workspace data and turns changes into proposals you confirm.
+   */
+  async function vReplyLive(text: string) {
+    let hit: { say: string; go: () => void } | null = null
+    try {
+      const r = await voiceService.intent(text.slice(0, 500))
+      hit = r ? voiceRoute(r.route, r.note) : null
+    } catch {
+      hit = null
+    }
+    if (!hit) return vReply(text)
+    const v = voice.value
+    if (!v) return
+    vUpd({ st: 'speaking', msgs: [...v.msgs, { key: uid('m'), who: 'bubbles', text: hit.say }], proposal: null })
+    hit.go()
+    clearTimeout(vT3)
+    vT3 = setTimeout(() => {
+      const v2 = voice.value
+      if (v2 && v2.st === 'speaking') vUpd({ st: 'idle', step: v2.step + 1 })
+    }, 1800)
   }
 
   function vReply(text: string) {

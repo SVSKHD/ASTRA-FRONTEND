@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { refusal } from '@/services/approvals'
+import { useAureon } from '@/stores/aureon'
 /**
  * Approval inbox: every pending suggestion in one place — Bubbles writing fixes,
  * carry-over, Gmail agent suggestions and Aureon approvals. Nothing changes until
@@ -63,11 +65,15 @@ function acceptFix(id: string) {
 function decideApproval(a: AureonApproval, password?: string) {
   v4.setApproval(a.id, 'approved')
   ui.toast(password ? 'Approved · password re-verified by Aureon, not stored' : 'Approved · Aureon runs it and records the decision', 'verified')
-  approvalsService.approve(a.id, { password }).catch(() => {
-    v4.setApproval(a.id, 'pending')
-    if (password) v4.pw[a.id] = { v: '', err: 'That password was not accepted.' }
-    else ui.toast('Aureon didn’t accept that approval · nothing was changed', 'error')
-  })
+  approvalsService.approve(a.id, { password }).then(
+    () => void useAureon().loadApprovals().catch(() => {}),
+    (e) => {
+      v4.setApproval(a.id, 'pending')
+      const msg = refusal(e, 'Aureon didn’t accept that approval · nothing was changed')
+      if (password) v4.pw[a.id] = { v: '', err: msg }
+      else ui.toast(msg, 'error')
+    },
+  )
 }
 function pwGo(a: AureonApproval) {
   const p = v4.pw[a.id]
@@ -161,7 +167,10 @@ const items = computed<Item[]>(() => {
         reject: () => {
           v4.setApproval(a.id, 'denied')
           ui.toast('Denied · nothing was changed', 'block')
-          approvalsService.deny(a.id).catch(() => {})
+          approvalsService.deny(a.id).catch((e) => {
+            v4.setApproval(a.id, 'pending')
+            ui.toast(refusal(e, 'Aureon didn’t record the denial'), 'error')
+          })
         },
         later: laterFn('a' + a.id),
       }),

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useIntegrations } from '@/features/integrations/store'
 /**
  * Orchestration: draws only the relationships Aureon reports — the API → scheduler,
  * a scheduled job's agent (scheduler → agent) and the agent name on each AI gateway
@@ -106,18 +107,9 @@ const rows = computed(() => {
 const running = computed(() => ws.agents.filter((x) => x.status === 'running').length + ' running now')
 
 type Act = 'start' | 'pause' | 'resume'
+/** Same actions as the Agents dialog (live Aureon calls in Aureon mode). */
 function agAct(a: Agent, act: Act) {
-  const P: Record<Act, Partial<Agent>> = {
-    start: { status: 'running', progress: 0, startedAt: Date.now(), err: null },
-    pause: { status: 'paused' },
-    resume: { status: 'running', startedAt: a.startedAt || Date.now() },
-  }
-  ws.updAgent(a.id, P[act])
-  const V = { start: 'started', pause: 'paused', resume: 'resumed' }[act]
-  ws.addLog('agent_run', a.name + ' ' + V, { k: 'agent', id: a.id }, 'Manual action')
-  ui.toast(a.name + ' ' + V, 'smart_toy')
-  if (act === 'pause') agentsService.pause(a.id).catch(() => {})
-  else if (act === 'resume') agentsService.resume(a.id).catch(() => {})
+  useIntegrations().agAct(a.id, act)
 }
 function openRuns(a: Agent) {
   ui.close('orch')

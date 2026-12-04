@@ -1,53 +1,64 @@
-import { ApiError, errorMessage, onUnauthorized, request, safeRedirect, setCsrf } from './client'
+import { ApiError, createAureonClient, csrfToken, errorMessage, must, onUnauthorized, safeRedirect, setCsrf } from './client'
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } })
 
 describe('Aureon client', () => {
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+    setCsrf(null)
+  })
 
   it('sends the CSRF header on unsafe methods only, with credentials', async () => {
     setCsrf('tok123')
-    const f = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json(200, { ok: true }))
-    await request('/x', { method: 'POST', body: { a: 1 } })
-    await request('/y')
-    const [, post] = f.mock.calls[0] as [URL, RequestInit]
-    const [, get] = f.mock.calls[1] as [URL, RequestInit]
-    expect((post.headers as Record<string, string>)['X-CSRF-Token']).toBe('tok123')
-    expect((get.headers as Record<string, string>)['X-CSRF-Token']).toBeUndefined()
-    expect(post.credentials).toBe('include')
+    const seen: Request[] = []
+    const c = createAureonClient('http://aureon.test', async (i, o) => (seen.push(new Request(i, o)), json(200, { revoked: 1 })))
+    await c.POST('/api/auth/sessions/revoke-all')
+    await c.GET('/api/auth/sessions')
+    expect(seen[0].headers.get('X-CSRF-Token')).toBe('tok123')
+    expect(seen[1].headers.get('X-CSRF-Token')).toBeNull()
+    expect(seen[0].credentials).toBe('include')
   })
 
-  it('runs the 401 hook and throws', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json(401, { detail: 'nope' }))
+  it('reads either CSRF cookie name', () => {
+    expect(csrfToken('a=1; __Host-aureon_csrf=abc')).toBe('abc')
+    expect(csrfToken('aureon_csrf=x%20y')).toBe('x y')
+  })
+
+  it('runs the 401 hook for an expired session but not for a failed login', async () => {
     const hook = vi.fn()
     const off = onUnauthorized(hook)
-    await expect(request('/auth/me')).rejects.toBeInstanceOf(ApiError)
-    expect(hook).toHaveBeenCalledOnce()
+    const c = createAureonClient('http://aureon.test', async () => json(401, { detail: 'nope' }))
+    await expect(c.GET('/api/auth/me').then(must)).rejects.toBeInstanceOf(ApiError)
+    expect(hook).toHaveBeenCalledWith('/api/auth/me')
+    hook.mockClear()
+    await c.POST('/api/auth/login', { body: { email: 'a@b.c', password: 'x' } })
+    expect(hook).not.toHaveBeenCalled()
     off()
   })
 
-  it('never retries mutations, retries GETs on 5xx', async () => {
-    const f = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json(503, { detail: 'down' }))
-    await expect(request('/m', { method: 'POST' })).rejects.toMatchObject({ status: 503 })
+  it('never retries mutations; retries safe reads on 503 with backoff', async () => {
+    vi.useFakeTimers()
+    const f = vi.fn(async () => new Response('down', { status: 503 }))
+    const c = createAureonClient('http://aureon.test', f)
+    await c.POST('/api/agents/{agent_id}/pause', { params: { path: { agent_id: 'a' } } })
     expect(f).toHaveBeenCalledTimes(1)
     f.mockClear()
-    vi.useFakeTimers()
-    const p = request('/g').catch((e) => e)
+    const p = c.GET('/api/agents')
     await vi.runAllTimersAsync()
-    expect(await p).toMatchObject({ status: 503 })
+    expect((await p).response.status).toBe(503)
     expect(f).toHaveBeenCalledTimes(3)
-    vi.useRealTimers()
   })
 
-  it('reads Retry-After on 429', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json(429, { detail: 'slow down' }, { 'Retry-After': '300' }))
-    await expect(request('/auth/login', { method: 'POST' })).rejects.toMatchObject({ status: 429, retryAfter: 300 })
+  it('must() carries status, FastAPI code and Retry-After', async () => {
+    const c = createAureonClient('http://aureon.test', async () => json(429, { detail: { code: 'rate_limited', detail: 'slow down' } }, { 'Retry-After': '300' }))
+    await expect(c.POST('/api/auth/login', { body: { email: 'a', password: 'b' } }).then(must)).rejects.toMatchObject({ status: 429, code: 'rate_limited', retryAfter: 300 })
   })
 
   it('normalises FastAPI errors', () => {
     expect(errorMessage({ detail: 'x' }).message).toBe('x')
-    expect(errorMessage({ detail: { code: 'c', detail: 'y' } })).toEqual({ message: 'y', code: 'c' })
+    expect(errorMessage({ detail: { code: 'reauth_failed' } })).toEqual({ message: 'reauth failed', code: 'reauth_failed' })
     expect(errorMessage({ detail: [{ msg: 'a' }, { msg: 'b' }] }).message).toBe('a; b')
   })
 

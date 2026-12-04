@@ -4,7 +4,9 @@ import { useUi, type MenuItem } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
 import { useMockAdapters } from '@/api/client'
 import { agentsService } from '@/services/agents'
+import { useAureon } from '@/stores/aureon'
 import { settingsService } from '@/services/settings'
+import { refusal } from '@/services/approvals'
 import { PERM_RANK } from '@/data/seed'
 import { fmtDuration } from '@/lib/date'
 import type { Agent, EnvKey, Repo } from '@/types'
@@ -105,6 +107,7 @@ export const useIntegrations = defineStore('integrations', () => {
   function agAct(id: string, act: AgentAct) {
     const a = ws.agents.find((x) => x.id === id)
     if (!a) return
+    if (!useMockAdapters()) return void agActLive(a, act)
     if (act === 'delete') {
       ws.agents = ws.agents.filter((x) => x.id !== id)
       agSel.value = ws.agents[0]?.id
@@ -120,14 +123,43 @@ export const useIntegrations = defineStore('integrations', () => {
       restart: { status: 'running', progress: 0, startedAt: Date.now(), err: null },
     }
     ws.updAgent(id, P[act])
-    // Aureon has pause/resume only; the rest is simulated on fixture data.
-    if (!useMockAdapters()) {
-      if (act === 'pause') quiet(agentsService.pause(id))
-      else if (act === 'resume') quiet(agentsService.resume(id))
-    }
     const V = { start: 'started', stop: 'stopped', pause: 'paused', resume: 'resumed', restart: 'restarted' }[act]
     ws.addLog('agent_run', a.name + ' ' + V, { k: 'agent', id }, 'Manual action')
     ui.toast(a.name + ' ' + V, 'smart_toy')
+  }
+
+  /**
+   * Aureon: pause/resume the agent; start/restart = "run now" on its scheduler job.
+   * Stop and delete have no endpoint (agents self-register), so they only explain that.
+   * Admin-only on the server; a refusal is shown and nothing changes locally.
+   */
+  async function agActLive(a: Agent, act: AgentAct) {
+    const jobId = a.jobId as string | null | undefined
+    if (act === 'stop' || act === 'delete') {
+      ui.toast(`Aureon can’t ${act} agents yet · they register themselves`, 'info')
+      return
+    }
+    if ((act === 'start' || act === 'restart') && !jobId) {
+      ui.toast(a.name + ' has no scheduled job to run', 'info')
+      return
+    }
+    const prev = { status: a.status }
+    if (act === 'pause') ws.updAgent(a.id, { status: 'paused' })
+    if (act === 'resume') ws.updAgent(a.id, { status: 'idle' })
+    try {
+      if (act === 'pause') await agentsService.pause(a.id)
+      else if (act === 'resume') await agentsService.resume(a.id)
+      else await agentsService.runJob(jobId!)
+    } catch (e) {
+      ws.updAgent(a.id, prev)
+      const st = (e as { status?: number }).status
+      ui.toast(st === 403 ? 'Only an admin can control agents' : 'Aureon refused · ' + ((e as Error).message || 'nothing changed'), 'error')
+      return
+    }
+    const V = { pause: 'paused', resume: 'resumed', start: 'queued to run now', restart: 'queued to run now' }[act]
+    ws.addLog('agent_run', a.name + ' ' + V, { k: 'agent', id: a.id }, 'Manual action · Aureon')
+    ui.toast(a.name + ' ' + V, 'smart_toy')
+    void useAureon().loadAgents()
   }
 
   // ── github ──
@@ -201,8 +233,8 @@ export const useIntegrations = defineStore('integrations', () => {
       if (!useMockAdapters()) {
         try {
           value = await settingsService.reveal(x.key)
-        } catch {
-          ui.toast('Aureon refused to reveal ' + x.key, 'error')
+        } catch (e) {
+          ui.toast(refusal(e, 'Aureon refused to reveal ' + x.key), 'error')
           return
         }
       }
@@ -220,10 +252,12 @@ export const useIntegrations = defineStore('integrations', () => {
     ks.busy[id] = 'test'
     const x0 = ws.keys.find((y) => y.id === id)
     let ok = true
+    let detail = ''
     try {
       const [res] = await Promise.all([x0 ? settingsService.test(x0.key) : Promise.resolve({ ok: false }), new Promise((r) => setTimeout(r, 1100))])
       // mock mode keeps the prototype's sample failure (GitHub token)
       ok = useMockAdapters() ? id !== 'k7' : res.ok
+      if (!useMockAdapters() && 'detail' in res && typeof res.detail === 'string') detail = res.detail
     } catch {
       ok = false
     }
@@ -231,9 +265,14 @@ export const useIntegrations = defineStore('integrations', () => {
     ks.busy[id] = null
     if (!x) return
     ws.updKey(id, { test: ok ? 'ok' : 'failed' })
-    ui.toast(ok ? x.key + ' · connection OK' : x.key + ' · token expired', 'key')
+    ui.toast(ok ? x.key + ' · connection OK' : x.key + ' · ' + (detail || 'token expired'), 'key')
   }
   function kRotate(id: string) {
+    if (!useMockAdapters()) {
+      // Aureon has no rotate endpoint: rotating = saving a new value
+      ui.toast('Aureon can’t rotate keys yet · edit the key to save a new value', 'info')
+      return
+    }
     ks.busy[id] = 'rotate'
     setTimeout(() => {
       const x = ws.keys.find((y) => y.id === id)
@@ -248,7 +287,14 @@ export const useIntegrations = defineStore('integrations', () => {
   /** Fire-and-forget write to Aureon settings (mock adapter just waits). */
   function pushSetting(key: string, value: string | null) {
     const p = value == null ? settingsService.remove(key) : settingsService.put(key, value)
-    p.catch(() => ui.toast('Couldn’t reach Aureon · ' + key + ' not saved on the server', 'error'))
+    p.then(
+      // Aureon mode: re-read so masks, source and timestamps are the server's
+      () => !useMockAdapters() && void useAureon().loadKeys(),
+      (e) => {
+        ui.toast(refusal(e, 'Couldn’t reach Aureon') + ' · ' + key + ' not saved on the server', 'error')
+        if (!useMockAdapters()) void useAureon().loadKeys()
+      },
+    )
   }
 
   // ── trading ──

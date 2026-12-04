@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useMockAdapters } from '@/api/client'
 /** GitHub repositories: searchable list (list/grid) + detail with panes. Sample data, mock adapter. */
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { githubService, type PaneRow } from '@/services/github'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
 import SegPills from './SegPills.vue'
@@ -42,7 +44,34 @@ const panes = computed(() => {
   return P.map(([k, l]) => ({ k, l }))
 })
 const lv = computed(() => (repo.value ? PERM_RANK[repo.value.perm] : 0))
-const detRows = computed(() => (repo.value ? ghRows(repo.value, g.pane) : []))
+/** Aureon mode: pane rows come from the live GitHub endpoints, read when the repo or pane changes. */
+const liveRows = ref<PaneRow[] | null>(null)
+const liveNote = ref('')
+let seq = 0
+watch(
+  () => [repo.value?.id, g.pane],
+  async () => {
+    const r = repo.value
+    liveRows.value = null
+    liveNote.value = ''
+    if (!r?.live) return
+    const my = ++seq
+    liveNote.value = 'Loading from GitHub via Aureon…'
+    try {
+      const rows = await githubService.pane(r, g.pane)
+      if (my !== seq) return
+      liveRows.value = rows
+      liveNote.value = rows.length ? '' : 'Nothing here yet.'
+    } catch (e) {
+      if (my === seq) liveNote.value = (e as Error).message || 'Couldn’t load from Aureon'
+    }
+  },
+  { immediate: true },
+)
+const detRows = computed<PaneRow[]>(() => (!repo.value ? [] : repo.value.live ? liveRows.value || [] : ghRows(repo.value, g.pane)))
+function openRow(x: PaneRow) {
+  if (x.url) window.open(x.url, '_blank', 'noopener')
+}
 const canBranch = computed(() => g.pane === 'branches' && lv.value >= 1 && !repo.value?.archived)
 const perm = (r: Repo) => (r.perm === 'admin' ? 'Admin' : r.perm === 'write' ? 'Write' : 'Read only')
 const quick = computed(() => {
@@ -90,6 +119,7 @@ const onRowKey = (e: KeyboardEvent, r: Repo) => {
   }
 }
 const spin = (r: Repo) => (r.status === 'running' ? 'spin 1.2s linear infinite' : 'none')
+const isMock = useMockAdapters()
 </script>
 
 <template>
@@ -102,7 +132,7 @@ const spin = (r: Repo) => (r.status === 'running' ? 'spin 1.2s linear infinite' 
           <span class="text-[1.05em] font-[680]">GitHub</span>
           <span class="text-[.74em] text-text3">@dev-sample · {{ count }}</span>
         </div>
-        <span class="grid h-[22px] place-items-center rounded-[11px] bg-fill px-2 text-[.7em] font-[650] text-text2">Sample data</span>
+        <span v-if="isMock" class="grid h-[22px] place-items-center rounded-[11px] bg-fill px-2 text-[.7em] font-[650] text-text2">Sample data</span>
         <button v-if="st.demo.gh === 'connected'" aria-label="Create repository" data-tip="Create repository" class="hbtn" @click="create">
           <span class="ms text-[20px]">add</span>
         </button>
@@ -228,8 +258,15 @@ const spin = (r: Repo) => (r.status === 'running' ? 'spin 1.2s linear infinite' 
           >
             <span class="ms text-[17px]">add</span>New branch
           </button>
+          <div v-if="liveNote" class="py-3 text-center text-[.84em] text-text2">{{ liveNote }}</div>
           <div class="flex flex-col">
-            <div v-for="x in detRows" :key="x.icon + x.title" class="flex min-w-0 items-center gap-2.5 border-b border-sep px-0.5 py-[9px] text-[.86em]">
+            <div
+              v-for="(x, i) in detRows"
+              :key="i"
+              class="flex min-w-0 items-center gap-2.5 border-b border-sep px-0.5 py-[9px] text-[.86em]"
+              :class="x.url ? 'cursor-pointer hover:bg-hover' : ''"
+              @click="openRow(x)"
+            >
               <span class="ms flex-none text-[18px]" :style="{ color: x.c }">{{ x.icon }}</span>
               <span class="flex min-w-0 flex-1 flex-col">
                 <span class="truncate font-medium">{{ x.title }}</span>
