@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
 import { sectionState, type ConnState } from '@/services/health'
 import { useAureon } from './aureon'
+import { useWorkspaceSync } from './workspaceSync'
 import { useAuth } from './auth'
 import { useMail } from './mail'
 import { useUi } from './ui'
@@ -73,6 +74,7 @@ export const useConnection = defineStore('connection', () => {
     const ghSt: ConnState = off ? 'failed' : au.errors.github ? 'failed' : !au.loadedAt.github ? 'syncing' : gh && !gh.configured ? 'disconnected' : gh?.ok === false ? 'failed' : 'connected'
     const out: ConnRow[] = [
       row('session', 'verified_user', 'Your session', 'GET /api/auth/me', 'connected', auth.user.email + ' · ' + auth.user.role),
+      row('workspace', 'cloud_sync', 'Workspace data', '/api/finance/documents · /changes', busyOr('workspace', useWorkspaceSync().status.st), useWorkspaceSync().status.sub),
       row('aureon', 'dns', 'Aureon backend', 'GET /api/health/ready', busyOr('aureon', aureonSt), aureonSub),
       row('agents', 'smart_toy', 'Agent assembler', 'GET /api/agents', busyOr('agents', agSt),
         au.errors.agents || `${ws.agents.length} agents · ${agBad ? agBad + ' need attention' : 'all healthy'}`),
@@ -150,7 +152,7 @@ export const useConnection = defineStore('connection', () => {
     const au = useAureon()
     if (au.live) {
       busy[k] = true
-      const load = k === 'agents' ? au.loadAgents : k === 'github' ? au.loadGithub : au.loadHealth
+      const load = k === 'workspace' ? () => useWorkspaceSync().retry().then(() => {}) : k === 'agents' ? au.loadAgents : k === 'github' ? au.loadGithub : au.loadHealth
       void load().finally(() => {
         busy[k] = false
         if (au.reachable === false && k !== 'session') ui.toast('Still unreachable · the core workspace keeps working', 'cloud_off')

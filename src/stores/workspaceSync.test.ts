@@ -1,0 +1,140 @@
+import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
+
+/** In-memory Aureon document store with a changes feed. */
+function fakeDocs() {
+  const docs = new Map<string, { data: Record<string, unknown>; updated_at: string }>()
+  const changes: { kind: 'doc' | 'del'; ns: string; id: string; at: number }[] = []
+  let clock = Date.now()
+  const tick = () => new Date(++clock).toISOString()
+  const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } })
+  const writes: string[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const req = input instanceof Request ? input : new Request(input, init)
+    const u = new URL(req.url)
+    const m = u.pathname.match(/^\/api\/finance\/documents\/([^/]+)(?:\/(.+))?$/)
+    if (u.pathname === '/api/finance/changes') {
+      const since = Date.parse(u.searchParams.get('since')!)
+      const fresh = changes.filter((c) => c.at > since)
+      return json({
+        cursor: new Date(clock).toISOString(), truncated: false, expenses: [], secured: [], trades: [],
+        documents: fresh.filter((c) => c.kind === 'doc' && docs.has(c.ns + '/' + c.id)).map((c) => ({ namespace: c.ns, doc_id: c.id, ...docs.get(c.ns + '/' + c.id)! })),
+        deleted: fresh.filter((c) => c.kind === 'del').map((c) => ({ kind: 'document', ref: c.ns + '/' + c.id, deleted_at: new Date(c.at).toISOString() })),
+      })
+    }
+    if (!m) return json({ detail: 'Not Found' }, 404)
+    const [, ns, id] = m
+    if (req.method === 'GET' && !id) {
+      const items = [...docs].filter(([k]) => k.startsWith(ns + '/')).map(([k, v]) => ({ namespace: ns, doc_id: decodeURIComponent(k.slice(ns.length + 1)), ...v }))
+      return json({ items, total: items.length, limit: 500, offset: 0 })
+    }
+    const key = ns + '/' + decodeURIComponent(id)
+    if (req.method === 'PUT') {
+      const body = await req.json()
+      const at = tick()
+      docs.set(key, { data: body.data, updated_at: at })
+      changes.push({ kind: 'doc', ns, id: decodeURIComponent(id), at: Date.parse(at) })
+      writes.push('PUT ' + key)
+      return json({ namespace: ns, doc_id: id, data: body.data, updated_at: at })
+    }
+    if (req.method === 'DELETE') {
+      docs.delete(key)
+      changes.push({ kind: 'del', ns, id: decodeURIComponent(id), at: Date.parse(tick()) })
+      writes.push('DELETE ' + key)
+      return new Response(null, { status: 204 })
+    }
+    return json({ detail: 'nope' }, 405)
+  })
+  /** another device writes directly */
+  const external = (ns: string, id: string, data: Record<string, unknown> | null) => {
+    const at = tick()
+    if (data) docs.set(ns + '/' + id, { data, updated_at: at })
+    else docs.delete(ns + '/' + id)
+    changes.push({ kind: data ? 'doc' : 'del', ns, id, at: Date.parse(at) })
+  }
+  return { docs, writes, external }
+}
+
+async function boot() {
+  vi.resetModules()
+  vi.stubEnv('VITE_ADAPTER', 'aureon')
+  vi.stubEnv('VITE_START_SIGNED_IN', '1')
+  setActivePinia(createPinia())
+  const { useWorkspaceSync, NS } = await import('./workspaceSync')
+  const { useWorkspace } = await import('./workspace')
+  const { useSettings } = await import('./settings')
+  return { sync: useWorkspaceSync(), ws: useWorkspace(), settings: useSettings(), NS }
+}
+const settle = async (ms = 700) => {
+  await nextTick()
+  await vi.advanceTimersByTimeAsync(ms)
+}
+
+describe('workspace sync (Aureon documents)', () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] }))
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  })
+
+  it('loads what Aureon holds, then writes only what changed', async () => {
+    const fake = fakeDocs()
+    fake.docs.set('astra-ws4.tasks/t1', { data: { id: 't1', title: 'From server', tags: [], done: false }, updated_at: new Date().toISOString() })
+    const { sync, ws } = await boot()
+    await settle()
+    expect(sync.state).toBe('ready')
+    expect(ws.tasks.map((t) => t.title)).toEqual(['From server'])
+    expect(ws.notes).toEqual([])
+    // first use: only the default tag palette and default settings are saved
+    expect(fake.writes.every((w) => w.startsWith('PUT astra-ws4.tags/') || w === 'PUT astra-ws4.prefs/settings')).toBe(true)
+    expect(fake.writes).toContain('PUT astra-ws4.prefs/settings')
+    fake.writes.length = 0
+
+    ws.updTask('t1', { title: 'Edited' })
+    ws.tasks = [...ws.tasks, { ...ws.tasks[0], id: 't2', title: 'New' }]
+    await settle()
+    expect(fake.writes.sort()).toEqual(['PUT astra-ws4.tasks/t1', 'PUT astra-ws4.tasks/t2'])
+    fake.writes.length = 0
+
+    ws.tasks = ws.tasks.filter((t) => t.id !== 't1')
+    await settle()
+    expect(fake.writes).toEqual(['DELETE astra-ws4.tasks/t1'])
+  })
+
+  it('applies another device’s changes and deletions, but never over unsaved local edits', async () => {
+    const fake = fakeDocs()
+    fake.docs.set('astra-ws4.notes/n1', { data: { id: 'n1', title: 'A' }, updated_at: new Date().toISOString() })
+    fake.docs.set('astra-ws4.notes/n2', { data: { id: 'n2', title: 'B' }, updated_at: new Date().toISOString() })
+    const { sync, ws } = await boot()
+    await settle()
+    fake.external('astra-ws4.notes', 'n1', { id: 'n1', title: 'A from phone' })
+    fake.external('astra-ws4.notes', 'n3', { id: 'n3', title: 'New from phone' })
+    fake.external('astra-ws4.notes', 'n2', null)
+    await settle(5_100)
+    expect(ws.notes.map((n) => n.title).sort()).toEqual(['A from phone', 'New from phone'])
+
+    // a local edit not yet flushed wins over an incoming change
+    ws.updNote('n1', { title: 'Mine' })
+    fake.external('astra-ws4.notes', 'n1', { id: 'n1', title: 'Theirs' })
+    sync.apply({ cursor: '', truncated: false, documents: [{ namespace: 'astra-ws4.notes', doc_id: 'n1', data: { id: 'n1', title: 'Theirs' }, updated_at: '' }], deleted: [], expenses: [], secured: [], trades: [] })
+    expect(ws.note('n1')!.title).toBe('Mine')
+  })
+
+  it('keeps failed writes pending and retries them', async () => {
+    const fake = fakeDocs()
+    const { sync, ws } = await boot()
+    await settle()
+    const real = globalThis.fetch as unknown as { getMockImplementation: () => typeof fetch }
+    const impl = real.getMockImplementation()
+    vi.mocked(globalThis.fetch).mockImplementation(async () => new Response('down', { status: 503 }))
+    ws.events = [{ id: 'e1', title: 'Offsite', date: '2026-12-10', start: null, end: null, h: 200, allDay: true, src: 'local' }]
+    await settle()
+    expect(sync.pending).toBe(1)
+    expect(sync.status.st).toBe('degraded')
+    vi.mocked(globalThis.fetch).mockImplementation(impl)
+    await settle(5_100)
+    expect(sync.pending).toBe(0)
+    expect(fake.docs.has('astra-ws4.events/e1')).toBe(true)
+  })
+})

@@ -34,12 +34,17 @@ backend fails type-check. With `VITE_ADAPTER=aureon`:
 | GitHub: connection, repositories, files, branches, commits, PRs, issues, Actions | `/api/v1/github/connection`, `/repositories`, `/repositories/{owner}/{repo}/*` |
 | Connections panel | `/api/health/ready`, `/api/v1/system/integrations` + the above |
 | Voice navigation (approvals, agents, repairs, PRs) | `/api/v1/voice/intent` |
+| Tasks, notes, reminders, events, tags, timeline, workspace settings | `/api/finance/documents/{namespace}/{id}` (one document per item, namespaces `astra-ws4.*`), live updates via `/api/finance/changes` |
 
 Agents, approvals and health refresh every 15–30 s while the tab is visible.
 
-**Not wired yet (no Aureon API):** tasks, notes, reminders, events and timeline (in-memory),
-Gmail Intelligence (mock contract in `src/services/gmail.ts`), agent create/stop/delete,
-key rotation, Google sign-in / Calendar, passkeys, MFA, password reset.
+Workspace data uses the same document store as ASTRA dev01 but its own namespaces
+(`astra-ws4.*`), so it never touches dev01's `aureon-notes` data. Unsaved changes are
+retried; another device's edits arrive within ~5 s and never overwrite unsaved local edits.
+
+**Not wired (no endpoint in Aureon's OpenAPI spec):** Gmail Intelligence (mock contract in
+`src/services/gmail.ts`), agent create/stop/delete, key rotation, Google sign-in / Calendar,
+passkeys, MFA, password reset.
 
 Mocked surfaces are labelled in the UI. See [ARCHITECTURE.md](ARCHITECTURE.md)
 for the code layout and conventions.

@@ -1,0 +1,286 @@
+import { defineStore } from 'pinia'
+import { computed, ref, watch, type WatchStopHandle } from 'vue'
+import { useMockAdapters } from '@/api/client'
+import { documents, tombstoneTarget, type ChangesOut } from '@/services/documents'
+import { useAuth } from './auth'
+import { useSettings, type WorkspaceSettings } from './settings'
+import { useWorkspace } from './workspace'
+
+/**
+ * Keeps the workspace (tasks, notes, reminders, events, tags, timeline, workspace
+ * settings) in Aureon's document store, one document per item, so it survives
+ * reloads and follows you across devices.
+ *
+ * - Namespaces are `astra-ws4.*`, separate from dev01's `aureon-notes`, so the
+ *   two apps never overwrite each other.
+ * - After sign-in every namespace is read; afterwards only changed or deleted
+ *   items are written (debounced). A failed write stays pending and is retried.
+ * - Other devices' changes arrive through /api/finance/changes every few seconds
+ *   while the tab is visible. An item with unsaved local edits is not overwritten.
+ * - Last write wins per item.
+ */
+
+type Item = { id: string } & Record<string, unknown>
+type CollKey = 'tasks' | 'notes' | 'reminders' | 'events' | 'tags' | 'log'
+
+export const NS: Record<CollKey | 'prefs', string> = {
+  tasks: 'astra-ws4.tasks',
+  notes: 'astra-ws4.notes',
+  reminders: 'astra-ws4.reminders',
+  events: 'astra-ws4.events',
+  tags: 'astra-ws4.tags',
+  log: 'astra-ws4.log',
+  prefs: 'astra-ws4.prefs',
+}
+const COLLS = Object.keys(NS).filter((k) => k !== 'prefs') as CollKey[]
+const PREFS_ID = 'settings'
+const POLL_MS = 5_000
+const POLL_MAX_MS = 60_000
+const FLUSH_MS = 600
+/** first cursor reaches back this far to cover clock skew */
+const SKEW_MS = 5 * 60_000
+
+/** JSON with sorted keys, so two equal objects always compare equal. */
+export function stableJson(v: unknown): string {
+  return JSON.stringify(v, (_k, x) =>
+    x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, (x as Record<string, unknown>)[k]])) : x,
+  )
+}
+
+export const useWorkspaceSync = defineStore('workspaceSync', () => {
+  const live = !useMockAdapters()
+  const ws = useWorkspace()
+  const settings = useSettings()
+  const auth = useAuth()
+
+  const state = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const error = ref('')
+  const pending = ref(0)
+  const lastSyncAt = ref<number | null>(null)
+
+  /** What Aureon holds, per namespace: id → stable JSON. */
+  const synced: Record<string, Map<string, string>> = Object.fromEntries(Object.values(NS).map((n) => [n, new Map()]))
+  let cursor = ''
+  let stops: WatchStopHandle[] = []
+  let pollTimer: ReturnType<typeof setTimeout> | undefined
+  let flushTimer: ReturnType<typeof setTimeout> | undefined
+  let delay = POLL_MS
+  let running = false
+  let flushing = false
+
+  const arr = (k: CollKey) => ws[k] as unknown as Item[]
+  const setArr = (k: CollKey, v: Item[]) => ((ws[k] as unknown as Item[]) = v)
+  const sortLog = (l: Item[]) => l.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)))
+
+  async function loadAll() {
+    state.value = 'loading'
+    error.value = ''
+    // take the cursor before reading so nothing written meanwhile is missed
+    cursor = new Date(Date.now() - SKEW_MS).toISOString()
+    try {
+      const [colls, prefs] = await Promise.all([Promise.all(COLLS.map((k) => documents.list(NS[k]))), documents.list(NS.prefs)])
+      COLLS.forEach((k, i) => {
+        const docs = colls[i]
+        const m = synced[NS[k]]
+        m.clear()
+        docs.forEach((d) => m.set(d.doc_id, stableJson({ ...d.data, id: d.doc_id })))
+        // keep the default tag palette until the user has tags of their own
+        if (k === 'tags' && !docs.length) return
+        const items = docs.map((d) => ({ ...(d.data as Record<string, unknown>), id: d.doc_id }) as Item)
+        setArr(k, k === 'log' ? sortLog(items) : items)
+      })
+      const p = prefs.find((d) => d.doc_id === PREFS_ID)
+      synced[NS.prefs].clear()
+      if (p) {
+        Object.assign(settings.s, p.data as Partial<WorkspaceSettings>)
+        synced[NS.prefs].set(PREFS_ID, stableJson(settings.s))
+      }
+      state.value = 'ready'
+      lastSyncAt.value = Date.now()
+      return true
+    } catch (e) {
+      state.value = 'error'
+      error.value = (e as Error).message || 'Couldn’t load your workspace from Aureon'
+      return false
+    }
+  }
+
+  /** Local items that differ from what Aureon holds (to write) and ids Aureon holds that are gone locally (to delete). */
+  function diff() {
+    const puts: { ns: string; id: string; json: string; data: Record<string, unknown> }[] = []
+    const dels: { ns: string; id: string }[] = []
+    for (const k of COLLS) {
+      const m = synced[NS[k]]
+      const seen = new Set<string>()
+      for (const it of arr(k)) {
+        const id = String(it.id)
+        seen.add(id)
+        const json = stableJson(it)
+        if (m.get(id) !== json) puts.push({ ns: NS[k], id, json, data: JSON.parse(json) })
+      }
+      for (const id of m.keys()) if (!seen.has(id)) dels.push({ ns: NS[k], id })
+    }
+    const pj = stableJson(settings.s)
+    if (synced[NS.prefs].get(PREFS_ID) !== pj) puts.push({ ns: NS.prefs, id: PREFS_ID, json: pj, data: JSON.parse(pj) })
+    return { puts, dels }
+  }
+
+  async function flush() {
+    if (state.value !== 'ready') return
+    if (flushing) return scheduleFlush()
+    flushing = true
+    const { puts, dels } = diff()
+    pending.value = puts.length + dels.length
+    let failed = 0
+    await Promise.all([
+      ...puts.map(async (p) => {
+        try {
+          await documents.put(p.ns, p.id, p.data)
+          synced[p.ns].set(p.id, p.json)
+        } catch {
+          failed++
+        }
+      }),
+      ...dels.map(async (d) => {
+        try {
+          await documents.remove(d.ns, d.id)
+          synced[d.ns].delete(d.id)
+        } catch {
+          failed++
+        }
+      }),
+    ])
+    flushing = false
+    pending.value = failed
+    if (failed) {
+      error.value = `${failed} change${failed > 1 ? 's' : ''} not saved yet · retrying`
+      scheduleFlush(5_000)
+    } else {
+      if (puts.length || dels.length) lastSyncAt.value = Date.now()
+      error.value = ''
+    }
+  }
+  function scheduleFlush(ms = FLUSH_MS) {
+    clearTimeout(flushTimer)
+    flushTimer = setTimeout(() => void flush(), ms)
+  }
+
+  /** Apply another device's changes; items with unsaved local edits keep the local version. */
+  function apply(batch: ChangesOut) {
+    const byNs = new Map<string, CollKey>(COLLS.map((k) => [NS[k], k]))
+    const touched = new Set<CollKey>()
+    const isDirty = (k: CollKey, id: string) => {
+      const local = arr(k).find((x) => String(x.id) === id)
+      const s = synced[NS[k]].get(id)
+      // dirty = there is a local version Aureon doesn't have yet
+      return local ? stableJson(local) !== s : false
+    }
+    for (const d of batch.documents) {
+      if (d.namespace === NS.prefs && d.doc_id === PREFS_ID) {
+        const json = stableJson(d.data)
+        if (synced[NS.prefs].get(PREFS_ID) === stableJson(settings.s) && json !== stableJson(settings.s)) {
+          Object.assign(settings.s, d.data as Partial<WorkspaceSettings>)
+          synced[NS.prefs].set(PREFS_ID, stableJson(settings.s))
+        }
+        continue
+      }
+      const k = byNs.get(d.namespace)
+      if (!k) continue
+      const item = { ...(d.data as Record<string, unknown>), id: d.doc_id } as Item
+      const json = stableJson(item)
+      if (synced[d.namespace].get(d.doc_id) === json || isDirty(k, d.doc_id)) continue
+      synced[d.namespace].set(d.doc_id, json)
+      const list = arr(k)
+      const i = list.findIndex((x) => String(x.id) === d.doc_id)
+      setArr(k, i >= 0 ? list.map((x, j) => (j === i ? item : x)) : [...list, item])
+      touched.add(k)
+    }
+    for (const t of batch.deleted) {
+      const tg = tombstoneTarget(t)
+      const k = tg && byNs.get(tg.namespace)
+      if (!tg || !k || isDirty(k, tg.docId)) continue
+      synced[tg.namespace].delete(tg.docId)
+      if (arr(k).some((x) => String(x.id) === tg.docId)) {
+        setArr(k, arr(k).filter((x) => String(x.id) !== tg.docId))
+        touched.add(k)
+      }
+    }
+    if (touched.has('log')) setArr('log', sortLog(arr('log')))
+    if (touched.size) lastSyncAt.value = Date.now()
+  }
+
+  async function poll() {
+    if (running || state.value !== 'ready') return
+    if (globalThis.document?.visibilityState === 'hidden') return schedulePoll()
+    running = true
+    try {
+      let truncated = true
+      while (truncated) {
+        const batch = await documents.changes(cursor)
+        cursor = batch.cursor
+        truncated = batch.truncated === true
+        apply(batch)
+      }
+      delay = POLL_MS
+    } catch {
+      delay = Math.min(delay * 2, POLL_MAX_MS)
+    } finally {
+      running = false
+    }
+    schedulePoll()
+  }
+  function schedulePoll() {
+    clearTimeout(pollTimer)
+    pollTimer = setTimeout(() => void poll(), delay)
+  }
+
+  async function start() {
+    if (!live) return
+    stop()
+    if (!(await loadAll())) return
+    stops = [
+      ...COLLS.map((k) => watch(() => ws[k], () => scheduleFlush(), { deep: true })),
+      watch(() => settings.s, () => scheduleFlush(), { deep: true }),
+    ]
+    // upload anything created locally before the load finished (e.g. default tags)
+    scheduleFlush(50)
+    schedulePoll()
+  }
+  function stop() {
+    stops.forEach((s) => s())
+    stops = []
+    clearTimeout(pollTimer)
+    clearTimeout(flushTimer)
+    if (state.value === 'ready') state.value = 'idle'
+  }
+  /** Retry after an error (Connections → Retry). */
+  const retry = () => (state.value === 'ready' ? flush() : start())
+
+  const status = computed(() =>
+    state.value === 'loading'
+      ? { st: 'syncing' as const, sub: 'Loading your workspace…' }
+      : state.value === 'error'
+        ? { st: 'failed' as const, sub: error.value }
+        : pending.value
+          ? { st: 'degraded' as const, sub: error.value || `${pending.value} changes waiting` }
+          : state.value === 'ready'
+            ? { st: 'connected' as const, sub: `${ws.tasks.length} tasks · ${ws.notes.length} notes · ${ws.reminders.length} reminders` }
+            : { st: 'disconnected' as const, sub: 'Not loaded' },
+  )
+
+  if (live) {
+    // Real data only: start empty until Aureon answers (tags keep the default palette).
+    ws.tasks = []
+    ws.notes = []
+    ws.reminders = []
+    ws.events = []
+    ws.log = []
+    watch(
+      () => auth.signedIn,
+      (on) => (on ? void start() : stop()),
+      { immediate: true },
+    )
+  }
+
+  return { live, state, error, pending, lastSyncAt, status, start, stop, flush, retry, apply, loadAll }
+})
