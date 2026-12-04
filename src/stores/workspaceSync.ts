@@ -53,7 +53,8 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
   const settings = useSettings()
   const auth = useAuth()
 
-  const state = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  /** 'unsupported': this Aureon has no /api/finance/documents (the workspace stays in this tab only) */
+  const state = ref<'idle' | 'loading' | 'ready' | 'error' | 'unsupported'>('idle')
   const error = ref('')
   const pending = ref(0)
   const lastSyncAt = ref<number | null>(null)
@@ -99,8 +100,14 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       lastSyncAt.value = Date.now()
       return true
     } catch (e) {
-      state.value = 'error'
-      error.value = (e as Error).message || 'Couldn’t load your workspace from Aureon'
+      if ((e as { status?: number }).status === 404) {
+        // The Agents Assembler build may not include the document store dev01 used.
+        state.value = 'unsupported'
+        error.value = 'This Aureon has no workspace storage (/api/finance/documents) · changes stay in this tab'
+      } else {
+        state.value = 'error'
+        error.value = (e as Error).message || 'Couldn’t load your workspace from Aureon'
+      }
       return false
     }
   }
@@ -261,6 +268,8 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       ? { st: 'syncing' as const, sub: 'Loading your workspace…' }
       : state.value === 'error'
         ? { st: 'failed' as const, sub: error.value }
+        : state.value === 'unsupported'
+          ? { st: 'disconnected' as const, sub: error.value }
         : pending.value
           ? { st: 'degraded' as const, sub: error.value || `${pending.value} changes waiting` }
           : state.value === 'ready'

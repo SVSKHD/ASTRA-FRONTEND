@@ -38,9 +38,17 @@ backend fails type-check. With `VITE_ADAPTER=aureon`:
 
 Agents, approvals and health refresh every 15–30 s while the tab is visible.
 
+The backend is **Aureon Agents Assembler** (`SVSKHD/Aureon_agents_Assembler`); there is no
+Firebase or Supabase in this app. The OpenAPI spec here is dev01's snapshot of that backend
+(titled `Aureon_Agentic`). To refresh it from the Assembler itself, run its
+`python scripts/export_openapi.py --out …`, copy the file to `src/api/openapi.json` and
+`npm run api:gen`; any mismatch then shows up as a type error.
+
 Workspace data uses the same document store as ASTRA dev01 but its own namespaces
 (`astra-ws4.*`), so it never touches dev01's `aureon-notes` data. Unsaved changes are
 retried; another device's edits arrive within ~5 s and never overwrite unsaved local edits.
+If the Assembler build has no `/api/finance/documents` (404), Connections says so and the
+workspace keeps working in the open tab only.
 
 **Not wired (no endpoint in Aureon's OpenAPI spec):** Gmail Intelligence (mock contract in
 `src/services/gmail.ts`), agent create/stop/delete, key rotation, Google sign-in / Calendar,

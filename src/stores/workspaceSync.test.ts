@@ -137,4 +137,14 @@ describe('workspace sync (Aureon documents)', () => {
     expect(sync.pending).toBe(0)
     expect(fake.docs.has('astra-ws4.events/e1')).toBe(true)
   })
+  it('says so when this Aureon has no document store, and keeps working locally', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({ detail: 'Not Found' }), { status: 404, headers: { 'Content-Type': 'application/json' } }))
+    const { sync, ws } = await boot()
+    await settle()
+    expect(sync.state).toBe('unsupported')
+    expect(sync.status).toMatchObject({ st: 'disconnected' })
+    expect(sync.status.sub).toMatch(/no workspace storage/)
+    ws.tasks = [{ id: 'x', title: 'Local' } as never]
+    expect(ws.tasks).toHaveLength(1)
+  })
 })
