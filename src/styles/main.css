@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base, carried over from the Workspace v4 prototype. Token values are set per
+   theme on the app frame by src/theme/engine.ts; these are only the fallback. */
+html,body{margin:0;height:100%;overflow:hidden}
+body{--bg:#e8ecf2;--wall:none;--glass:rgba(255,255,255,.52);--glass-strong:rgba(255,255,255,.84);--line:rgba(255,255,255,.7);--text:rgb(22,24,30);--text2:rgba(22,24,30,.64);--text3:rgba(22,24,30,.44);--sep:rgba(22,24,30,.08);--hover:rgba(22,24,30,.05);--fill:rgba(22,24,30,.06);--accent:oklch(.6 .19 255);--accent-soft:oklch(.6 .19 255 / .14);--on-accent:#fff;--blur:28px;--r:22px;--r2:14px;--r3:9px;--iw:400;--fs:15px;--scrim:rgba(20,24,32,.18);--shadow:0 20px 60px rgba(30,40,60,.18);--hl:inset 0 1px 0 rgba(255,255,255,.8);--ok:oklch(.68 .15 150);--warn:oklch(.75 .14 70);--bad:oklch(.62 .2 25);--dur:.3s;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Geist","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;background:#e8ecf2}
+*{box-sizing:border-box}
+*::-webkit-scrollbar{display:none}
+button,input,textarea,select{font:inherit;color:inherit}
+input::placeholder,textarea::placeholder,[contenteditable]:empty:before{color:var(--text3)}
+[contenteditable]:empty:before{content:attr(data-ph)}
+[contenteditable]:focus,input:focus,textarea:focus,select:focus{outline:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:default}
+a{color:var(--accent)} a:hover{opacity:.8}
+
+/* Shared surface recipes. Use these classes instead of re-typing the glass stack. */
+@layer components {
+  /* Material Symbols icon; size with text-[Npx] or style font-size. */
+  .ms{font-family:'Material Symbols Rounded';font-weight:var(--iw);font-style:normal;line-height:1;width:1em;overflow:hidden;display:inline-block;flex:none;white-space:nowrap;font-variation-settings:'FILL' var(--ifill)}
+  .ms-fill{font-variation-settings:'FILL' 1}
+  /* Glass panel: translucent fill, blur, one thin highlight, one soft elevation. */
+  .glass{border:1px solid var(--line);background-color:var(--glass);background-image:var(--sheen);backdrop-filter:blur(var(--blur)) saturate(1.7);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.7);box-shadow:var(--hl), var(--elev)}
+  .glass-strong{border:1px solid var(--line);background-color:var(--glass-strong);background-image:var(--sheen);backdrop-filter:blur(var(--blur)) saturate(1.7);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.7);box-shadow:var(--hl), var(--shadow)}
+  /* Flat icon button that sits inside a glass container. */
+  .icon-btn{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--text2);transition:transform .15s, background .15s, color .15s}
+  .icon-btn:hover{background:var(--hover);color:var(--text)}
+  .icon-btn:active{transform:scale(.92)}
+  .btn{height:40px;padding:0 16px;border-radius:20px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;cursor:pointer;transition:transform .15s, opacity .15s, background .15s}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.5}
+  .btn-primary{background:var(--accent);color:var(--on-accent)}
+  .btn-quiet{background:var(--fill);color:var(--text)}
+  .btn-quiet:hover{background:var(--hover)}
+  .btn-danger{background:color-mix(in oklch, var(--bad) 14%, transparent);color:var(--bad)}
+  .field{height:42px;width:100%;padding:0 12px;border-radius:var(--r3);border:1px solid var(--sep);background:var(--fill);transition:border-color .15s, background .15s}
+  .field:focus{border-color:var(--accent);background:transparent}
+  .chip{height:28px;padding:0 10px;border-radius:14px;display:inline-flex;align-items:center;gap:5px;font-size:.82em;font-weight:600;border:0;cursor:pointer;background:var(--fill);color:var(--text2)}
+  .label{font-size:.78em;font-weight:600;color:var(--text2)}
+}
+
+button:disabled{cursor:default}
+a{color:var(--accent)} a:hover{opacity:.8}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(12px) scale(.955)}to{opacity:1;transform:none}}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+@keyframes menuIn{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes upIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,199,89,.55)}70%{box-shadow:0 0 0 6px rgba(52,199,89,0)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes skel{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes scrInR{from{opacity:0;transform:translateX(26px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes scrInL{from{opacity:0;transform:translateX(-26px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes scrInU{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes hdrIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes bFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes bBounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px) scale(1.03)}}
+@keyframes bBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes bOrbit{to{transform:rotate(360deg)}}
+@keyframes bDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes bScan{0%,100%{transform:translateY(0)}50%{transform:translateY(34px)}}
+@keyframes auroraFlow{0%{background-position:0% 40%}100%{background-position:100% 60%}}
+@keyframes auroraDrift{0%{transform:translate3d(-3%,-2%,0) scale(1)}100%{transform:translate3d(3%,3%,0) scale(1.08)}}
+@keyframes bLean{0%,100%{transform:translateX(0) scale(1)}50%{transform:translate(1.5px,-1px) scale(1.035)}}
+@keyframes bTilt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-8deg) translateY(-1px)}}
+@keyframes bThink{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(2deg)}}
+@keyframes bPulse{0%,100%{opacity:.3}50%{opacity:.8}}
+@keyframes bDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes bRise{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.95}100%{transform:translate(7px,-30px) scale(1.1);opacity:0}}
+@keyframes dashFlow{to{stroke-dashoffset:-24}}
+@keyframes bBurst{0%{transform:scale(.2);opacity:0}35%{opacity:1}100%{transform:scale(1.4) translateY(-8px);opacity:0}}
