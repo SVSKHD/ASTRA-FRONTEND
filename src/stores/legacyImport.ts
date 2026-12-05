@@ -8,6 +8,7 @@ import { useAuth } from './auth'
 import { useUi } from './ui'
 import { useWorkspace } from './workspace'
 import { NS, useWorkspaceSync } from './workspaceSync'
+import { useSyncLog } from './syncLog'
 
 /** Saved in astra-ws4.prefs: what has been brought over, so it never comes over twice. */
 const MARKER_ID = 'legacy-import'
@@ -42,6 +43,7 @@ export const useLegacyImport = defineStore('legacyImport', () => {
   const ws = useWorkspace()
   const sync = useWorkspaceSync()
   const ui = useUi()
+  const slog = useSyncLog()
 
   const state = ref<'idle' | 'checking' | 'none' | 'available' | 'importing' | 'done' | 'error'>('idle')
   const error = ref('')
@@ -66,6 +68,7 @@ export const useLegacyImport = defineStore('legacyImport', () => {
   }
   async function writeMarker(m: Marker) {
     await documents.put(NS.prefs, MARKER_ID, m as unknown as Record<string, unknown>)
+    if (marker.value?.ids?.length !== m.ids?.length) slog.add({ kind: 'import', note: `import record saved: ${m.ids?.length ?? 0} dev01 items handled (deleted ones never come back)` })
     marker.value = m
   }
 
@@ -108,6 +111,7 @@ export const useLegacyImport = defineStore('legacyImport', () => {
     ws.tasks = ws.tasks.filter((t) => !drop.has(t.id))
     ws.reminders = ws.reminders.filter((r) => !drop.has(r.id))
     goalLeftovers.value = []
+    if (n) slog.add({ kind: 'import', note: `removed ${n} goal item${n > 1 ? 's' : ''} an earlier import brought over` })
     if (n)
       ui.toast(`Removed ${n} goal item${n > 1 ? 's' : ''} brought over from dev01`, 'flag', () => {
         ws.tasks = [...before.tasks]
@@ -198,6 +202,7 @@ export const useLegacyImport = defineStore('legacyImport', () => {
     last.value = { tasks: tasks.length, notes: notes.length, reminders: reminders.length }
     preview.value = { ...p, tasks: [], notes: [], reminders: [] }
     state.value = 'done'
+    slog.add({ kind: 'import', note: `added ${newIds.length} from dev01 (${tasks.length} tasks, ${notes.length} notes, ${reminders.length} reminders); ${done.length} confirmed saved` })
     if (newIds.length) {
       const parts = [tasks.length && `${tasks.length} task${tasks.length > 1 ? 's' : ''}`, notes.length && `${notes.length} note${notes.length > 1 ? 's' : ''}`, reminders.length && `${reminders.length} reminder${reminders.length > 1 ? 's' : ''}`].filter(Boolean)
       ui.toast(`Brought over ${parts.join(', ')} from your previous Astra`, 'move_to_inbox')

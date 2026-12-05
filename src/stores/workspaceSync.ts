@@ -7,6 +7,7 @@ import { useSettings, type WorkspaceSettings } from './settings'
 import { useWorkspace } from './workspace'
 import { useTheme } from './theme'
 import type { ThemeSettings } from '@/theme/themes'
+import { deviceLabel, useSyncLog } from './syncLog'
 
 /**
  * Keeps the workspace (tasks, notes, reminders, events, tags, timeline, workspace
@@ -48,6 +49,23 @@ const POLL_MAX_MS = 60_000
 const FLUSH_MS = 600
 /** first cursor reaches back this far to cover clock skew */
 const SKEW_MS = 5 * 60_000
+/** writes at most this big go out with keepalive (they survive a reload / closing the app) */
+const KEEPALIVE_MAX = 12_000
+/** item collections whose activity is worth logging one by one */
+const LOGGED = new Set(['tasks', 'notes', 'reminders'])
+
+/** Who wrote a document: device + build. Stored with the item as `_w`, ignored when comparing. */
+export interface Writer {
+  d: string
+  b: string
+  at: string
+}
+const BUILD_ID = typeof __BUILD__ !== 'undefined' ? __BUILD__.id : 'dev'
+/** A document's item without the writer stamp. */
+export function stripWriter(data: unknown): { item: Record<string, unknown>; w: Writer | null } {
+  const { _w, ...item } = (data ?? {}) as Record<string, unknown> & { _w?: Writer }
+  return { item, w: _w ?? null }
+}
 
 /** JSON with sorted keys, so two equal objects always compare equal. */
 export function stableJson(v: unknown): string {
@@ -80,6 +98,37 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
    */
   const gone = new Map<string, string>()
   const key = (ns: string, id: string) => ns + '/' + id
+  const log = useSyncLog()
+  const short = (ns: string) => ns.replace(/^astra-ws4\./, '')
+  const titleOf = (k: string, id: string) => {
+    const it = (ws as unknown as Record<string, Item[]>)[k]?.find?.((x) => String(x.id) === id)
+    return typeof it?.title === 'string' ? (it.title as string).slice(0, 80) : undefined
+  }
+  const writerText = (w: Writer | null) => (w ? `written by ${w.d} · build ${w.b} · ${w.at.slice(11, 19)}` : 'no writer stamp (an older build, or another app)')
+
+  /**
+   * Deletes not yet confirmed by Aureon, kept on this device: if the page closes before the
+   * request lands, the next load finishes the delete instead of showing the item again.
+   */
+  const outboxKey = () => 'astra-sync-outbox:' + (auth.user.email || '?')
+  /** 'ns/id' → when it was deleted here (and its title, for the activity log) */
+  type Pend = { t: number; title?: string }
+  const readOutbox = (): Record<string, Pend> => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(outboxKey()) || '{}') as Record<string, Pend | number>
+      return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === 'number' ? { t: v } : v]))
+    } catch {
+      return {}
+    }
+  }
+  const writeOutbox = (o: Record<string, Pend>) => {
+    try {
+      if (Object.keys(o).length) localStorage.setItem(outboxKey(), JSON.stringify(o))
+      else localStorage.removeItem(outboxKey())
+    } catch {
+      /* storage blocked */
+    }
+  }
   let stops: WatchStopHandle[] = []
   let pollTimer: ReturnType<typeof setTimeout> | undefined
   let flushTimer: ReturnType<typeof setTimeout> | undefined
@@ -102,19 +151,50 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     cursor = new Date(Date.now() - SKEW_MS).toISOString()
     try {
       const [colls, prefs] = await Promise.all([Promise.all(COLLS.map((k) => documents.list(NS[k]))), documents.list(NS.prefs)])
+      const outbox = readOutbox()
+      const deletedBefore = log.confirmedDeletes()
+      let resumed = 0
       COLLS.forEach((k, i) => {
         const docs = colls[i]
         const m = synced[NS[k]]
         m.clear()
+        const items: Item[] = []
         docs.forEach((d) => {
-          m.set(d.doc_id, stableJson({ ...d.data, id: d.doc_id }))
+          const { item, w } = stripWriter(d.data)
+          const it = { ...item, id: d.doc_id } as Item
+          m.set(d.doc_id, stableJson(it))
           ver.set(key(NS[k], d.doc_id), d.updated_at)
+          const kk = key(NS[k], d.doc_id)
+          // deleted here but the delete never landed: finish it (unless re-created after the delete)
+          const pend = outbox[kk]
+          if (pend && !(w && Date.parse(w.at) > pend.t)) {
+            resumed++
+            log.add({ kind: 'resume', ns: NS[k], id: d.doc_id, title: typeof it.title === 'string' ? it.title : undefined, note: 'deleted on this device before the last reload; finishing the delete' })
+            return
+          }
+          // a delete Aureon confirmed earlier, yet the item is back: say who wrote it
+          const gone = LOGGED.has(k) ? deletedBefore.get(short(NS[k]) + '/' + d.doc_id) : undefined
+          if (gone && !pend && !log.entries.some((e) => e.kind === 'back' && e.at > gone && e.ns === short(NS[k]) && e.id === d.doc_id))
+            log.add({ kind: 'back', ns: NS[k], id: d.doc_id, title: typeof it.title === 'string' ? it.title : undefined, note: `deleted ${new Date(gone).toISOString().slice(11, 19)} (confirmed), server copy updated ${d.updated_at.slice(11, 19)} · ${writerText(w)}` })
+          items.push(it)
         })
         // keep the default tag palette until the user has tags of their own
         if (k === 'tags' && !docs.length) return
-        const items = docs.map((d) => ({ ...(d.data as Record<string, unknown>), id: d.doc_id }) as Item)
         setArr(k, k === 'log' ? sortLog(items) : items)
       })
+      // deletes sent as the page closed: if the item is gone, Aureon got them
+      const present = new Set(COLLS.flatMap((k, i) => colls[i].map((d) => key(NS[k], d.doc_id))))
+      let landed = 0
+      for (const kk of Object.keys(outbox)) {
+        if (present.has(kk)) continue
+        landed++
+        const i = kk.indexOf('/')
+        const ns = kk.slice(0, i)
+        if (LOGGED.has(short(ns))) log.add({ kind: 'delete', ns, id: kk.slice(i + 1), title: outbox[kk].title, status: 204, note: 'sent as the page closed; confirmed gone after the reload' })
+        delete outbox[kk]
+      }
+      if (landed) writeOutbox(outbox)
+      log.add({ kind: 'load', note: `${colls[0].length} tasks · ${colls[1].length} notes · ${colls[2].length} reminders on Aureon${resumed ? ` · finishing ${resumed} delete${resumed > 1 ? 's' : ''}` : ''} · ${deviceLabel()} · build ${BUILD_ID}` })
       const p = prefs.find((d) => d.doc_id === PREFS_ID)
       synced[NS.prefs].clear()
       if (p) {
@@ -142,10 +222,18 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     }
   }
 
+  const titleFromSynced = (json: string | undefined) => {
+    try {
+      const t = json ? (JSON.parse(json) as { title?: unknown }).title : undefined
+      return typeof t === 'string' ? t.slice(0, 80) : undefined
+    } catch {
+      return undefined
+    }
+  }
   /** Local items that differ from what Aureon holds (to write) and ids Aureon holds that are gone locally (to delete). */
   function diff() {
     const puts: { ns: string; id: string; json: string; data: Record<string, unknown> }[] = []
-    const dels: { ns: string; id: string }[] = []
+    const dels: { ns: string; id: string; title?: string }[] = []
     for (const k of COLLS) {
       const m = synced[NS[k]]
       const seen = new Set<string>()
@@ -155,7 +243,7 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
         const json = stableJson(it)
         if (m.get(id) !== json) puts.push({ ns: NS[k], id, json, data: JSON.parse(json) })
       }
-      for (const id of m.keys()) if (!seen.has(id)) dels.push({ ns: NS[k], id })
+      for (const id of m.keys()) if (!seen.has(id)) dels.push({ ns: NS[k], id, title: titleFromSynced(m.get(id)) })
     }
     const pj = stableJson(settings.s)
     if (synced[NS.prefs].get(PREFS_ID) !== pj) puts.push({ ns: NS.prefs, id: PREFS_ID, json: pj, data: JSON.parse(pj) })
@@ -177,25 +265,47 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       const ra = (e as { status?: number; retryAfter?: number }).status === 429 ? (e as { retryAfter?: number }).retryAfter : undefined
       if (ra) waitMs = Math.max(waitMs, ra * 1000)
     }
+    // remember deletes on this device until Aureon confirms them
+    if (dels.length) {
+      const ob = readOutbox()
+      dels.forEach((d) => (ob[key(d.ns, d.id)] ??= { t: Date.now(), title: d.title }))
+      writeOutbox(ob)
+    }
+    const status = (e: unknown) => (e as { status?: number }).status ?? 0
+    const many = puts.length > 20
+    let savedCount = 0
+    const stamp: Writer = { d: deviceLabel(), b: BUILD_ID, at: new Date().toISOString() }
     // a few requests at a time: a large change (an import) must not flood Aureon
     const jobs: (() => Promise<void>)[] = [
-      ...puts.map((p) => async () => {
+      // deletes first: they are small and must land before the page can go away
+      ...dels.map((d) => async () => {
+        const k = short(d.ns)
         try {
-          const out = await documents.put(p.ns, p.id, p.data)
+          gone.set(key(d.ns, d.id), ver.get(key(d.ns, d.id)) ?? '')
+          await documents.remove(d.ns, d.id, { keepalive: true })
+          synced[d.ns].delete(d.id)
+          const ob = readOutbox()
+          delete ob[key(d.ns, d.id)]
+          writeOutbox(ob)
+          if (LOGGED.has(k)) log.add({ kind: 'delete', ns: d.ns, id: d.id, title: d.title, status: 204 })
+        } catch (e) {
+          fail(e)
+          if (LOGGED.has(k)) log.add({ kind: 'delete', ns: d.ns, id: d.id, title: d.title, status: status(e), note: (e as Error).message })
+        }
+      }),
+      ...puts.map((p) => async () => {
+        const k = short(p.ns)
+        try {
+          const data = p.ns === NS.prefs ? p.data : { ...p.data, _w: stamp }
+          const out = await documents.put(p.ns, p.id, data, { keepalive: p.json.length < KEEPALIVE_MAX && !many })
           synced[p.ns].set(p.id, p.json)
           if (out?.updated_at) ver.set(key(p.ns, p.id), out.updated_at)
           gone.delete(key(p.ns, p.id))
+          savedCount++
+          if (LOGGED.has(k) && !many) log.add({ kind: 'put', ns: p.ns, id: p.id, title: typeof p.data.title === 'string' ? p.data.title.slice(0, 80) : undefined, status: 200 })
         } catch (e) {
           fail(e)
-        }
-      }),
-      ...dels.map((d) => async () => {
-        try {
-          gone.set(key(d.ns, d.id), ver.get(key(d.ns, d.id)) ?? '')
-          await documents.remove(d.ns, d.id)
-          synced[d.ns].delete(d.id)
-        } catch (e) {
-          fail(e)
+          if (LOGGED.has(k)) log.add({ kind: 'put', ns: p.ns, id: p.id, title: typeof p.data.title === 'string' ? p.data.title.slice(0, 80) : undefined, status: status(e), note: (e as Error).message })
         }
       }),
     ]
@@ -207,6 +317,7 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       }
     }
     await Promise.all(Array.from({ length: Math.min(FLUSH_PARALLEL, jobs.length) }, worker))
+    if (many) log.add({ kind: 'put', status: 200, note: `saved ${savedCount} of ${puts.length} items in one go` })
     flushing = false
     pending.value = failed
     if (failed) {
@@ -252,12 +363,18 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       }
       const k = byNs.get(d.namespace)
       if (!k) continue
-      const item = { ...(d.data as Record<string, unknown>), id: d.doc_id } as Item
+      const { item: data, w } = stripWriter(d.data)
+      const item = { ...data, id: d.doc_id } as Item
       const json = stableJson(item)
       // deleted here: only a genuinely newer version (re-created elsewhere) comes back
       const g = gone.get(key(d.namespace, d.doc_id))
-      if (g !== undefined && (!g || !d.updated_at || d.updated_at <= g)) continue
+      if (g !== undefined && (!g || !d.updated_at || d.updated_at <= g)) {
+        if (LOGGED.has(k)) log.add({ kind: 'stale', ns: d.namespace, id: d.doc_id, title: typeof item.title === 'string' ? item.title : undefined, note: 'old copy of an item deleted here: ignored' })
+        continue
+      }
       if (synced[d.namespace].get(d.doc_id) === json || isDirty(k, d.doc_id)) continue
+      if (g !== undefined && LOGGED.has(k)) log.add({ kind: 'back', ns: d.namespace, id: d.doc_id, title: typeof item.title === 'string' ? item.title : undefined, note: `re-created after the delete · ${writerText(w)}` })
+      else if (LOGGED.has(k) && !arr(k).some((x) => String(x.id) === d.doc_id)) log.add({ kind: 'in', ns: d.namespace, id: d.doc_id, title: typeof item.title === 'string' ? item.title : undefined, note: writerText(w) })
       gone.delete(key(d.namespace, d.doc_id))
       synced[d.namespace].set(d.doc_id, json)
       if (d.updated_at) ver.set(key(d.namespace, d.doc_id), d.updated_at)
@@ -271,6 +388,7 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       const k = tg && byNs.get(tg.namespace)
       if (!tg || !k || isDirty(k, tg.docId)) continue
       synced[tg.namespace].delete(tg.docId)
+      if (LOGGED.has(k) && arr(k).some((x) => String(x.id) === tg.docId)) log.add({ kind: 'gone-in', ns: tg.namespace, id: tg.docId, title: titleOf(k, tg.docId), note: 'deleted on another device' })
       if (arr(k).some((x) => String(x.id) === tg.docId)) {
         setArr(k, arr(k).filter((x) => String(x.id) !== tg.docId))
         touched.add(k)

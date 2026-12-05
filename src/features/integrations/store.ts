@@ -197,8 +197,9 @@ export const useIntegrations = defineStore('integrations', () => {
    */
   async function saveSettingLive(key: string, value: string | null): Promise<string> {
     try {
-      if (value == null) await settingsService.remove(key)
-      else await settingsService.put(key, value)
+      const pw = takeGate()
+      if (value == null) await settingsService.remove(key, pw)
+      else await settingsService.put(key, value, pw)
     } catch (e) {
       return refusal(e, 'Aureon didn’t accept that')
     }
@@ -262,18 +263,31 @@ export const useIntegrations = defineStore('integrations', () => {
     pending.value = { id, action }
     ui.open('reauth', { id, action })
   }
+  /**
+   * The password from the re-auth dialog, held in memory only (never stored) for the one change
+   * it was asked for. Aureon wants it in the reveal / write request itself: the approvals re-auth
+   * stamp does not cover settings.
+   */
+  let gate: { pw: string; until: number } | null = null
+  const takeGate = () => {
+    const g = gate && gate.until > Date.now() ? gate.pw : undefined
+    gate = null
+    return g
+  }
   /** Called by ReauthDialog once the server accepted the password. */
-  async function completeReauth() {
+  async function completeReauth(password?: string) {
+    if (password) gate = { pw: password, until: Date.now() + 120_000 }
     const r = pending.value
     pending.value = null
     if (!r) return
     const x = ws.keys.find((y) => y.id === r.id)
     if (!x) return
+    if (r.action !== 'edit' && r.action !== 'delete' && r.action !== 'reveal') gate = null
     if (r.action === 'reveal') {
       let value = fakeValue(x)
       if (!useMockAdapters()) {
         try {
-          value = await settingsService.reveal(x.key)
+          value = await settingsService.reveal(x.key, takeGate())
         } catch (e) {
           ui.toast(refusal(e, 'Aureon refused to reveal ' + x.key), 'error')
           return
@@ -327,7 +341,8 @@ export const useIntegrations = defineStore('integrations', () => {
   }
   /** Fire-and-forget write to Aureon settings (mock adapter just waits). */
   function pushSetting(key: string, value: string | null) {
-    const p = value == null ? settingsService.remove(key) : settingsService.put(key, value)
+    const pw = takeGate()
+    const p = value == null ? settingsService.remove(key, pw) : settingsService.put(key, value, pw)
     p.then(
       // Aureon mode: re-read so masks, source and timestamps are the server's
       () => !useMockAdapters() && void useAureon().loadKeys(),

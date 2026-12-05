@@ -42,6 +42,7 @@ const registry: Record<DialogName, Component> = {
   inbox: defineAsyncComponent(() => import('@/features/v4/InboxDialog.vue')),
   sync: defineAsyncComponent(() => import('@/features/v4/SyncDialog.vue')),
   orch: defineAsyncComponent(() => import('@/features/v4/OrchestrationDialog.vue')),
+  syncLog: defineAsyncComponent(() => import('@/features/v4/SyncLogDialog.vue')),
 }
 
 const theme = useTheme()

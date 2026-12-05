@@ -52,11 +52,13 @@ async function go() {
     err.value = refusal(e, 'That password was not accepted.')
     return
   }
+  // handed to the one change it was asked for, then dropped (never stored)
+  const password = pw.value
   pw.value = ''
   busy.value = false
   if (!st.pending && pend.value) st.pending = pend.value
   ui.close('reauth')
-  void st.completeReauth()
+  void st.completeReauth(password)
 }
 </script>
 

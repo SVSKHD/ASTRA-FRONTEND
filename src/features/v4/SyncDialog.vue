@@ -8,9 +8,11 @@ import GlassDialog from '@/components/ui/GlassDialog.vue'
 import { useAuth } from '@/stores/auth'
 import { useConnection } from '@/stores/connection'
 import { useUi } from '@/stores/ui'
+import { useSyncLog } from '@/stores/syncLog'
 
 const props = defineProps<{ /** opened from the deploy notice: show this run's stages and log */ deployRun?: number }>()
 const ui = useUi()
+const syncLog = useSyncLog()
 const auth = useAuth()
 const conn = useConnection()
 
@@ -93,6 +95,17 @@ const DOT = { ok: 'var(--ok)', running: 'var(--accent)', bad: 'var(--bad)', unkn
         {{ r.retryL }}
       </button>
     </div>
+
+    <!-- this device's save / delete history (kept across reloads) -->
+    <button v-if="!isMock" class="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-solid border-sep bg-transparent px-2 py-2.5 text-left text-text hover:bg-hover" @click="ui.open('syncLog')">
+      <span class="ms text-[22px] text-text2">manage_history</span>
+      <div class="flex min-w-0 flex-1 flex-col gap-px">
+        <span class="text-[.9em] font-semibold">Sync activity</span>
+        <span class="text-[.74em] text-text2">What this device saved and deleted, and anything that came back</span>
+      </div>
+      <span v-if="syncLog.cameBack" class="rounded-full px-2 py-0.5 text-[.72em] font-[650]" style="color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent)">{{ syncLog.cameBack }} came back</span>
+      <span class="ms text-[20px] text-text3">chevron_right</span>
+    </button>
 
     <!-- Opened from the deploy notice: the run's stages and log, as the host reported them -->
     <template v-if="!isMock && deployRun != null">

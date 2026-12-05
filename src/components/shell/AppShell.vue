@@ -117,6 +117,22 @@ onMounted(() => {
   uninstallPress = installPress(document.body)
   unbindHistory = bindDialogHistory(ui)
   setTimeout(prewarm, 1500)
+  // deep link: /?view=sync-log opens Sync activity once signed in
+  try {
+    if (new URLSearchParams(location.search).get('view') === 'sync-log') {
+      const stop = watch(
+        () => auth.signedIn,
+        (on) => {
+          if (!on) return
+          ui.open('syncLog')
+          stop()
+        },
+        { immediate: true },
+      )
+    }
+  } catch {
+    /* no URL */
+  }
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)

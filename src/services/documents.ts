@@ -25,11 +25,12 @@ export const documents = {
       if (page.items.length < PAGE || out.length >= page.total) return out
     }
   },
-  async put(namespace: string, docId: string, data: Record<string, unknown>) {
-    return must(await aureon.PUT('/api/finance/documents/{namespace}/{doc_id}', { params: { path: { namespace, doc_id: docId } }, body: { data, merge: false } }))
+  /** keepalive: the request survives the page closing or reloading (small bodies only) */
+  async put(namespace: string, docId: string, data: Record<string, unknown>, o: { keepalive?: boolean } = {}) {
+    return must(await aureon.PUT('/api/finance/documents/{namespace}/{doc_id}', { params: { path: { namespace, doc_id: docId } }, body: { data, merge: false }, keepalive: o.keepalive }))
   },
-  async remove(namespace: string, docId: string) {
-    const r = await aureon.DELETE('/api/finance/documents/{namespace}/{doc_id}', { params: { path: { namespace, doc_id: docId } } })
+  async remove(namespace: string, docId: string, o: { keepalive?: boolean } = {}) {
+    const r = await aureon.DELETE('/api/finance/documents/{namespace}/{doc_id}', { params: { path: { namespace, doc_id: docId } }, keepalive: o.keepalive })
     // already gone is fine
     if (r.response.status !== 404) must(r)
   },

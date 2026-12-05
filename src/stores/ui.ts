@@ -19,7 +19,7 @@ export type DialogName =
   // bubbles
   | 'ai' | 'voice'
   // v4
-  | 'acct' | 'mail' | 'inbox' | 'sync' | 'orch'
+  | 'acct' | 'mail' | 'inbox' | 'sync' | 'orch' | 'syncLog'
 
 export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline'
 export const TABS: { id: TabId; i: string; l: string }[] = [

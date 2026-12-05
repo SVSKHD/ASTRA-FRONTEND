@@ -157,6 +157,59 @@ describe('workspace sync (Aureon documents)', () => {
     expect(ws.task('t1')?.title).toBe('Made again on phone')
   })
 
+  it('a delete cut off by a reload is finished on the next load', async () => {
+    localStorage.clear()
+    const fake = fakeDocs()
+    fake.docs.set('astra-ws4.tasks/t1', { data: { id: 't1', title: 'Gone', tags: [], done: false }, updated_at: new Date().toISOString() })
+    fake.docs.set('astra-ws4.tasks/t2', { data: { id: 't2', title: 'Stay', tags: [], done: false }, updated_at: new Date().toISOString() })
+    let { ws } = await boot()
+    await settle()
+    // the page closes while the DELETE is in flight: it never reaches Aureon
+    const impl = vi.mocked(globalThis.fetch).getMockImplementation()!
+    vi.mocked(globalThis.fetch).mockImplementation(async (input, init) => {
+      const req = input instanceof Request ? input : new Request(input, init)
+      if (req.method === 'DELETE') return new Promise<Response>(() => {})
+      return impl(input, init)
+    })
+    ws.tasks = ws.tasks.filter((t) => t.id !== 't1')
+    await settle()
+    expect(fake.docs.has('astra-ws4.tasks/t1')).toBe(true)
+    // reload
+    vi.mocked(globalThis.fetch).mockImplementation(impl)
+    ;({ ws } = await boot())
+    await settle()
+    expect(ws.tasks.map((t) => t.id)).toEqual(['t2'])
+    expect(fake.docs.has('astra-ws4.tasks/t1')).toBe(false)
+    const { useSyncLog } = await import('./syncLog')
+    expect(useSyncLog().entries.some((e) => e.kind === 'resume' && e.id === 't1')).toBe(true)
+    expect(useSyncLog().entries.some((e) => e.kind === 'delete' && e.id === 't1' && e.status === 204)).toBe(true)
+  })
+
+  it('stamps writes with the device and build, without causing extra writes; a comeback is logged with its writer', async () => {
+    localStorage.clear()
+    const fake = fakeDocs()
+    const { ws } = await boot()
+    await settle()
+    ws.tasks = [{ id: 'x', title: 'Stamped', desc: '', tags: [], scheduled: '2026-12-05', time: null, dur: 30, created: '', start: '', done: false, end: null, history: [], rollovers: [], noteIds: [], remId: null, keep: null }]
+    await settle()
+    expect((fake.docs.get('astra-ws4.tasks/x')!.data as { _w?: { d: string } })._w?.d).toMatch(/·/)
+    fake.writes.length = 0
+    await settle(5_100) // our own write comes back through the change feed
+    expect(fake.writes).toEqual([])
+    expect(ws.task('x')!).not.toHaveProperty('_w')
+
+    // delete it, then something else writes it back: the next load says so
+    ws.tasks = []
+    await settle(1_000)
+    fake.external('astra-ws4.tasks', 'x', { id: 'x', title: 'Stamped', _w: { d: 'iPhone · Safari · ab12', b: 'old-build', at: new Date(Date.now() + 1000).toISOString() } })
+    const { ws: ws2 } = await boot()
+    await settle()
+    expect(ws2.task('x')).toBeTruthy()
+    const { useSyncLog } = await import('./syncLog')
+    const back = useSyncLog().entries.find((e) => e.kind === 'back' && e.id === 'x')
+    expect(back?.note).toMatch(/iPhone · Safari · ab12 · build old-build/)
+  })
+
   it('keeps failed writes pending and retries them', async () => {
     const fake = fakeDocs()
     const { sync, ws } = await boot()
