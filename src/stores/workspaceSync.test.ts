@@ -129,6 +129,34 @@ describe('workspace sync (Aureon documents)', () => {
     expect(ws.note('n1')!.title).toBe('Mine')
   })
 
+  it('a deleted task never comes back from a stale copy in the change feed', async () => {
+    const fake = fakeDocs()
+    const old = new Date().toISOString()
+    fake.docs.set('astra-ws4.tasks/t1', { data: { id: 't1', title: 'Delete me', tags: [], done: false }, updated_at: old })
+    fake.docs.set('astra-ws4.tasks/t2', { data: { id: 't2', title: 'Keep', tags: [], done: false }, updated_at: old })
+    const { sync, ws } = await boot()
+    await settle()
+    const stale = { cursor: '', truncated: false, documents: [{ namespace: 'astra-ws4.tasks', doc_id: 't1', data: { id: 't1', title: 'Delete me', tags: [], done: false }, updated_at: old }], deleted: [], expenses: [], secured: [], trades: [] }
+
+    // 1. deleted here, delete not sent yet: an incoming copy must not restore it
+    ws.tasks = ws.tasks.filter((t) => t.id !== 't1')
+    sync.apply(stale)
+    expect(ws.tasks.map((t) => t.id)).toEqual(['t2'])
+
+    // 2. delete reached Aureon; the same stale copy arrives again (e.g. the first poll's look-back)
+    await settle()
+    expect(fake.writes).toContain('DELETE astra-ws4.tasks/t1')
+    sync.apply(stale)
+    expect(ws.tasks.map((t) => t.id)).toEqual(['t2'])
+    await settle(5_100)
+    expect(ws.tasks.map((t) => t.id)).toEqual(['t2'])
+
+    // 3. re-created on another device later: that newer version does come back
+    fake.external('astra-ws4.tasks', 't1', { id: 't1', title: 'Made again on phone', tags: [], done: false })
+    await settle(5_100)
+    expect(ws.task('t1')?.title).toBe('Made again on phone')
+  })
+
   it('keeps failed writes pending and retries them', async () => {
     const fake = fakeDocs()
     const { sync, ws } = await boot()

@@ -72,6 +72,14 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
   /** What Aureon holds, per namespace: id → stable JSON. */
   const synced: Record<string, Map<string, string>> = Object.fromEntries(Object.values(NS).map((n) => [n, new Map()]))
   let cursor = ''
+  /** server updated_at of the version we hold, per 'ns/id' */
+  const ver = new Map<string, string>()
+  /**
+   * Items deleted here: 'ns/id' → the last server version we knew. A copy from the change
+   * feed that is not newer than that is stale and must not bring the item back.
+   */
+  const gone = new Map<string, string>()
+  const key = (ns: string, id: string) => ns + '/' + id
   let stops: WatchStopHandle[] = []
   let pollTimer: ReturnType<typeof setTimeout> | undefined
   let flushTimer: ReturnType<typeof setTimeout> | undefined
@@ -98,7 +106,10 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
         const docs = colls[i]
         const m = synced[NS[k]]
         m.clear()
-        docs.forEach((d) => m.set(d.doc_id, stableJson({ ...d.data, id: d.doc_id })))
+        docs.forEach((d) => {
+          m.set(d.doc_id, stableJson({ ...d.data, id: d.doc_id }))
+          ver.set(key(NS[k], d.doc_id), d.updated_at)
+        })
         // keep the default tag palette until the user has tags of their own
         if (k === 'tags' && !docs.length) return
         const items = docs.map((d) => ({ ...(d.data as Record<string, unknown>), id: d.doc_id }) as Item)
@@ -170,14 +181,17 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     const jobs: (() => Promise<void>)[] = [
       ...puts.map((p) => async () => {
         try {
-          await documents.put(p.ns, p.id, p.data)
+          const out = await documents.put(p.ns, p.id, p.data)
           synced[p.ns].set(p.id, p.json)
+          if (out?.updated_at) ver.set(key(p.ns, p.id), out.updated_at)
+          gone.delete(key(p.ns, p.id))
         } catch (e) {
           fail(e)
         }
       }),
       ...dels.map((d) => async () => {
         try {
+          gone.set(key(d.ns, d.id), ver.get(key(d.ns, d.id)) ?? '')
           await documents.remove(d.ns, d.id)
           synced[d.ns].delete(d.id)
         } catch (e) {
@@ -215,8 +229,9 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     const isDirty = (k: CollKey, id: string) => {
       const local = arr(k).find((x) => String(x.id) === id)
       const s = synced[NS[k]].get(id)
-      // dirty = there is a local version Aureon doesn't have yet
-      return local ? stableJson(local) !== s : false
+      // dirty = there is a local version Aureon doesn't have yet,
+      // or it was deleted here and the delete hasn't reached Aureon yet
+      return local ? stableJson(local) !== s : s !== undefined
     }
     for (const d of batch.documents) {
       if (d.namespace === NS.prefs && d.doc_id === THEME_ID) {
@@ -239,8 +254,13 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       if (!k) continue
       const item = { ...(d.data as Record<string, unknown>), id: d.doc_id } as Item
       const json = stableJson(item)
+      // deleted here: only a genuinely newer version (re-created elsewhere) comes back
+      const g = gone.get(key(d.namespace, d.doc_id))
+      if (g !== undefined && (!g || !d.updated_at || d.updated_at <= g)) continue
       if (synced[d.namespace].get(d.doc_id) === json || isDirty(k, d.doc_id)) continue
+      gone.delete(key(d.namespace, d.doc_id))
       synced[d.namespace].set(d.doc_id, json)
+      if (d.updated_at) ver.set(key(d.namespace, d.doc_id), d.updated_at)
       const list = arr(k)
       const i = list.findIndex((x) => String(x.id) === d.doc_id)
       setArr(k, i >= 0 ? list.map((x, j) => (j === i ? item : x)) : [...list, item])
@@ -398,5 +418,8 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     globalThis.addEventListener?.('pagehide', () => void flush())
   }
 
-  return { live, state, error, pending, lastSyncAt, status, start, stop, reset, flush, retry, apply, loadAll }
+  /** ids Aureon has confirmed holding, across the task, note and reminder collections */
+  const savedIds = () => new Set<string>((['tasks', 'notes', 'reminders'] as CollKey[]).flatMap((k) => [...synced[NS[k]].keys()]))
+
+  return { live, state, error, pending, lastSyncAt, status, start, stop, reset, flush, retry, apply, loadAll, savedIds }
 })

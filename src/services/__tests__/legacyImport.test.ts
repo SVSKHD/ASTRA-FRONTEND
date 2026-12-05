@@ -65,6 +65,25 @@ describe('dev01 workspace import', () => {
     expect(again.skipped.already).toBe(have.size)
   })
 
+  it('brings over only real tasks: goal items and items filed under a goal stay in dev01', () => {
+    const src: LegacyWorkspace = {
+      todos: [
+        { id: 20, text: 'Plain todo', done: false },
+        { id: 21, text: 'Milestone from goal', done: false, sourceRef: { collection: 'goals', id: 3 } },
+        { id: 22, text: 'Checklist point', done: false, sourceRef: { collection: 'goalChecklist', id: 8 } },
+        { id: 23, text: 'Added under a goal', done: false, goalIds: [3] },
+        { id: 24, text: 'Moved from an idea', done: false, sourceRef: { collection: 'ideas', id: 1 } },
+      ],
+      tasks: [{ id: 30, title: 'Goal task', done: false, sourceRef: { collection: 'goals', id: 4 } }],
+      reminders: [{ id: 40, title: 'Goal nudge', start: '2026-12-07T09:00', sourceRef: { collection: 'goals', id: 3 } }],
+    }
+    const c = convertLegacy(src, o)
+    expect(c.tasks.map((t) => t.title)).toEqual(['Plain todo', 'Moved from an idea'])
+    expect(c.reminders).toEqual([])
+    expect(c.skipped.goals).toBe(5)
+    expect(c.goalItemIds.sort()).toEqual(['l1-rem-40', 'l1-task-30', 'l1-todo-21', 'l1-todo-22', 'l1-todo-23'])
+  })
+
   it('tolerates missing or malformed lists', () => {
     expect(convertLegacy({ todos: null as unknown as [], notes: [{ id: 1 }] }, o).notes[0].title).toBe('')
     expect(legacyCounts({})).toEqual({ todos: 0, tasks: 0, notes: 0, reminders: 0 })

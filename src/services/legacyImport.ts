@@ -39,6 +39,10 @@ interface L1Sched {
   reminderIds?: number[]
   noteIds?: number[]
   rolloverCount?: number
+  /** dev01: where the item came from (goals create todos/tasks with collection 'goals' / 'goalChecklist') */
+  sourceRef?: { collection?: string; id?: number } | null
+  /** dev01: goals this item is attached to */
+  goalIds?: number[]
 }
 export interface L1Todo extends L1Base, L1Sched {
   text?: string
@@ -66,6 +70,7 @@ export interface L1Reminder extends L1Base {
   priority?: 'low' | 'normal' | 'high'
   acknowledgedAt?: number | null
   cancelledAt?: number | null
+  sourceRef?: { collection?: string; id?: number } | null
 }
 export interface LegacyWorkspace {
   todos?: L1Todo[]
@@ -81,8 +86,15 @@ export interface Converted {
   notes: Note[]
   reminders: Reminder[]
   tags: string[]
-  skipped: { archived: number; cancelled: number; already: number }
+  skipped: { archived: number; cancelled: number; already: number; goals: number }
+  /** our ids for dev01 goal items (never imported; removed if an earlier import brought them) */
+  goalItemIds: string[]
 }
+
+/** Only real tasks come over: goal-generated items (and items filed under a goal) stay in dev01. */
+const GOAL_SOURCES = new Set(['goals', 'goalChecklist'])
+export const isGoalItem = (x: { sourceRef?: { collection?: string } | null; goalIds?: number[] }) =>
+  GOAL_SOURCES.has(String(x.sourceRef?.collection ?? '')) || (Array.isArray(x.goalIds) && x.goalIds.length > 0)
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const ms = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null)
@@ -220,7 +232,8 @@ function toReminder(x: L1Reminder, today: ISODate, now: Stamp): Reminder {
 /** dev01 workspace → this app's items, skipping anything already imported. */
 export function convertLegacy(src: LegacyWorkspace, o: { today: ISODate; now: Stamp; have: Set<string> }): Converted {
   const arr = <T>(v: unknown) => (Array.isArray(v) ? (v as T[]) : [])
-  const skipped = { archived: 0, cancelled: 0, already: 0 }
+  const skipped = { archived: 0, cancelled: 0, already: 0, goals: 0 }
+  const goalItemIds: string[] = []
   const fresh = <T extends { id: string }>(x: T) => {
     if (o.have.has(x.id)) {
       skipped.already++
@@ -231,6 +244,11 @@ export function convertLegacy(src: LegacyWorkspace, o: { today: ISODate; now: St
 
   const rawRems = arr<L1Reminder>(src.reminders).filter((r) => r && r.id != null)
   const liveRems = rawRems.filter((r) => {
+    if (isGoalItem(r)) {
+      skipped.goals++
+      goalItemIds.push(legacyId.rem(r.id))
+      return false
+    }
     if (ms(r.cancelledAt)) skipped.cancelled++
     return !ms(r.cancelledAt)
   })
@@ -248,6 +266,11 @@ export function convertLegacy(src: LegacyWorkspace, o: { today: ISODate; now: St
   ] as const) {
     for (const x of list) {
       if (!x || x.id == null) continue
+      if (isGoalItem(x)) {
+        skipped.goals++
+        goalItemIds.push(kind === 'todo' ? legacyId.todo(x.id) : legacyId.task(x.id))
+        continue
+      }
       if (ms(x.archivedAt)) {
         skipped.archived++
         continue
@@ -258,7 +281,7 @@ export function convertLegacy(src: LegacyWorkspace, o: { today: ISODate; now: St
 
   const out = { tasks: tasks.filter(fresh), notes: notes.filter(fresh), reminders: reminders.filter(fresh) }
   const tags = tagList(arr<string>(src.tags), ...out.tasks.map((t) => t.tags), ...out.notes.map((n) => n.tags))
-  return { ...out, tags, skipped }
+  return { ...out, tags, skipped, goalItemIds }
 }
 
 /** Counts for the confirmation screen. */

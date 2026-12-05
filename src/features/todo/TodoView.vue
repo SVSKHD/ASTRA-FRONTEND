@@ -19,7 +19,7 @@ import { hexA } from '@/lib/util'
 import type { ISODate, Reminder, Task } from '@/types'
 import { pendingTasks } from './rollover'
 import { useTodo, type CardId, type TodoFilter, type TodoSort } from './store'
-import { completeRem, linkInfo, remRowMenu, taskMenu, toggleTask, uncompleteRem } from './tasks'
+import { completeRem, deleteTask, linkInfo, remRowMenu, taskMenu, toggleTask, uncompleteRem } from './tasks'
 import TodoRow, { type TodoRowModel } from './TodoRow.vue'
 import { useTodoSelect } from './selection'
 
@@ -134,6 +134,12 @@ function taskRow(t: Task): TodoRowModel {
     toggle: () => toggleTask(t.id),
     sel: sel.active ? (sel.has(t.id) ? 'on' : 'off') : null,
     hold: () => sel.enter(t.id),
+    swipe: {
+      right: t.done
+        ? { icon: 'replay', label: 'Reopen', color: 'var(--text3)', run: () => toggleTask(t.id) }
+        : { icon: 'check', label: 'Complete', color: 'var(--ok)', run: () => toggleTask(t.id) },
+      left: { icon: 'delete', label: 'Delete', color: 'var(--bad)', away: true, run: () => deleteTask(t.id) },
+    },
     open: (e) => {
       if (sel.active) return sel.toggle(t.id)
       if (e && (e.metaKey || e.ctrlKey)) return sel.enter(t.id)
@@ -181,6 +187,11 @@ function remRow(r: Reminder, ds: ISODate): TodoRowModel {
     chk: done ? 'Mark not done' : rec ? 'Complete this occurrence' : 'Complete reminder',
     toggle: () => (done ? uncompleteRem(r.id, ds) : completeRem(r.id, ds)),
     sel: sel.active ? 'na' : null,
+    swipe: {
+      right: done
+        ? { icon: 'replay', label: 'Not done', color: 'var(--text3)', run: () => uncompleteRem(r.id, ds) }
+        : { icon: 'check', label: rec ? 'Done today' : 'Complete', color: 'var(--ok)', run: () => completeRem(r.id, ds) },
+    },
     open: () => act.openReminder(r.id, ds),
     menu: (e) => remRowMenu(e, r, ds, done),
   }

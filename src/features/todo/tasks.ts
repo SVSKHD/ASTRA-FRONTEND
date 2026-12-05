@@ -143,10 +143,17 @@ export function deleteTask(id: string) {
   const ui = useUi()
   const t = ws.task(id)
   if (!t) return
+  const at = ws.tasks.findIndex((x) => x.id === id)
   ws.tasks = ws.tasks.filter((x) => x.id !== id)
   ui.close('task')
   const n = t.noteIds.length
-  ui.toast(n ? `Task deleted · ${n} linked note${n > 1 ? 's' : ''} kept` : 'Task deleted', 'delete')
+  ui.toast(n ? `Task deleted · ${n} linked note${n > 1 ? 's' : ''} kept` : 'Task deleted', 'delete', () => {
+    if (ws.task(id)) return
+    const list = ws.tasks.slice()
+    list.splice(Math.min(at, list.length), 0, t)
+    ws.tasks = list
+    ui.toast('Restored · ' + t.title, 'undo')
+  })
 }
 
 /** Attach notes to a task (logged per note). */
