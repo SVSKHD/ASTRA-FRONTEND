@@ -20,6 +20,8 @@ import { mdPlain } from './markdown'
 import { consOf, fDT, useNotes, type MdMode } from './store'
 import MarkdownPreview from './MarkdownPreview.vue'
 import MarkdownImport from './MarkdownImport.vue'
+import MarkdownVisual from './MarkdownVisual.vue'
+import { VISUAL_TOOLS } from './mdVisual'
 
 const props = defineProps<{ id?: string; taskId?: string }>()
 const ui = useUi()
@@ -92,6 +94,7 @@ const mode = computed<MdMode>(() => (ui.mobile && mdMode.value === 'split' ? 'so
 const modes = computed(() =>
   (
     [
+      ['visual', 'edit_note', 'Visual editor'],
       ['source', 'code', 'Markdown source'],
       ['split', 'vertical_split', 'Split view'],
       ['preview', 'visibility', 'Rendered preview'],
@@ -127,6 +130,7 @@ function refresh() {
   if (t) notes.openMerge(t.id, nid.value)
   else ui.toast('No linked task to refresh from', 'info')
 }
+const visual = ref<InstanceType<typeof MarkdownVisual> | null>(null)
 const words = computed(() => mdPlain(n.value?.md).split(' ').filter(Boolean).length + ' words')
 
 // ---- checklist, files, tags, reminders, links ------------------------------
@@ -250,6 +254,20 @@ const close = () => ui.close('note')
             <span class="ms text-[18px]">{{ b[1] }}</span>
           </button>
         </div>
+        <template v-if="mode === 'visual'">
+          <span class="mx-1.5 h-5 w-px flex-none bg-sep" aria-hidden="true" />
+          <button
+            v-for="b in VISUAL_TOOLS"
+            :key="b[0]"
+            :aria-label="b[2]"
+            :data-tip="b[2]"
+            class="grid h-[30px] w-8 flex-none cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-text2 hover:bg-hover"
+            @mousedown.prevent
+            @click="visual?.cmd(b[0])"
+          >
+            <span class="ms text-[19px]">{{ b[1] }}</span>
+          </button>
+        </template>
         <span class="min-w-2 flex-1" />
         <button
           v-for="b in mdActs"
@@ -313,7 +331,8 @@ const close = () => ui.close('note')
               {{ ws.noteTitle(id) }}
             </button>
           </div>
-          <div class="grid items-start gap-3.5" :style="{ gridTemplateColumns: mode === 'split' ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)' }">
+          <MarkdownVisual v-if="mode === 'visual'" ref="visual" :key="nid" :model-value="n.md || ''" @update:model-value="setMd" />
+          <div v-else class="grid items-start gap-3.5" :style="{ gridTemplateColumns: mode === 'split' ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)' }">
             <textarea
               v-if="mode !== 'preview'"
               :value="n.md"
@@ -332,7 +351,7 @@ const close = () => ui.close('note')
               @update:src="setMd"
             />
           </div>
-          <span class="text-[.74em] text-text3">{{ words }} · the Markdown source is saved as you type</span>
+          <span class="text-[.74em] text-text3">{{ words }} · {{ mode === 'visual' ? 'edit as you see it, saved as Markdown' : 'the Markdown source is saved as you type' }}</span>
         </template>
 
         <div class="flex flex-col gap-0.5">

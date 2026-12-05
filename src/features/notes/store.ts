@@ -14,7 +14,7 @@ import type { Note, Task } from '@/types'
 import { NT, md2html, openChecklist } from './markdown'
 
 export type NotesLayout = 'grid' | 'list'
-export type MdMode = 'source' | 'split' | 'preview'
+export type MdMode = 'visual' | 'source' | 'split' | 'preview'
 
 export interface Consolidated {
   src: string[]
@@ -48,7 +48,8 @@ export const useNotes = defineStore('notes', () => {
   const q = ref('')
   const tag = ref<string | null>(null)
   const layout = ref<NotesLayout>('grid')
-  const mdMode = ref<MdMode>('split')
+  /** Markdown notes open in the visual (WYSIWYG) editor */
+  const mdMode = ref<MdMode>('visual')
   const saving = ref(false)
 
   // ---- editing ------------------------------------------------------------
