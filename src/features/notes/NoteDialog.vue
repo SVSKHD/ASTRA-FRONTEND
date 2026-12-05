@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LiquidIndicator from '@/components/ui/LiquidIndicator.vue'
 /**
  * Note editor. Markdown notes get source / split / preview modes with import,
  * export, PDF, checklist → tasks and version history; rich notes get a
@@ -233,14 +234,17 @@ const close = () => ui.close('note')
         </button>
       </div>
       <div v-else class="flex flex-none items-center gap-0.5 overflow-x-auto border-b border-sep px-3 py-1.5 [scrollbar-width:none]">
-        <div class="flex flex-none gap-0.5 rounded-[10px] bg-fill p-0.5">
+        <div role="group" aria-label="Editor mode" class="has-liquid relative flex flex-none gap-0.5 rounded-[10px] bg-fill p-0.5">
+          <LiquidIndicator variant="accent" />
           <button
             v-for="b in modes"
             :key="b[0]"
             :aria-label="b[2]"
             :data-tip="b[2]"
-            class="grid h-7 w-8 cursor-pointer place-items-center rounded-lg border-0"
-            :style="{ background: mode === b[0] ? 'var(--accent-soft)' : 'transparent', color: mode === b[0] ? 'var(--accent)' : 'var(--text2)' }"
+            :data-active="mode === b[0]"
+            :aria-pressed="mode === b[0]"
+            class="grid h-7 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-[color] duration-200"
+            :style="{ color: mode === b[0] ? 'var(--accent)' : 'var(--text2)' }"
             @click="mdMode = b[0]"
           >
             <span class="ms text-[18px]">{{ b[1] }}</span>

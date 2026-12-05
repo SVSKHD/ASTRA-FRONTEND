@@ -33,9 +33,17 @@ const w = (x: number) => Math.max(0, Math.min(1, x)).toFixed(3)
  * gets the same light, flat treatment with selective glass depth.
  */
 export function themeTokens(th: ThemeSettings, E: EffectiveTheme): Record<string, string> {
-  const { p, a, b, r } = E
+  const { p, b, r } = E
   const d = p.dark
-  const blur = th.battery ? 0 : E.blur
+  /*
+   * Clear Liquid Glass: translucent themes get a clearer, less frosted material — lower
+   * fill, lighter blur, more saturation — so the background reads through. Themes that are
+   * solid by design (Light, AMOLED, Minimal: alpha ≥ .9) keep their fill. A user override
+   * (Theme designer → transparency / blur) always wins.
+   */
+  const translucent = p.a < 0.9
+  const a = th.alpha != null || !translucent ? E.a : +(E.a * (d ? 0.62 : 0.72)).toFixed(3)
+  const blur = th.battery ? 0 : th.blur != null || !translucent ? E.blur : Math.round(E.blur * 0.62)
   const acc = th.accent != null ? `oklch(${d ? 0.75 : 0.6} .17 ${th.accent})` : p.acc
   const cols = th.grad || p.aur
   const wall = th.wall === 'theme' ? (cols ? auroraWall(cols) : p.wall || 'none') : th.wall === 'none' ? 'none' : WALLS[th.wall](d)
@@ -43,7 +51,8 @@ export function themeTokens(th: ThemeSettings, E: EffectiveTheme): Record<string
     '--bg': p.bg,
     '--wall': wall,
     '--glass': `rgba(${p.g},${a})`,
-    '--glass-strong': `rgba(${p.g},${Math.max(0.86, Math.min(1, a + 0.32))})`,
+    // dialogs and menus stay clearly legible over content
+    '--glass-strong': `rgba(${p.g},${translucent && th.alpha == null ? Math.max(0.74, Math.min(1, a + 0.4)) : Math.max(0.86, Math.min(1, a + 0.32))})`,
     '--line': `rgba(${p.l},${(b * p.lm * 0.55).toFixed(3)})`,
     '--text': `rgb(${p.t})`,
     '--text2': `rgba(${p.t},.66)`,
@@ -82,6 +91,22 @@ export function themeTokens(th: ThemeSettings, E: EffectiveTheme): Record<string
     v['--glass-strong'] = `rgba(${p.g},${Math.min(1, ga + 0.3)})`
   }
   v['--hl'] = `inset 0 1px 0 rgba(255,255,255,${w((d ? 0.09 : 0.6) * rf)})`
+  // Optical edge: a bright top lip, a faint full rim and a soft lower return, like light
+  // caught in the thickness of a glass pane. Scaled by the theme's reflection setting.
+  v['--edge'] = [
+    `inset 0 1px 0 rgba(255,255,255,${w((d ? 0.2 : 0.75) * rf)})`,
+    `inset 0 0 0 1px rgba(255,255,255,${w((d ? 0.07 : 0.28) * rf)})`,
+    `inset 0 -1px 0 rgba(255,255,255,${w((d ? 0.05 : 0.18) * rf)})`,
+  ].join(', ')
+  // Specular highlight: light pooled in the upper-left, fading fast (no gradient wash).
+  v['--spec'] =
+    rf > 0
+      ? `radial-gradient(130% 90% at 0% 0%, rgba(255,255,255,${w((d ? 0.1 : 0.32) * rf)}) 0%, rgba(255,255,255,0) 42%)`
+      : 'none'
+  // Backdrop treatment: saturation lifts colour through the glass; dark themes get a touch of light.
+  v['--glass-filter'] = `blur(${blur}px) saturate(${d ? 1.9 : 1.6}) brightness(${d ? 1.06 : 1.02})`
+  // Pressed-state lift for the touch system (edge brightens a little).
+  v['--press-edge'] = `inset 0 0 0 1px rgba(255,255,255,${w((d ? 0.22 : 0.55) * rf)})`
   v['--sheen'] =
     rf > 0
       ? `linear-gradient(165deg, rgba(255,255,255,${w((d ? 0.06 : 0.32) * rf)}) 0%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 72%, rgba(255,255,255,${w((d ? 0.02 : 0.12) * rf)}) 100%)`
@@ -89,7 +114,11 @@ export function themeTokens(th: ThemeSettings, E: EffectiveTheme): Record<string
   v['--elev'] = el > 0 ? `0 ${(4 * el).toFixed(1)}px ${(16 * el).toFixed(1)}px rgba(${d ? '0,0,0' : '40,50,90'},${d ? 0.2 : 0.07})` : '0 0 0 transparent'
   v['--sh-sm'] = d ? '0 1px 2px rgba(0,0,0,.22)' : '0 1px 2px rgba(30,40,60,.1)'
   v['--amb'] = `color-mix(in oklch, ${v['--accent']} ${Math.round(18 * rf)}%, transparent)`
-  if (th.lowPerf && !th.battery) v['--blur'] = Math.min(parseFloat(v['--blur']) || 0, 10) + 'px'
+  if (th.lowPerf && !th.battery) {
+    v['--blur'] = Math.min(parseFloat(v['--blur']) || 0, 10) + 'px'
+    v['--glass-filter'] = `blur(${v['--blur']}) saturate(1.4)`
+  }
+  if (th.battery) v['--glass-filter'] = 'none'
   return v
 }
 

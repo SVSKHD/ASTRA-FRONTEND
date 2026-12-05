@@ -40,7 +40,7 @@ const maxHeight = computed(() => (ui.mobile ? '94%' : 'min(780px,100%)'))
 const anim = computed(() => {
   const m = theme.motion
   if (!m) return 'none'
-  return ui.mobile ? `sheetIn ${0.4 * m}s cubic-bezier(.2,.9,.25,1)` : `dlgIn ${0.34 * m}s cubic-bezier(.2,.9,.25,1.25)`
+  return ui.mobile ? `sheetIn ${0.4 * m}s cubic-bezier(.2,.9,.25,1)` : `dlgIn ${(0.46 * m).toFixed(2)}s var(--ease-spring)`
 })
 function close() {
   emit('close')

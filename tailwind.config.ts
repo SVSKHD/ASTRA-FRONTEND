@@ -7,6 +7,8 @@ import type { Config } from 'tailwindcss'
  */
 export default {
   content: ['./index.html', './src/**/*.{vue,ts}'],
+  // hover: utilities only on devices that can hover (no sticky hover on touch)
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

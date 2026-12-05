@@ -22,8 +22,19 @@ a{color:var(--accent)} a:hover{opacity:.8}
   .ms{font-family:'Material Symbols Rounded';font-weight:var(--iw);font-style:normal;line-height:1;width:1em;overflow:hidden;display:inline-block;flex:none;white-space:nowrap;font-variation-settings:'FILL' var(--ifill)}
   .ms-fill{font-variation-settings:'FILL' 1}
   /* Glass panel: translucent fill, blur, one thin highlight, one soft elevation. */
-  .glass{border:1px solid var(--line);background-color:var(--glass);background-image:var(--sheen);backdrop-filter:blur(var(--blur)) saturate(1.7);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.7);box-shadow:var(--hl), var(--elev)}
-  .glass-strong{border:1px solid var(--line);background-color:var(--glass-strong);background-image:var(--sheen);backdrop-filter:blur(var(--blur)) saturate(1.7);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.7);box-shadow:var(--hl), var(--shadow)}
+  /*
+   * Clear Liquid Glass material. Tokens come from the theme engine (src/theme/engine.ts):
+   * --glass fill, --glass-filter backdrop, --edge optical rim, --spec specular highlight,
+   * --elev one soft elevation. No neon borders, no stacked shadows.
+   */
+  .glass{border:1px solid var(--line);background-color:var(--glass);background-image:var(--spec),var(--sheen);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);box-shadow:var(--edge), var(--elev)}
+  .glass-strong{border:1px solid var(--line);background-color:var(--glass-strong);background-image:var(--spec),var(--sheen);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);box-shadow:var(--edge), var(--shadow)}
+  /*
+   * Glass inside glass: the outer pane already blurs what is behind it, so inner panes
+   * (rows, cards, chips) keep their tint and rim but skip their own backdrop pass.
+   * Same look, a fraction of the GPU work on long lists — notably on iPhone.
+   */
+  :is(.glass, .glass-strong, main) :is(.glass, .glass-strong){backdrop-filter:none;-webkit-backdrop-filter:none}
   /* Flat icon button that sits inside a glass container. */
   .icon-btn{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--text2);transition:transform .15s, background .15s, color .15s}
   .icon-btn:hover{background:var(--hover);color:var(--text)}

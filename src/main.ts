@@ -7,6 +7,7 @@ import { useAureon } from './stores/aureon'
 import { useWorkspaceSync } from './stores/workspaceSync'
 import './styles/fonts.css'
 import './styles/main.css'
+import './styles/interaction.css'
 
 const app = createApp(App)
 app.use(createPinia())

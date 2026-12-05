@@ -144,7 +144,7 @@ onMounted(() => setTimeout(() => auth.hello && auth.set({ hello: false }), 2800)
         <div
           aria-live="polite"
           class="w-max max-w-[min(320px,86vw)] rounded-2xl border border-line bg-glass px-3.5 py-2 text-center text-[.88em] shadow-hl [text-wrap:pretty]"
-          style="backdrop-filter: blur(var(--blur)) saturate(1.6)"
+          style="backdrop-filter: var(--glass-filter); -webkit-backdrop-filter: var(--glass-filter)"
         >
           {{ say }}
         </div>

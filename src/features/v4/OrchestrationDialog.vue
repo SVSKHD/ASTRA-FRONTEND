@@ -160,7 +160,7 @@ const bodyClass = computed(() =>
             transform: 'translate(-50%,-50%)',
             borderColor: n.id === sel ? 'var(--accent)' : 'var(--line)',
             background: n.id === sel ? 'var(--accent-soft)' : 'var(--glass-strong)',
-            backdropFilter: 'blur(var(--blur)) saturate(1.6)',
+            backdropFilter: 'var(--glass-filter)',
           }"
           :aria-pressed="n.id === sel"
           @click="v4.orchSel = n.id"

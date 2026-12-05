@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useUi } from '@/stores/ui'
 import { useActions } from '@/features/actions'
 import { useCalendar, type CalView } from './store'
+import LiquidIndicator from '@/components/ui/LiquidIndicator.vue'
 
 const ui = useUi()
 const cal = useCalendar()
@@ -41,14 +42,18 @@ function pickView(k: CalView) {
     </button>
   </div>
   <div class="flex-1" />
-  <div class="flex gap-0.5 rounded-xl bg-fill p-0.5">
+  <div role="group" aria-label="Calendar view" class="has-liquid relative flex gap-0.5 rounded-xl bg-fill p-0.5">
+    <LiquidIndicator variant="accent" draggable />
     <button
       v-for="b in views"
       :key="b.k"
       :aria-label="b.l + ' view'"
       :data-tip="b.l"
-      class="grid h-[30px] w-[34px] cursor-pointer place-items-center rounded-[9px] border-0 hover:!bg-hover"
-      :style="{ background: b.active ? 'var(--accent-soft)' : 'transparent', color: b.active ? 'var(--accent)' : 'var(--text2)' }"
+      :data-active="b.active"
+      :aria-pressed="b.active"
+      class="grid h-[30px] w-[34px] cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent transition-[color] duration-200"
+      :class="b.active ? '' : 'hover:!bg-hover'"
+      :style="{ color: b.active ? 'var(--accent)' : 'var(--text2)' }"
       @click="pickView(b.k)"
     >
       <span class="ms text-[19px]">{{ b.i }}</span>

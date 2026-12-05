@@ -6,3 +6,6 @@ interface ImportMetaEnv {
   /** Skip the sign-in screen (prototype "startSignedIn"). */
   readonly VITE_START_SIGNED_IN?: string
 }
+
+/** Build identity, injected by vite.config.ts (also served as /version.json). */
+declare const __BUILD__: { id: string; sha: string; message: string; builtAt: string }

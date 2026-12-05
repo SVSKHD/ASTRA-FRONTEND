@@ -4,7 +4,10 @@
  * header, per-tab toolbar, the tab's glass card, voice bar, command bar and tab
  * bar, with dialogs, menus, toasts, tooltips and the sign-in screen on top.
  */
-import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, type Component } from 'vue'
+import { installPress } from '@/interaction/press'
+import { paneMotion } from '@/interaction/transitions'
+import { bindDialogHistory } from '@/interaction/history'
 import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
 import { useAuth } from '@/stores/auth'
@@ -14,6 +17,7 @@ import TabBar from './TabBar.vue'
 import DialogHost from './DialogHost.vue'
 import AppMenu from './AppMenu.vue'
 import AppToast from './AppToast.vue'
+import DeployNotice from './DeployNotice.vue'
 import AppTooltip from './AppTooltip.vue'
 import SignInScreen from '@/features/auth/SignInScreen.vue'
 import CosmosBackground from '@/features/bubbles/CosmosBackground.vue'
@@ -39,16 +43,23 @@ const VIEWS: Record<string, [Component, Component]> = {
   notes: [NotesView, NotesToolbar],
   timeline: [TimelineView, TimelineToolbar],
 }
-const view = computed(() => VIEWS[ui.tab])
-
-const slide = (d: number) => {
-  const m = theme.motion
-  if (!m || !d) return 'none'
-  return `${Math.abs(d) === 2 ? 'scrInU' : d > 0 ? 'scrInR' : 'scrInL'} ${(0.42 * m).toFixed(2)}s cubic-bezier(.2,.9,.25,1) both`
-}
-const tabAnim = computed(() => slide(ui.tabDir))
-const hdrAnim = computed(() => (theme.motion ? `hdrIn ${(0.3 * theme.motion).toFixed(2)}s ease-out both` : 'none'))
-const pad = computed(() => (ui.mobile ? 'max(6px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom))' : '8px 24px 14px'))
+/** screens mount on first visit and then stay mounted */
+const seen = reactive(new Set<string>([ui.tab]))
+const panes: Record<string, HTMLElement | null> = {}
+const bars: Record<string, HTMLElement | null> = {}
+const screen = paneMotion()
+const toolbar = paneMotion({ distance: 14, duration: 380 })
+watch(
+  () => ui.tab,
+  async (to, from) => {
+    seen.add(to)
+    await nextTick()
+    const dir = ui.tabDir
+    screen.run(panes[to], from ? panes[from] : null, dir, theme.motion)
+    toolbar.run(bars[to], from ? bars[from] : null, dir, theme.motion)
+  },
+)
+const pad = computed(() => (ui.mobile ? 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))' : '8px 24px 14px'))
 const shellAnim = computed(() =>
   !auth.ph && auth.bootAt && Date.now() - auth.bootAt < 1600 && !theme.theme.reduce ? 'scrInU .8s cubic-bezier(.2,.9,.25,1)' : 'none',
 )
@@ -76,6 +87,8 @@ const onResize = () => {
 }
 let clock: ReturnType<typeof setInterval>
 let ro: ResizeObserver | undefined
+let uninstallPress: (() => void) | undefined
+let unbindHistory: (() => void) | undefined
 onMounted(() => {
   ui.root = root.value
   onResize()
@@ -86,12 +99,17 @@ onMounted(() => {
     ro.observe(root.value)
   }
   clock = setInterval(() => (ui.now = Date.now()), 30_000)
+  // native-feeling press feedback for every control (one delegated listener set)
+  uninstallPress = installPress(document.body)
+  unbindHistory = bindDialogHistory(ui)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('resize', onResize)
   ro?.disconnect()
   clearInterval(clock)
+  uninstallPress?.()
+  unbindHistory?.()
 })
 </script>
 
@@ -122,13 +140,34 @@ onBeforeUnmount(() => {
           :style="{ padding: pad, visibility: auth.hideShell ? 'hidden' : 'visible', animation: shellAnim }"
         >
           <AppHeader />
-          <div :key="ui.tab" class="mb-2 mt-0.5 flex h-[60px] min-w-0 flex-none items-center gap-1.5" :style="{ animation: hdrAnim }">
-            <component :is="view[1]" />
+          <!-- every visited screen stays mounted: state, scroll and drafts survive tab switches -->
+          <div class="relative mb-2 mt-0.5 h-[60px] min-w-0 flex-none">
+            <template v-for="(v, id) in VIEWS" :key="id">
+              <div
+                v-if="seen.has(id)"
+                :ref="(e) => (bars[id] = e as HTMLElement)"
+                class="pane flex min-w-0 items-center gap-1.5"
+                :data-hidden="id === ui.tab ? undefined : ''"
+                :inert="id !== ui.tab || undefined"
+                :aria-hidden="id !== ui.tab || undefined"
+              >
+                <component :is="v[1]" />
+              </div>
+            </template>
           </div>
           <main class="glass relative min-h-0 flex-1 overflow-hidden rounded-r">
-            <div :key="ui.tab" class="h-full" :style="{ animation: tabAnim }">
-              <component :is="view[0]" />
-            </div>
+            <template v-for="(v, id) in VIEWS" :key="id">
+              <div
+                v-if="seen.has(id)"
+                :ref="(e) => (panes[id] = e as HTMLElement)"
+                class="pane"
+                :data-hidden="id === ui.tab ? undefined : ''"
+                :inert="id !== ui.tab || undefined"
+                :aria-hidden="id !== ui.tab || undefined"
+              >
+                <component :is="v[0]" />
+              </div>
+            </template>
           </main>
           <VoiceMini />
           <CommandBar />
@@ -138,6 +177,7 @@ onBeforeUnmount(() => {
         <DialogHost />
         <TradingOverlay />
         <AppToast />
+        <DeployNotice />
         <AppMenu />
         <SignInScreen v-if="auth.ph" />
         <AppTooltip />

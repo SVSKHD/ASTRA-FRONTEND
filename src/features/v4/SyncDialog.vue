@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { STAGE_FALLBACK, deploysService, type DeployLog, type Progress } from '@/services/deploys'
 import { devopsService, type DeployRow } from '@/services/devops'
 import { useMockAdapters } from '@/api/client'
 /** Connections: one status per integration, each checked independently. */
@@ -8,6 +9,7 @@ import { useAuth } from '@/stores/auth'
 import { useConnection } from '@/stores/connection'
 import { useUi } from '@/stores/ui'
 
+const props = defineProps<{ /** opened from the deploy notice: show this run's stages and log */ deployRun?: number }>()
 const ui = useUi()
 const auth = useAuth()
 const conn = useConnection()
@@ -35,6 +37,30 @@ async function loadDeploys() {
   }
 }
 onMounted(loadDeploys)
+
+/** The followed deploy: stages and log, re-read every 4 s while it runs. */
+const run = ref<Progress | null>(null)
+const log = ref<DeployLog | null>(null)
+const runErr = ref('')
+let runTimer: ReturnType<typeof setTimeout> | undefined
+async function loadRun() {
+  if (props.deployRun == null || isMock) return
+  try {
+    const [p, l] = await Promise.all([deploysService.progress(props.deployRun), deploysService.logs(props.deployRun).catch(() => null)])
+    run.value = p
+    log.value = l
+    runErr.value = ''
+  } catch (e) {
+    runErr.value = (e as { status?: number }).status === 403 ? 'Admin only' : (e as Error).message || 'Couldn’t load the deploy'
+  }
+  clearTimeout(runTimer)
+  if (run.value?.outcome === 'running' || log.value?.running) runTimer = setTimeout(loadRun, 4000)
+}
+onMounted(loadRun)
+onBeforeUnmount(() => clearTimeout(runTimer))
+const STAGE_DOT = { succeeded: 'var(--ok)', running: 'var(--accent)', failed: 'var(--bad)', skipped: 'var(--text3)', pending: 'var(--fill)' }
+const logEl = ref<HTMLElement | null>(null)
+const logText = computed(() => log.value?.text ?? '')
 const open = (u: string) => window.open(u, '_blank', 'noopener')
 const DOT = { ok: 'var(--ok)', running: 'var(--accent)', bad: 'var(--bad)', unknown: 'var(--text3)' }
 </script>
@@ -67,6 +93,28 @@ const DOT = { ok: 'var(--ok)', running: 'var(--accent)', bad: 'var(--bad)', unkn
         {{ r.retryL }}
       </button>
     </div>
+
+    <!-- Opened from the deploy notice: the run's stages and log, as the host reported them -->
+    <template v-if="!isMock && deployRun != null">
+      <div class="px-2 pb-1 pt-3.5 text-[.8em] font-[650] text-text2">Deploy #{{ deployRun }}</div>
+      <div v-if="runErr" class="px-2 pb-2 text-[.78em] text-text3">{{ runErr }}</div>
+      <div v-else-if="!run" class="px-2 pb-2 text-[.78em] text-text3">Loading…</div>
+      <template v-else>
+        <div v-for="st in run.stages" :key="st.name" class="flex items-center gap-2.5 px-2 py-1 text-[.82em]">
+          <span class="h-2 w-2 flex-none rounded-full" :style="{ background: STAGE_DOT[st.status] }" />
+          <span class="flex-1 truncate">{{ st.label || STAGE_FALLBACK[st.name] }}</span>
+          <span class="text-text3">{{ st.status }}{{ st.duration_ms != null ? ' · ' + Math.round(st.duration_ms / 1000) + 's' : '' }}</span>
+        </div>
+        <pre
+          v-if="logText"
+          ref="logEl"
+          class="mx-2 mt-2 max-h-[240px] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-fill p-2 font-mono text-[.7em] leading-snug text-text2"
+        >{{ logText }}</pre>
+        <div v-else class="px-2 pt-1 text-[.76em] text-text3">No log reported for this deploy.</div>
+        <div v-if="log?.truncated" class="px-2 pt-1 text-[.7em] text-text3">Showing the end of the log.</div>
+      </template>
+      <code class="block px-2 pt-1.5 font-mono text-[.7em] text-text3">GET /api/v1/github/actions/monitor/deploys/{{ deployRun }}/progress · /logs</code>
+    </template>
 
     <!-- Production: deployments from Aureon's DevOps collector -->
     <template v-if="!isMock">

@@ -2,6 +2,8 @@
 /** Renders every open dialog in stack order. Each dialog component owns its own chrome (GlassDialog). */
 import { defineAsyncComponent, type Component } from 'vue'
 import { useUi, type DialogName } from '@/stores/ui'
+import { useTheme } from '@/stores/theme'
+import { device } from '@/interaction/device'
 
 const ui = useUi()
 const registry: Record<DialogName, Component> = {
@@ -41,8 +43,34 @@ const registry: Record<DialogName, Component> = {
   sync: defineAsyncComponent(() => import('@/features/v4/SyncDialog.vue')),
   orch: defineAsyncComponent(() => import('@/features/v4/OrchestrationDialog.vue')),
 }
+
+const theme = useTheme()
+/**
+ * Exit motion: the panel settles back (scale + fade, or slides down as a sheet on phones)
+ * while the scrim fades. Compositor-only; the dialog is inert while it leaves.
+ */
+function onLeave(el: Element, done: () => void) {
+  const root = el as HTMLElement
+  const m = theme.motion
+  if (!m || device.reducedMotion() || !root.animate) return done()
+  root.style.pointerEvents = 'none'
+  const panel = root.querySelector<HTMLElement>('[role="dialog"]')
+  const d = Math.round(220 * m)
+  const sheet = ui.mobile && getComputedStyle(root).alignItems === 'flex-end'
+  root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: 'ease-out', fill: 'forwards' })
+  const a = panel?.animate(
+    sheet
+      ? [{ transform: 'none' }, { transform: 'translateY(100%)' }]
+      : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.965)' }],
+    { duration: sheet ? Math.round(300 * m) : d, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards' },
+  )
+  if (a) a.onfinish = done
+  else setTimeout(done, d)
+}
 </script>
 
 <template>
-  <component :is="registry[name]" v-for="name in ui.stack" :key="name" v-bind="ui.props[name] || {}" />
+  <TransitionGroup :css="false" @leave="onLeave">
+    <component :is="registry[name]" v-for="name in ui.stack" :key="name" v-bind="ui.props[name] || {}" />
+  </TransitionGroup>
 </template>

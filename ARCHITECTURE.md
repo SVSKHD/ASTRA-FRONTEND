@@ -49,3 +49,24 @@ npm run type-check && npm test
 - **Security**: the session lives in an HttpOnly cookie; nothing sensitive goes in
   localStorage; the password never leaves the sign-in input; email text is treated as data.
 - **Mocked surfaces are labelled** "Mock adapter" or "Proposed" in the UI, as in the prototype.
+
+## Interaction layer (Clear Liquid Glass)
+
+`src/interaction/` holds all motion and touch behaviour; components don't animate on their own.
+
+| Module | Role |
+| --- | --- |
+| `device.ts` | capability detection (hover, touch, reduced motion, standalone PWA, iOS) and `haptic()` (Android vibrate only; iOS has no web haptics) |
+| `spring.ts` | damped spring integrator; retargeting keeps position and velocity (interruptible) |
+| `press.ts` | one delegated pointer listener set: press compression (`scale`), cancel on move/scroll, spring release; never on inputs, sliders or canvases (charts keep their gestures) |
+| `transitions.ts` | directional screen transitions via WAAPI on persistent panes (transform/opacity only) |
+| `history.ts` | Back / edge swipe closes the top dialog (one same-URL history entry per dialog) |
+| `components/ui/LiquidIndicator.vue` | the shared selection drop for tab bars and segmented controls (spring x/y/w/h, stretch with speed, optional drag); rAF runs only while moving |
+
+Material tokens (`--glass-filter`, `--edge`, `--spec`, `--press-edge`) come from `theme/engine.ts`; nested glass never stacks a second backdrop filter. Hover styles are wrapped in `@media (hover: hover)` at build time (`postcss.config.js`), so nothing sticks after a tap.
+
+Screens are mounted on first visit and kept (`.pane` + `content-visibility: hidden`), so tab switches never refetch or lose scroll, drafts or input.
+
+## Build & deploy notice
+
+`stores/deploys.ts` follows Aureon's deploy monitor (`/api/v1/github/actions/monitor`, `/deploys/{run}/progress|logs`). The DevOps SSE stream (`/api/v1/devops/stream`) only triggers a re-read; without it the store polls (4 s while active, 30 s idle, 5 min idle with the stream). A 403 hides it for non-admins. Success is shown only for outcome `completed` (health verified). `stores/version.ts` compares the bundle's `__BUILD__` with `/version.json` (emitted by `vite.config.ts`) and offers an update that flushes workspace sync first and reloads once.
