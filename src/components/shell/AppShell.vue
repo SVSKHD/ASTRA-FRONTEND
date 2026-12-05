@@ -11,6 +11,7 @@ import { bindDialogHistory } from '@/interaction/history'
 import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
 import { useAuth } from '@/stores/auth'
+import { useLegacyImport } from '@/stores/legacyImport'
 import AppHeader from './AppHeader.vue'
 import CommandBar from './CommandBar.vue'
 import TabBar from './TabBar.vue'
@@ -35,6 +36,8 @@ import TimelineToolbar from '@/features/timeline/TimelineToolbar.vue'
 const ui = useUi()
 const theme = useTheme()
 const auth = useAuth()
+// brings the dev01 workspace over once per account (production only)
+useLegacyImport()
 const root = ref<HTMLElement | null>(null)
 
 const VIEWS: Record<string, [Component, Component]> = {
@@ -48,6 +51,17 @@ const seen = reactive(new Set<string>([ui.tab]))
 const panes: Record<string, HTMLElement | null> = {}
 const bars: Record<string, HTMLElement | null> = {}
 const screen = paneMotion()
+/** Build the other screens while the app is idle, one per idle slot, so a first visit never builds a whole screen mid-transition. */
+function prewarm() {
+  const next = Object.keys(VIEWS).find((k) => !seen.has(k))
+  if (!next) return
+  const idle = (globalThis as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
+  const later = (cb: () => void) => (idle ? idle(cb, { timeout: 4000 }) : setTimeout(cb, 1200))
+  later(() => {
+    seen.add(next)
+    prewarm()
+  })
+}
 const toolbar = paneMotion({ distance: 14, duration: 380 })
 watch(
   () => ui.tab,
@@ -102,6 +116,7 @@ onMounted(() => {
   // native-feeling press feedback for every control (one delegated listener set)
   uninstallPress = installPress(document.body)
   unbindHistory = bindDialogHistory(ui)
+  setTimeout(prewarm, 1500)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)

@@ -36,6 +36,8 @@ export const NS: Record<CollKey | 'prefs', string> = {
 }
 const COLLS = Object.keys(NS).filter((k) => k !== 'prefs') as CollKey[]
 const PREFS_ID = 'settings'
+/** concurrent document writes per flush */
+const FLUSH_PARALLEL = 6
 /** theme choices follow you too (separate document so a theme tweak doesn't rewrite settings) */
 const THEME_ID = 'theme'
 /** adaptive: 5 s while things change, backing off to 30 s when quiet; 60 s max after errors */
@@ -164,8 +166,9 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       const ra = (e as { status?: number; retryAfter?: number }).status === 429 ? (e as { retryAfter?: number }).retryAfter : undefined
       if (ra) waitMs = Math.max(waitMs, ra * 1000)
     }
-    await Promise.all([
-      ...puts.map(async (p) => {
+    // a few requests at a time: a large change (an import) must not flood Aureon
+    const jobs: (() => Promise<void>)[] = [
+      ...puts.map((p) => async () => {
         try {
           await documents.put(p.ns, p.id, p.data)
           synced[p.ns].set(p.id, p.json)
@@ -173,7 +176,7 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
           fail(e)
         }
       }),
-      ...dels.map(async (d) => {
+      ...dels.map((d) => async () => {
         try {
           await documents.remove(d.ns, d.id)
           synced[d.ns].delete(d.id)
@@ -181,7 +184,15 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
           fail(e)
         }
       }),
-    ])
+    ]
+    let next = 0
+    const worker = async () => {
+      while (next < jobs.length) {
+        await jobs[next++]()
+        pending.value = Math.max(0, jobs.length - next) + failed
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(FLUSH_PARALLEL, jobs.length) }, worker))
     flushing = false
     pending.value = failed
     if (failed) {

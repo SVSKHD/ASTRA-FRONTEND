@@ -15,7 +15,7 @@ export interface AuthService {
 }
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '—')
-const toUser = (u: AureonUser): UserInfo => ({ email: u.email, role: u.role === 'admin' ? 'admin' : 'user', last: fmt(u.last_login_at ?? null) })
+const toUser = (u: AureonUser): UserInfo => ({ id: u.id, email: u.email, role: u.role === 'admin' ? 'admin' : 'user', last: fmt(u.last_login_at ?? null) })
 const uaIcon = (ua: string) => (/iphone|android|mobile/i.test(ua) ? 'smartphone' : /windows/i.test(ua) ? 'desktop_windows' : 'laptop_mac')
 const uaLabel = (ua: string) => {
   const b = /firefox/i.test(ua) ? 'Firefox' : /edg/i.test(ua) ? 'Edge' : /chrome/i.test(ua) ? 'Chrome' : /safari/i.test(ua) ? 'Safari' : 'Browser'

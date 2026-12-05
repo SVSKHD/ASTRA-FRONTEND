@@ -257,6 +257,8 @@ export interface SessionInfo {
 }
 
 export interface UserInfo {
+  /** Aureon user id (dev01 keyed its workspace document by it) */
+  id?: string
   email: string
   role: 'admin' | 'user'
   last: string

@@ -10,6 +10,7 @@ import { useSettings, type WorkspaceSettings } from '@/stores/settings'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
 import SwitchToggle from '@/components/ui/SwitchToggle.vue'
 import { useShell } from './store'
+import { useLegacyImport } from '@/stores/legacyImport'
 
 const props = defineProps<{ section?: string | null }>()
 const ui = useUi()
@@ -19,6 +20,31 @@ const shell = useShell()
 const act = useActions()
 const todoStore = useTodo()
 const mock = useMockAdapters()
+const legacy = useLegacyImport()
+// production: see what the previous Astra (dev01) workspace still has that isn't here
+onMounted(() => {
+  if (!mock && legacy.state !== 'importing' && legacy.state !== 'checking') void legacy.check()
+})
+const pl = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
+const legacyRow = computed<Row>(() => {
+  const L = legacy
+  const p = L.preview
+  const n = p ? p.tasks.length + p.notes.length + p.reminders.length : 0
+  const c = L.source?.counts
+  const sub =
+    L.state === 'checking' ? 'Checking Aureon…'
+    : L.state === 'importing' ? 'Importing and saving to Aureon…'
+    : L.state === 'none' ? 'No previous workspace found on Aureon'
+    : L.state === 'error' ? L.error
+    : L.state === 'available' && p ? `${[pl(p.tasks.length, 'task'), pl(p.notes.length, 'note'), pl(p.reminders.length, 'reminder')].join(' · ')} not here yet`
+    : L.state === 'done' && c ? `Everything is here (${pl(c.todos, 'todo')}, ${pl(c.tasks, 'task')}, ${pl(c.notes, 'note')}, ${pl(c.reminders, 'reminder')} in dev01)`
+    : 'Todos, tasks, notes and reminders from ASTRA dev01'
+  return {
+    key: 'legacy', kind: 'btn', label: 'Previous Astra workspace', sub,
+    btn: L.state === 'importing' ? 'Importing…' : n ? `Import ${n}` : 'Check again',
+    act: () => (L.state === 'importing' || L.state === 'checking' ? undefined : n ? void L.run() : void L.check()),
+  }
+})
 
 type Opt = { k: string | number | boolean; l: string }
 type Row =
@@ -122,6 +148,7 @@ const groups = computed<Group[]>(() => {
               sub: !useAureon().github ? 'Checked when you open GitHub' : useAureon().github!.configured ? `@${useAureon().github!.login || 'GitHub'} · via Aureon` : 'Not configured on the server',
               btn: 'Open', act: () => act.openGithub(),
             },
+        ...(mock ? [] : [legacyRow.value]),
       ],
     },
     {
