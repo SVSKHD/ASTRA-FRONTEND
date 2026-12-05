@@ -6,7 +6,12 @@ import { useSettings } from '@/stores/settings'
 import { DOW, MON_LONG, TODAY, parseISO, toISO } from '@/lib/date'
 import { useCalendar } from '@/features/calendar/store'
 
-const props = defineProps<{ kind?: 'todo' | 'calendar' }>()
+const props = defineProps<{
+  kind?: 'todo' | 'calendar'
+  /** pick a date for something else (e.g. moving selected tasks) instead of navigating */
+  onPick?: (ds: string) => void
+  title?: string
+}>()
 const ui = useUi()
 const settings = useSettings()
 const cal = useCalendar()
@@ -41,6 +46,10 @@ function mv(d: number) {
   m.value = x.getMonth()
 }
 function pick(ds: string) {
+  if (props.onPick) {
+    ui.close('dp')
+    return props.onPick(ds)
+  }
   if (isCal.value) cal.goTo(ds)
   else ui.setDate(ds)
   ui.close('dp')
@@ -59,10 +68,11 @@ function onBackdrop(e: MouseEvent) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Pick a date"
+      :aria-label="title || 'Pick a date'"
       class="glass-strong flex w-[min(340px,100%)] flex-col gap-2.5 rounded-r p-4"
       style="animation: dlgIn 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.2)"
     >
+      <div v-if="title" class="text-center text-[.84em] font-[600] text-text2">{{ title }}</div>
       <div class="flex items-center gap-0.5">
         <button aria-label="Previous year" class="dp-nav" @click="mv(-12)"><span class="ms text-[20px]">keyboard_double_arrow_left</span></button>
         <button aria-label="Previous month" class="dp-nav" @click="mv(-1)"><span class="ms text-[20px]">chevron_left</span></button>

@@ -85,3 +85,22 @@ a{color:var(--accent)} a:hover{opacity:.8}
 @keyframes bRise{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.95}100%{transform:translate(7px,-30px) scale(1.1);opacity:0}}
 @keyframes dashFlow{to{stroke-dashoffset:-24}}
 @keyframes bBurst{0%{transform:scale(.2);opacity:0}35%{opacity:1}100%{transform:scale(1.4) translateY(-8px);opacity:0}}
+
+/* iOS Safari sizes native date/time inputs to their content and ignores the grid column
+   (the Start field ran into Duration). Keep them inside their box, left-aligned. */
+input:is([type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week']) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+  overflow: hidden;
+}
+input::-webkit-date-and-time-value {
+  text-align: left;
+  min-width: 0;
+}
+:is(label, div):has(> input:is([type='date'], [type='time'], [type='datetime-local'])) {
+  min-width: 0;
+}

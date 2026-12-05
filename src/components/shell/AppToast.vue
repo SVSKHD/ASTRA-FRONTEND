@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useUi } from '@/stores/ui'
+import { useTodoSelect } from '@/features/todo/selection'
 const ui = useUi()
-const bottom = computed(() => (ui.mobile ? '150px' : '140px'))
+const sel = useTodoSelect()
+// sits above the todo selection bar while it is up
+const bottom = computed(() => (ui.mobile ? 150 : 140) + (sel.active && ui.tab === 'todo' ? 72 : 0) + 'px')
 </script>
 
 <template>

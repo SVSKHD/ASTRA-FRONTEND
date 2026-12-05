@@ -4,7 +4,7 @@
  * completed, carry-over), the integration cards, and the grouped task rows with
  * the day's reminder occurrences inline.
  */
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useActions } from '@/features/actions'
 import { aiPending } from '@/features/bubbles/suggestions'
 import { occurrenceDone, occurrenceTime, occursOn, recurrenceLabel } from '@/features/reminders/recurrence'
@@ -21,6 +21,7 @@ import { pendingTasks } from './rollover'
 import { useTodo, type CardId, type TodoFilter, type TodoSort } from './store'
 import { completeRem, linkInfo, remRowMenu, taskMenu, toggleTask, uncompleteRem } from './tasks'
 import TodoRow, { type TodoRowModel } from './TodoRow.vue'
+import { useTodoSelect } from './selection'
 
 const ui = useUi()
 const theme = useTheme()
@@ -28,6 +29,7 @@ const settings = useSettings()
 const ws = useWorkspace()
 const todo = useTodo()
 const act = useActions()
+const sel = useTodoSelect()
 
 const filtered = computed(() => todo.filter !== 'all' || !!todo.tagFilter)
 
@@ -61,6 +63,7 @@ const tools = computed(() => {
     i, l, run, badge, bg: active ? 'var(--accent-soft)' : 'transparent', c: active ? 'var(--accent)' : 'var(--text2)',
   })
   return [
+    ib('checklist', 'Select tasks', false, () => sel.enter()),
     ib('calendar_view_day', 'Group by day', todo.group === 'day', () => (todo.group = 'day')),
     ib('sell', 'Group by tag', todo.group === 'tag', () => (todo.group = 'tag')),
     ib('filter_list', 'Filter', filtered.value, filterMenu),
@@ -129,7 +132,17 @@ function taskRow(t: Task): TodoRowModel {
     bubDot: p,
     bubL: p ? 'Bubbles has suggestions' : 'Ask Bubbles about this task',
     toggle: () => toggleTask(t.id),
-    open: () => act.openTask(t.id),
+    sel: sel.active ? (sel.has(t.id) ? 'on' : 'off') : null,
+    hold: () => sel.enter(t.id),
+    open: (e) => {
+      if (sel.active) return sel.toggle(t.id)
+      if (e && (e.metaKey || e.ctrlKey)) return sel.enter(t.id)
+      if (e?.shiftKey) {
+        sel.enter()
+        return sel.range(t.id)
+      }
+      act.openTask(t.id)
+    },
     menu: (e) => taskMenu(e, t),
     bub: () => act.openAi(t.id),
   }
@@ -167,6 +180,7 @@ function remRow(r: Reminder, ds: ISODate): TodoRowModel {
     recB: rec && !done,
     chk: done ? 'Mark not done' : rec ? 'Complete this occurrence' : 'Complete reminder',
     toggle: () => (done ? uncompleteRem(r.id, ds) : completeRem(r.id, ds)),
+    sel: sel.active ? 'na' : null,
     open: () => act.openReminder(r.id, ds),
     menu: (e) => remRowMenu(e, r, ds, done),
   }
@@ -273,11 +287,40 @@ const dayAnim = computed(() => {
 
 const el = ref<HTMLElement | null>(null)
 const sc = useScrollFade(el)
+
+// the selectable rows on screen, in order (tag grouping can show a task twice)
+watch(
+  () =>
+    state.value.ready
+      ? [...new Set(view.value.groups.filter((g) => !todo.collapsed[g.key]).flatMap((g) => g.rows.filter((r) => r.isTask).map((r) => r.key)))]
+      : [],
+  (v) => (sel.visible = v),
+  { immediate: true },
+)
+function onKey(e: KeyboardEvent) {
+  if (!sel.active || ui.tab !== 'todo' || ui.stack.length || ui.menu) return
+  const tg = e.target as HTMLElement | null
+  if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return
+  if (e.key === 'Escape') sel.exit()
+  else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
+    e.preventDefault()
+    sel.selectAll()
+  }
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+const selTitle = computed(() => (sel.count ? `${sel.count} selected` : 'Select tasks'))
 </script>
 
 <template>
   <div class="flex h-full flex-col">
-    <div class="flex flex-none items-center gap-1.5 overflow-x-auto px-2.5 pb-0.5 pt-2 [scrollbar-width:none]">
+    <!-- selection header (same height as the tools row, so nothing moves) -->
+    <div v-if="sel.active" class="sel-head flex flex-none items-center gap-2 px-2.5 pb-0.5 pt-2">
+      <button class="sel-pill" @click="sel.exit()">Cancel</button>
+      <span class="min-w-0 flex-1 truncate text-center font-[650]" aria-live="polite">{{ selTitle }}</span>
+      <button class="sel-pill" :disabled="!sel.visible.length" @click="sel.selectAll()">{{ sel.allSelected ? 'Deselect all' : 'Select all' }}</button>
+    </div>
+    <div v-else class="flex flex-none items-center gap-1.5 overflow-x-auto px-2.5 pb-0.5 pt-2 [scrollbar-width:none]">
       <div class="flex flex-none gap-0.5">
         <button
           v-for="b in tools"
@@ -330,7 +373,8 @@ const sc = useScrollFade(el)
         ref="el"
         tabindex="0"
         aria-label="Tasks"
-        class="h-full overflow-y-auto px-1.5 pb-9 pt-1.5 outline-none [scrollbar-width:none]"
+        class="h-full overflow-y-auto px-1.5 pt-1.5 outline-none transition-[padding] duration-300 [scrollbar-width:none]"
+        :class="sel.active ? 'pb-[92px]' : 'pb-9'"
         :style="{ maskImage: sc.mask(), WebkitMaskImage: sc.mask() }"
         @scroll.passive="sc.check"
       >
@@ -398,14 +442,111 @@ const sc = useScrollFade(el)
       <button v-if="sc.up.value" aria-label="Scroll up" class="todo-arrow top-1.5" @click="sc.goUp">
         <span class="ms text-[18px]">keyboard_arrow_up</span>
       </button>
-      <button v-if="sc.down.value" aria-label="Scroll down" class="todo-arrow bottom-1.5" @click="sc.goDown">
+      <button v-if="sc.down.value && !sel.active" aria-label="Scroll down" class="todo-arrow bottom-1.5" @click="sc.goDown">
         <span class="ms text-[18px]">keyboard_arrow_down</span>
       </button>
+
+      <!-- bulk actions: a floating glass bar that springs up from the bottom of the list -->
+      <Transition name="selbar">
+        <div v-if="sel.active" role="toolbar" aria-label="Selected tasks" class="sel-bar glass-strong">
+          <button class="sel-act" :disabled="!sel.count" @click="sel.complete()">
+            <span class="ms">{{ sel.allDone ? 'replay' : 'check_circle' }}</span>{{ sel.allDone ? 'Reopen' : 'Complete' }}
+          </button>
+          <button class="sel-act" :disabled="!sel.count" @click="sel.moveMenu($event)"><span class="ms">event_upcoming</span>Move</button>
+          <button class="sel-act" :disabled="!sel.count || !ws.tags.length" @click="sel.tagMenu($event)"><span class="ms">sell</span>Tag</button>
+          <button class="sel-act danger" :disabled="!sel.count" @click="sel.remove()"><span class="ms">delete</span>Delete</button>
+          <button class="sel-act" :disabled="!sel.count" @click="sel.moreMenu($event)"><span class="ms">more_horiz</span>More</button>
+        </div>
+      </Transition>
     </div>
   </div>
 </template>
 
 <style scoped>
+.sel-head {
+  min-height: 44px;
+  animation: fadeIn 0.2s;
+}
+.sel-pill {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--fill);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sel-pill:disabled {
+  opacity: 0.45;
+}
+.sel-bar {
+  /* a floating bar over the list needs its own blur (nested glass is flattened elsewhere) */
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  box-shadow: var(--edge), var(--shadow);
+  /* opaque base under the glass: labels stay readable over the list even where blur is unavailable */
+  background: var(--spec), linear-gradient(var(--glass-strong), var(--glass-strong)), var(--bg) !important;
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 4;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  width: min(440px, calc(100% - 16px));
+  border-radius: 24px;
+  transform: translateX(-50%);
+}
+.sel-act {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px 5px;
+  border: 0;
+  border-radius: 19px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.72em;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sel-act .ms {
+  font-size: 23px;
+  color: var(--accent);
+}
+.sel-act.danger,
+.sel-act.danger .ms {
+  color: var(--bad);
+}
+.sel-act:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.sel-act:not(:disabled):hover {
+  background: var(--hover);
+}
+.selbar-enter-active {
+  transition:
+    transform 0.5s var(--ease-spring, ease),
+    opacity 0.2s;
+}
+.selbar-leave-active {
+  transition:
+    transform 0.22s ease-in,
+    opacity 0.2s;
+}
+.selbar-enter-from,
+.selbar-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 120%);
+}
 .todo-arrow {
   position: absolute;
   left: 50%;

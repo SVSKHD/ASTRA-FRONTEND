@@ -30,22 +30,71 @@ export interface TodoRowModel {
   bubDot?: boolean
   bubL?: string
   toggle: () => void
-  open: () => void
+  /** gets the click so ⌘/Ctrl/Shift-click can select */
+  open: (e?: MouseEvent) => void
+  /** selection mode: 'on' / 'off' = selectable row, 'na' = not selectable (reminders) */
+  sel?: 'on' | 'off' | 'na' | null
+  /** long-press (touch): enter selection mode with this row */
+  hold?: () => void
   menu: (e: MouseEvent) => void
   bub?: () => void
 }
-defineProps<{ r: TodoRowModel }>()
+const props = defineProps<{ r: TodoRowModel }>()
+
+// long-press: 420 ms without moving more than 8 px; the click that follows is swallowed
+let timer: ReturnType<typeof setTimeout> | undefined
+let sx = 0
+let sy = 0
+let held = false
+function down(e: PointerEvent) {
+  held = false
+  if (!props.r.hold || props.r.sel || e.button !== 0) return
+  sx = e.clientX
+  sy = e.clientY
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    held = true
+    props.r.hold?.()
+  }, 420)
+}
+function move(e: PointerEvent) {
+  if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel()
+}
+function cancel() {
+  clearTimeout(timer)
+  timer = undefined
+}
+function click(e: MouseEvent) {
+  if (held) {
+    held = false
+    return
+  }
+  props.r.open(e)
+}
 </script>
 
 <template>
   <div
     role="button"
     tabindex="0"
-    class="flex cursor-pointer items-start gap-3 rounded-r2 py-2.5 pl-3 pr-2 transition-[background] duration-150 hover:bg-hover"
-    @click="r.open()"
+    class="todo-row flex cursor-pointer items-start gap-3 rounded-r2 py-2.5 pl-3 pr-2 transition-[background,opacity] duration-150 hover:bg-hover"
+    :class="{ picked: r.sel === 'on', na: r.sel === 'na' }"
+    :aria-pressed="r.sel === 'on' || r.sel === 'off' ? r.sel === 'on' : undefined"
+    @click="click"
     @keydown.enter.self="r.open()"
+    @pointerdown="down"
+    @pointermove="move"
+    @pointerup="cancel"
+    @pointercancel="cancel"
+    @pointerleave="cancel"
+    @contextmenu="r.hold && $event.pointerType !== 'mouse' && $event.preventDefault()"
   >
+    <!-- selection mode: a rounded-square checkbox (the round circle stays the "done" control) -->
+    <span v-if="r.sel" aria-hidden="true" class="sel-box mt-px" :class="{ on: r.sel === 'on' }">
+      <span v-if="r.sel === 'on'" class="ms text-[16px]" style="font-weight: 700">check</span>
+    </span>
     <button
+      v-else
       :aria-label="r.chk"
       class="relative mt-px grid h-[22px] w-[22px] flex-none cursor-pointer place-items-center rounded-full p-0 transition-all duration-theme hover:scale-[1.08]"
       :style="{ border: `1.6px solid ${r.ring}`, background: r.fill }"
@@ -84,6 +133,7 @@ defineProps<{ r: TodoRowModel }>()
     </div>
     <button
       v-if="r.isTask"
+      :style="{ visibility: r.sel ? 'hidden' : undefined }"
       :aria-label="r.bubL"
       :data-tip="r.bubL"
       class="relative grid h-[30px] w-[34px] flex-none cursor-pointer place-items-center rounded-[10px] border-0 bg-transparent p-0 hover:bg-hover"
@@ -96,13 +146,51 @@ defineProps<{ r: TodoRowModel }>()
         style="box-shadow: 0 0 0 1.5px var(--glass-strong); animation: pop 0.4s"
       />
     </button>
-    <button aria-label="Task options" data-tip="Options" class="row-more" @click.stop="r.menu($event)">
+    <button aria-label="Task options" data-tip="Options" class="row-more" :style="{ visibility: r.sel ? 'hidden' : undefined }" @click.stop="r.menu($event)">
       <span class="ms text-[20px]">more_horiz</span>
     </button>
   </div>
 </template>
 
 <style scoped>
+.todo-row {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.todo-row.picked {
+  background: color-mix(in oklch, var(--accent) 14%, transparent);
+}
+.todo-row.na {
+  opacity: 0.42;
+  pointer-events: none;
+}
+.sel-box {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 7px;
+  border: 1.6px solid var(--text3);
+  color: var(--on-accent);
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    transform 0.4s var(--ease-spring, ease);
+  animation: sel-in 0.32s var(--ease-spring, ease) both;
+}
+.sel-box.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+@keyframes sel-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
 .row-more {
   width: 30px;
   height: 30px;
