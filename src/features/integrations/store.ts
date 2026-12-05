@@ -7,6 +7,7 @@ import { agentsService } from '@/services/agents'
 import { useAureon } from '@/stores/aureon'
 import { settingsService } from '@/services/settings'
 import { refusal } from '@/services/approvals'
+import { githubService } from '@/services/github'
 import { PERM_RANK } from '@/data/seed'
 import { fmtDuration } from '@/lib/date'
 import type { Agent, EnvKey, Repo } from '@/types'
@@ -170,9 +171,43 @@ export const useIntegrations = defineStore('integrations', () => {
     ws.updRepo(id, p)
     ui.toast(msg, 'commit')
   }
+
+  /** Production: say plainly that Aureon has no endpoint, and change nothing. */
+  const live = !useMockAdapters()
+  function unsupported(what: string) {
+    ui.toast(what + ' isn’t available through Aureon yet', 'info')
+  }
+
+  /** Aureon: PATCH the repo settings, then show what the server confirmed. */
+  async function repoSettingsLive(r: Repo, body: { visibility?: 'public' | 'private'; archived?: boolean }, msg: string) {
+    try {
+      await githubService.updateSettings(r, body)
+    } catch (e) {
+      ui.toast(refusal(e, 'GitHub refused the change'), 'error')
+      return
+    }
+    ws.updRepo(r.id, { ...(body.visibility ? { vis: body.visibility } : {}), ...(body.archived !== undefined ? { archived: body.archived } : {}) })
+    ui.toast(msg, 'commit')
+    void useAureon().loadGithub()
+  }
+
+  /**
+   * Aureon: save (value) or remove (null) a setting and wait for the answer.
+   * Returns an error message, or '' when the server accepted it.
+   */
+  async function saveSettingLive(key: string, value: string | null): Promise<string> {
+    try {
+      if (value == null) await settingsService.remove(key)
+      else await settingsService.put(key, value)
+    } catch (e) {
+      return refusal(e, 'Aureon didn’t accept that')
+    }
+    void useAureon().loadKeys()
+    return ''
+  }
   const cloneCmd = (r: Repo) => {
     try {
-      void navigator.clipboard.writeText('git clone git@github.com:dev-sample/' + r.name + '.git')
+      void navigator.clipboard.writeText('git clone git@github.com:' + (r.owner || 'dev-sample') + '/' + r.name + '.git')
     } catch {
       /* clipboard blocked */
     }
@@ -191,7 +226,7 @@ export const useIntegrations = defineStore('integrations', () => {
     const pane = (p: GhPane) => () => setGh({ sel: r.id, pane: p, detail: true })
     const pub = r.vis === 'public'
     ui.openMenu(e, [
-      A('open_in_new', 'Open in GitHub', 0, () => ui.toast('Opens github.com/dev-sample/' + r.name, 'open_in_new')),
+      A('open_in_new', 'Open in GitHub', 0, () => (r.url ? window.open(String(r.url), '_blank', 'noopener') : ui.toast('Opens github.com/dev-sample/' + r.name, 'open_in_new'))),
       A('folder', 'View files', 0, pane('files')),
       A('call_split', 'View branches', 0, pane('branches')),
       A('account_tree', 'Manage branches', 1, pane('branches'), { w: true }),
@@ -201,13 +236,19 @@ export const useIntegrations = defineStore('integrations', () => {
       A('play_circle', 'GitHub Actions', 0, pane('actions')),
       { sep: true },
       A('content_copy', 'Clone', 0, () => cloneCmd(r)),
-      A('download', 'Download ZIP', 0, () => ui.toast('Preparing ' + r.name + '.zip', 'download')),
+      A('download', 'Download ZIP', 0, () =>
+        r.url ? window.open(`${r.url}/archive/refs/heads/${r.branch}.zip`, '_blank', 'noopener') : ui.toast('Preparing ' + r.name + '.zip', 'download'),
+      ),
       { sep: true },
       A('edit', 'Rename', 2, () => ui.open('ghRen', { id: r.id, v: r.name })),
       A(pub ? 'lock' : 'public', 'Make ' + (pub ? 'private' : 'public'), 2, () =>
-        repoUpd(r.id, { vis: pub ? 'private' : 'public' }, r.name + ' is now ' + (pub ? 'private' : 'public')),
+        live
+          ? repoSettingsLive(r, { visibility: pub ? 'private' : 'public' }, r.name + ' is now ' + (pub ? 'private' : 'public'))
+          : repoUpd(r.id, { vis: pub ? 'private' : 'public' }, r.name + ' is now ' + (pub ? 'private' : 'public')),
       ),
-      A('inventory_2', r.archived ? 'Unarchive' : 'Archive', 2, () => repoUpd(r.id, { archived: !r.archived }, r.name + (r.archived ? ' unarchived' : ' archived'))),
+      A('inventory_2', r.archived ? 'Unarchive' : 'Archive', 2, () =>
+        live ? repoSettingsLive(r, { archived: !r.archived }, r.name + (r.archived ? ' unarchived' : ' archived')) : repoUpd(r.id, { archived: !r.archived }, r.name + (r.archived ? ' unarchived' : ' archived')),
+      ),
       A('tune', 'Repository settings', 2, pane('settings')),
       A('delete', 'Delete repository', 2, () => ui.open('ghDel', { id: r.id }), { danger: true }),
     ])
@@ -305,7 +346,7 @@ export const useIntegrations = defineStore('integrations', () => {
 
   return {
     demo, now, agSel, agPane, agDetail, gh, ghView, ks, pending, trading,
-    startTick, stopTick, agAct, setGh, repoUpd, repoMenu, cloneCmd, kUpd, askReauth, completeReauth, hideValue, kTest, kRotate,
+    live, unsupported, saveSettingLive, startTick, stopTick, agAct, setGh, repoUpd, repoMenu, cloneCmd, kUpd, askReauth, completeReauth, hideValue, kTest, kRotate,
     pushSetting, backTrade,
   }
 })

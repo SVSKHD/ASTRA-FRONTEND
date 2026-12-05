@@ -9,6 +9,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useAuth } from '@/stores/auth'
 import { useUi } from '@/stores/ui'
 import BubblesMascot from '@/features/bubbles/BubblesMascot.vue'
+import { useMockAdapters } from '@/api/client'
+/** prototype state preview is a development aid only */
+const isMock = useMockAdapters()
 import type { BubbleState } from '@/features/bubbles/types'
 
 const auth = useAuth()
@@ -257,6 +260,7 @@ onMounted(() => setTimeout(() => auth.hello && auth.set({ hello: false }), 2800)
       <div class="flex flex-col items-center gap-2">
         <span class="flex items-center gap-1.5 text-[.76em] text-text2"><span class="ms text-[15px]">lock</span>Secure session · HttpOnly cookie · CSRF-protected</span>
         <button
+          v-if="isMock"
           class="flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[15px] border border-dashed border-line bg-glass px-3 text-[.74em] text-text2"
           @click="preview"
         >

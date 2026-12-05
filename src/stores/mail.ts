@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
 import { seedMailSuggestions } from '@/data/seed'
+import { useMockAdapters } from '@/api/client'
 import type { MailSuggestion } from '@/types'
 
 /**
@@ -27,12 +28,17 @@ export interface MailSettings {
 }
 
 export const useMail = defineStore('mail', () => {
+  const mock = useMockAdapters()
+  /** Aureon has no Gmail agent yet: in production there are no accounts and no suggestions. */
+  const supported = mock
   const mail = reactive<MailSettings>({
-    tab: 'sug', paused: false, syncing: false, last: Date.now() - 4 * 6e4, accts: [{ id: 'ga1', email: 'owner@aquakart.in', paused: false }],
+    tab: 'sug', paused: false, syncing: false, last: mock ? Date.now() - 4 * 6e4 : 0,
+    accts: mock ? [{ id: 'ga1', email: 'owner@aquakart.in', paused: false }] : [],
     adding: false, discon: null, hist: '30d', promo: true, imp: false,
-    snd: ['vortexpumps.in', 'aquakart.in', 'registrar.example'], lbl: ['Inbox', 'Suppliers', 'Billing'], kw: ['invoice', 'due', 'deadline', 'PO', 'renewal'], ex: ['newsletter@*', 'Promotions', 'Social'],
+    snd: mock ? ['vortexpumps.in', 'aquakart.in', 'registrar.example'] : [], lbl: mock ? ['Inbox', 'Suppliers', 'Billing'] : ['Inbox'],
+    kw: ['invoice', 'due', 'deadline', 'PO', 'renewal'], ex: ['newsletter@*', 'Promotions', 'Social'],
   })
-  const suggestions = ref<MailSuggestion[]>(seedMailSuggestions())
+  const suggestions = ref<MailSuggestion[]>(mock ? seedMailSuggestions() : [])
   /** suggestion being edited before approval */
   const editing = ref<MailSuggestion | null>(null)
   const pendingCount = computed(() => suggestions.value.filter((x) => x.status === 'pending').length)
@@ -40,5 +46,5 @@ export const useMail = defineStore('mail', () => {
   function update(id: string, p: Partial<MailSuggestion>) {
     suggestions.value = suggestions.value.map((x) => (x.id === id ? { ...x, ...p } : x))
   }
-  return { mail, suggestions, editing, pendingCount, update }
+  return { supported, mail, suggestions, editing, pendingCount, update }
 })

@@ -20,6 +20,8 @@ export interface ConnRow {
   dot: string
   canRetry: boolean
   retryL: string
+  /** not checked yet (lazy): left out of the header summary */
+  unknown?: boolean
 }
 
 const STATUS: Record<ConnState, [string, string]> = {
@@ -45,9 +47,10 @@ export const useConnection = defineStore('connection', () => {
   const offline = ref(false)
   const busy = reactive<Record<string, boolean>>({})
 
-  const row = (key: string, i: string, l: string, ep: string, st: ConnState, sub: string): ConnRow => ({
+  const row = (key: string, i: string, l: string, ep: string, st: ConnState, sub: string, unknown = false): ConnRow => ({
+    unknown,
     key, i, l, ep, st, sub: st === 'syncing' ? 'Checking…' : sub, sl: STATUS[st][0], dot: STATUS[st][1],
-    canRetry: st !== 'syncing' && st !== 'connected', retryL: key === 'gmail' && !mailStore.mail.accts.length ? 'Connect' : key === 'gcal' ? 'Details' : 'Retry',
+    canRetry: st !== 'syncing' && st !== 'connected', retryL: key === 'gmail' && !mailStore.mail.accts.length ? (mailStore.supported ? 'Connect' : 'Details') : key === 'gcal' ? 'Details' : 'Retry',
   })
   const LABELS: Record<string, [string, string]> = {
     dhan: ['candlestick_chart', 'Dhan broker'], mt5: ['monitoring', 'MetaTrader 5'], discord: ['notifications', 'Discord'],
@@ -67,22 +70,24 @@ export const useConnection = defineStore('connection', () => {
       : badChecks.length ? badChecks.join(', ') + ' not ready' : checks.map(([n, c]) => n + (c.latency_ms != null ? ` ${Math.round(c.latency_ms)}ms` : '')).join(' · ') || 'Ready'
     const off = au.reachable === false
     const agBad = ws.agents.filter((a) => a.status === 'failed' || a.status === 'disconnected').length
+    const agUnknown = !off && !au.errors.agents && !au.loadedAt.agents && !au.loading.agents
     const agSt: ConnState = off ? 'failed' : au.errors.agents ? 'failed' : !au.loadedAt.agents ? 'syncing' : agBad ? 'degraded' : 'connected'
     const sections = au.integrations?.integrations || {}
     const claude = sectionState(sections.claude)
     const gh = au.github
+    const ghUnknown = !off && !au.errors.github && !au.loadedAt.github && !au.loading.github
     const ghSt: ConnState = off ? 'failed' : au.errors.github ? 'failed' : !au.loadedAt.github ? 'syncing' : gh && !gh.configured ? 'disconnected' : gh?.ok === false ? 'failed' : 'connected'
     const out: ConnRow[] = [
       row('session', 'verified_user', 'Your session', 'GET /api/auth/me', 'connected', auth.user.email + ' · ' + auth.user.role),
       row('workspace', 'cloud_sync', 'Workspace data', '/api/finance/documents · /changes', busyOr('workspace', useWorkspaceSync().status.st), useWorkspaceSync().status.sub),
       row('aureon', 'dns', 'Aureon backend', 'GET /api/health/ready', busyOr('aureon', aureonSt), aureonSub),
       row('agents', 'smart_toy', 'Agent assembler', 'GET /api/agents', busyOr('agents', agSt),
-        au.errors.agents || `${ws.agents.length} agents · ${agBad ? agBad + ' need attention' : 'all healthy'}`),
+        agUnknown ? 'Checked when you open Agents or Connections' : au.errors.agents || `${ws.agents.length} agents · ${agBad ? agBad + ' need attention' : 'all healthy'}`, agUnknown),
       row('ai', 'neurology', 'Claude gateway', 'GET /api/v1/system/integrations', busyOr('ai', off ? 'failed' : !au.integrations ? (au.loadedAt.health ? 'auth_required' : 'syncing') : claude || 'degraded'),
         !au.integrations ? 'Admin only' : sections.claude?.error || String(sections.claude?.model_main || sections.claude?.status || 'Not reported')),
       row('voice', 'graphic_eq', 'Voice agent', 'POST /api/v1/voice/intent', off ? 'failed' : 'degraded', 'Navigation intents only · no speech stream yet'),
       row('github', 'commit', 'GitHub', 'GET /api/v1/github/connection', busyOr('github', ghSt),
-        au.errors.github || (gh && !gh.configured ? 'Not configured on the server' : `${gh?.login || 'GitHub'} · ${ws.repos.length} repositories`)),
+        ghUnknown ? 'Checked when you open GitHub or Connections' : au.errors.github || (gh && !gh.configured ? 'Not configured on the server' : `${gh?.login || 'GitHub'} · ${ws.repos.length} repositories`), ghUnknown),
     ]
     for (const [k, sec] of Object.entries(sections)) {
       if (k === 'claude' || k === 'github') continue
@@ -92,7 +97,7 @@ export const useConnection = defineStore('connection', () => {
       out.push(row(k, i, l, 'GET /api/v1/system/integrations', off ? 'failed' : st, sec.error || String(sec.status || '')))
     }
     out.push(
-      row('gmail', 'mail', 'Gmail', 'Proposed agent · no Aureon API yet', !ma.length ? 'disconnected' : 'degraded', 'Proposed · mock mail only'),
+      row('gmail', 'mail', 'Gmail', 'No Aureon endpoint yet', 'disconnected', 'Not available · Aureon has no Gmail API yet'),
       row('gcal', 'calendar_month', 'Google Calendar', 'Not wired · Google sign-in is off in Astra', 'auth_required', 'Needs Google sign-in in Aureon'),
     )
     return out
@@ -126,18 +131,24 @@ export const useConnection = defineStore('connection', () => {
   })
 
   const summary = computed(() => {
-    const r = rows.value
-    const bad = r.some((x) => x.st === 'failed')
+    const r = rows.value.filter((x) => !x.unknown)
+    // "unreachable" only when Aureon itself (or, in mock mode, the scripted backend) is down
+    const down = r.some((x) => x.key === 'aureon' && x.st === 'failed')
     const sync = r.some((x) => x.st === 'syncing')
-    const deg = r.filter((x) => x.st === 'degraded' || x.st === 'auth_required').length
+    const attention = r.filter((x) => x.st === 'failed' || x.st === 'degraded' || x.st === 'auth_required').length
     return {
-      bad,
-      i: bad ? 'cloud_off' : sync ? 'cloud_sync' : 'cloud_done',
-      l: bad ? 'backend unreachable' : sync ? 'synchronizing' : deg ? deg + ' need attention' : 'all connected',
+      /** show the alert badge */
+      bad: down || r.some((x) => x.st === 'failed'),
+      i: down ? 'cloud_off' : sync ? 'cloud_sync' : 'cloud_done',
+      l: down ? 'backend unreachable' : sync ? 'synchronizing' : attention ? attention + ' need attention' : 'all connected',
     }
   })
 
   function retry(k: string) {
+    if (k === 'gmail' && !mailStore.supported) {
+      ui.toast('Gmail needs a Gmail agent in Aureon, which doesn’t exist yet', 'mail')
+      return
+    }
     if (k === 'gmail' && !mailStore.mail.accts.length) {
       ui.close('sync')
       mailStore.mail.tab = 'acct'

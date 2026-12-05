@@ -5,6 +5,8 @@ import { documents, tombstoneTarget, type ChangesOut } from '@/services/document
 import { useAuth } from './auth'
 import { useSettings, type WorkspaceSettings } from './settings'
 import { useWorkspace } from './workspace'
+import { useTheme } from './theme'
+import type { ThemeSettings } from '@/theme/themes'
 
 /**
  * Keeps the workspace (tasks, notes, reminders, events, tags, timeline, workspace
@@ -34,7 +36,12 @@ export const NS: Record<CollKey | 'prefs', string> = {
 }
 const COLLS = Object.keys(NS).filter((k) => k !== 'prefs') as CollKey[]
 const PREFS_ID = 'settings'
+/** theme choices follow you too (separate document so a theme tweak doesn't rewrite settings) */
+const THEME_ID = 'theme'
+/** adaptive: 5 s while things change, backing off to 30 s when quiet; 60 s max after errors */
 const POLL_MS = 5_000
+const POLL_IDLE_MS = 15_000
+const POLL_QUIET_MS = 30_000
 const POLL_MAX_MS = 60_000
 const FLUSH_MS = 600
 /** first cursor reaches back this far to cover clock skew */
@@ -51,6 +58,7 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
   const live = !useMockAdapters()
   const ws = useWorkspace()
   const settings = useSettings()
+  const theme = useTheme()
   const auth = useAuth()
 
   /** 'unsupported': this Aureon has no /api/finance/documents (the workspace stays in this tab only) */
@@ -66,8 +74,12 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
   let pollTimer: ReturnType<typeof setTimeout> | undefined
   let flushTimer: ReturnType<typeof setTimeout> | undefined
   let delay = POLL_MS
+  /** consecutive polls that brought nothing new */
+  let quiet = 0
   let running = false
   let flushing = false
+  /** loaded once in this tab: a re-sign-in after expiry resumes instead of reloading */
+  let loadedFor: string | null = null
 
   const arr = (k: CollKey) => ws[k] as unknown as Item[]
   const setArr = (k: CollKey, v: Item[]) => ((ws[k] as unknown as Item[]) = v)
@@ -95,6 +107,11 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       if (p) {
         Object.assign(settings.s, p.data as Partial<WorkspaceSettings>)
         synced[NS.prefs].set(PREFS_ID, stableJson(settings.s))
+      }
+      const th = prefs.find((d) => d.doc_id === THEME_ID)
+      if (th) {
+        theme.theme = { ...theme.theme, ...(th.data as Partial<ThemeSettings>) }
+        synced[NS.prefs].set(THEME_ID, stableJson(theme.theme))
       }
       state.value = 'ready'
       lastSyncAt.value = Date.now()
@@ -129,6 +146,8 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     }
     const pj = stableJson(settings.s)
     if (synced[NS.prefs].get(PREFS_ID) !== pj) puts.push({ ns: NS.prefs, id: PREFS_ID, json: pj, data: JSON.parse(pj) })
+    const tj = stableJson(theme.theme)
+    if (synced[NS.prefs].get(THEME_ID) !== tj) puts.push({ ns: NS.prefs, id: THEME_ID, json: tj, data: JSON.parse(tj) })
     return { puts, dels }
   }
 
@@ -139,21 +158,27 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     const { puts, dels } = diff()
     pending.value = puts.length + dels.length
     let failed = 0
+    let waitMs = 5_000
+    const fail = (e: unknown) => {
+      failed++
+      const ra = (e as { status?: number; retryAfter?: number }).status === 429 ? (e as { retryAfter?: number }).retryAfter : undefined
+      if (ra) waitMs = Math.max(waitMs, ra * 1000)
+    }
     await Promise.all([
       ...puts.map(async (p) => {
         try {
           await documents.put(p.ns, p.id, p.data)
           synced[p.ns].set(p.id, p.json)
-        } catch {
-          failed++
+        } catch (e) {
+          fail(e)
         }
       }),
       ...dels.map(async (d) => {
         try {
           await documents.remove(d.ns, d.id)
           synced[d.ns].delete(d.id)
-        } catch {
-          failed++
+        } catch (e) {
+          fail(e)
         }
       }),
     ])
@@ -161,7 +186,7 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     pending.value = failed
     if (failed) {
       error.value = `${failed} change${failed > 1 ? 's' : ''} not saved yet · retrying`
-      scheduleFlush(5_000)
+      scheduleFlush(waitMs)
     } else {
       if (puts.length || dels.length) lastSyncAt.value = Date.now()
       error.value = ''
@@ -183,6 +208,14 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       return local ? stableJson(local) !== s : false
     }
     for (const d of batch.documents) {
+      if (d.namespace === NS.prefs && d.doc_id === THEME_ID) {
+        const json = stableJson({ ...theme.theme, ...(d.data as object) })
+        if (synced[NS.prefs].get(THEME_ID) === stableJson(theme.theme) && json !== stableJson(theme.theme)) {
+          theme.theme = { ...theme.theme, ...(d.data as Partial<ThemeSettings>) }
+          synced[NS.prefs].set(THEME_ID, stableJson(theme.theme))
+        }
+        continue
+      }
       if (d.namespace === NS.prefs && d.doc_id === PREFS_ID) {
         const json = stableJson(d.data)
         if (synced[NS.prefs].get(PREFS_ID) === stableJson(settings.s) && json !== stableJson(settings.s)) {
@@ -214,6 +247,7 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     }
     if (touched.has('log')) setArr('log', sortLog(arr('log')))
     if (touched.size) lastSyncAt.value = Date.now()
+    return touched.size > 0
   }
 
   async function poll() {
@@ -226,9 +260,10 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
         const batch = await documents.changes(cursor)
         cursor = batch.cursor
         truncated = batch.truncated === true
-        apply(batch)
+        if (apply(batch)) quiet = 0
+        else quiet++
       }
-      delay = POLL_MS
+      delay = quiet > 20 ? POLL_QUIET_MS : quiet > 6 ? POLL_IDLE_MS : POLL_MS
     } catch {
       delay = Math.min(delay * 2, POLL_MAX_MS)
     } finally {
@@ -238,27 +273,75 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
   }
   function schedulePoll() {
     clearTimeout(pollTimer)
+    if (state.value !== 'ready') return
     pollTimer = setTimeout(() => void poll(), delay)
+  }
+  /** Something happened here or the user came back: sync at full speed again. */
+  function wake() {
+    quiet = 0
+    delay = POLL_MS
+    if (state.value === 'error' && auth.signedIn) return void start()
+    if (state.value !== 'ready') return
+    void flush()
+    clearTimeout(pollTimer)
+    void poll()
+  }
+
+  function watchLocal() {
+    stops.forEach((x) => x())
+    const onLocal = () => {
+      quiet = 0
+      delay = POLL_MS
+      scheduleFlush()
+    }
+    stops = [
+      ...COLLS.map((k) => watch(() => ws[k], onLocal, { deep: true })),
+      watch(() => settings.s, onLocal, { deep: true }),
+      watch(() => theme.theme, onLocal, { deep: true }),
+    ]
   }
 
   async function start() {
     if (!live) return
     stop()
+    const who = auth.user.email || '?'
+    if (loadedFor && loadedFor === who) {
+      // Re-sign-in after the session expired: keep what is on screen (including edits made
+      // while signed out), push it, and catch up from the last cursor.
+      state.value = 'ready'
+      watchLocal()
+      wake()
+      return
+    }
+    if (loadedFor && loadedFor !== who) reset()
     if (!(await loadAll())) return
-    stops = [
-      ...COLLS.map((k) => watch(() => ws[k], () => scheduleFlush(), { deep: true })),
-      watch(() => settings.s, () => scheduleFlush(), { deep: true }),
-    ]
+    loadedFor = who
+    watchLocal()
     // upload anything created locally before the load finished (e.g. default tags)
     scheduleFlush(50)
     schedulePoll()
   }
   function stop() {
-    stops.forEach((s) => s())
+    stops.forEach((x) => x())
     stops = []
     clearTimeout(pollTimer)
     clearTimeout(flushTimer)
     if (state.value === 'ready') state.value = 'idle'
+  }
+  /** Signed out: this device no longer holds the workspace. */
+  function reset() {
+    stop()
+    Object.values(synced).forEach((m) => m.clear())
+    cursor = ''
+    loadedFor = null
+    pending.value = 0
+    error.value = ''
+    state.value = 'idle'
+    ws.tasks = []
+    ws.notes = []
+    ws.reminders = []
+    ws.events = []
+    ws.log = []
   }
   /** Retry after an error (Connections → Retry). */
   const retry = () => (state.value === 'ready' ? flush() : start())
@@ -289,7 +372,20 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
       (on) => (on ? void start() : stop()),
       { immediate: true },
     )
+    // explicit sign-out (not session expiry) clears this device's copy
+    watch(
+      () => auth.ph,
+      (ph) => ph === 'out' && reset(),
+    )
+    const doc = globalThis.document
+    doc?.addEventListener('visibilitychange', () => {
+      if (doc.visibilityState === 'hidden') void flush() // don't leave edits behind
+      else wake()
+    })
+    globalThis.addEventListener?.('focus', wake)
+    globalThis.addEventListener?.('online', wake)
+    globalThis.addEventListener?.('pagehide', () => void flush())
   }
 
-  return { live, state, error, pending, lastSyncAt, status, start, stop, flush, retry, apply, loadAll }
+  return { live, state, error, pending, lastSyncAt, status, start, stop, reset, flush, retry, apply, loadAll }
 })

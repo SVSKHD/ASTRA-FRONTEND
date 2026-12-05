@@ -11,6 +11,8 @@ export interface GithubService {
   repositories(q?: string): Promise<Repo[] | null>
   /** Rows for a repository detail pane, from the live GitHub endpoints. */
   pane(repo: Repo, pane: GhLivePane): Promise<PaneRow[]>
+  /** PATCH repository settings (visibility, archived, default branch…) */
+  updateSettings(repo: Repo, body: Schemas['RepoSettingsUpdate']): Promise<void>
 }
 
 export type GhLivePane = 'activity' | 'files' | 'branches' | 'commits' | 'pulls' | 'issues' | 'actions' | 'settings'
@@ -72,6 +74,9 @@ export function toUiRepo(r: RepoOut): Repo {
 const path = (r: Repo) => ({ owner: r.owner || '', repo: r.name })
 
 const live: GithubService = {
+  async updateSettings(r, body) {
+    must(await aureon.PATCH('/api/v1/github/repositories/{owner}/{repo}/settings', { params: { path: path(r) }, body }))
+  },
   async pane(r, pane) {
     const params = { path: path(r) }
     switch (pane) {
@@ -129,5 +134,5 @@ const live: GithubService = {
     return page.items.map(toUiRepo)
   },
 }
-const mock: GithubService = { connection: async () => null, check: async () => null, repositories: async () => null, pane: async () => [] }
+const mock: GithubService = { connection: async () => null, check: async () => null, repositories: async () => null, pane: async () => [], updateSettings: async () => {} }
 export const githubService: GithubService = useMockAdapters() ? mock : live

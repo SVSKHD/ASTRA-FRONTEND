@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMockAdapters } from '@/api/client'
 /** Account: active sessions (Aureon /auth/sessions), connected accounts and security settings. */
 import { computed, onMounted } from 'vue'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
@@ -71,6 +72,7 @@ function previewExpiry() {
   ui.close('acct')
   auth.expire()
 }
+const isMock = useMockAdapters()
 </script>
 
 <template>
@@ -147,7 +149,8 @@ function previewExpiry() {
     </div>
 
     <template #footer>
-      <button class="flex cursor-pointer items-center gap-[5px] border-0 bg-transparent p-0 text-[.8em] text-text2" @click="previewExpiry">
+      <span v-if="!isMock" />
+      <button v-if="isMock" class="flex cursor-pointer items-center gap-[5px] border-0 bg-transparent p-0 text-[.8em] text-text2" @click="previewExpiry">
         <span class="ms text-[16px]">timer_off</span>Preview session expiry
       </button>
       <button class="flex h-10 cursor-pointer items-center gap-1.5 rounded-[20px] border-0 bg-fill px-[18px] font-[650] text-bad" @click="auth.signOut()">

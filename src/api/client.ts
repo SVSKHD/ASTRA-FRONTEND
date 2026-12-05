@@ -155,11 +155,84 @@ export const authMiddleware: Middleware = {
   },
 }
 
+/**
+ * Everything in flight belongs to the current session. Signing out aborts it all,
+ * so no stale response from the previous session can land afterwards.
+ */
+let session = new AbortController()
+export function abortSession() {
+  session.abort(new DOMException('Signed out', 'AbortError'))
+  session = new AbortController()
+  inflight.clear()
+}
+const anySignal = (a: AbortSignal | null | undefined, b: AbortSignal): AbortSignal => {
+  if (!a) return b
+  const any = (AbortSignal as unknown as { any?: (s: AbortSignal[]) => AbortSignal }).any
+  if (any) return any([a, b])
+  const c = new AbortController()
+  const on = (s: AbortSignal) => () => c.abort(s.reason)
+  if (a.aborted) c.abort(a.reason)
+  else if (b.aborted) c.abort(b.reason)
+  else {
+    a.addEventListener('abort', on(a), { once: true })
+    b.addEventListener('abort', on(b), { once: true })
+  }
+  return c.signal
+}
+
+/**
+ * Identical GETs that are already in flight share one network request; each caller
+ * gets its own copy of the response. Writes are never shared.
+ */
+const inflight = new Map<string, Promise<Response>>()
+export const inflightCount = () => inflight.size
+/** Rejects when the given session is signed out (works even where Request rejects foreign signals). */
+const untilAborted = (s: AbortSignal) =>
+  new Promise<never>((_res, rej) => {
+    if (s.aborted) return rej(s.reason)
+    s.addEventListener('abort', () => rej(s.reason), { once: true })
+  })
+const withSignal = (req: Request, signal: AbortSignal) => {
+  try {
+    return new Request(req, { signal })
+  } catch {
+    return req
+  }
+}
+function sessionFetch(base: typeof fetch): typeof fetch {
+  return async (input, init) => {
+    const req = input instanceof Request ? input : new Request(input, init)
+    const own = session.signal
+    const signal = anySignal(req.signal, own)
+    if (req.method.toUpperCase() !== 'GET') return Promise.race([base(withSignal(req, signal)), untilAborted(own)])
+    const key = req.url
+    let p = inflight.get(key)
+    if (!p) {
+      // the shared request follows the session, not any one caller
+      let shared: Request
+      try {
+        shared = new Request(req, { signal: session.signal })
+      } catch {
+        shared = req
+      }
+      p = Promise.race([base(shared), untilAborted(own)]).finally(() => inflight.delete(key))
+      inflight.set(key, p)
+    }
+    const mine = p.then((r) => r.clone())
+    if (!req.signal) return mine
+    return new Promise<Response>((res, rej) => {
+      if (req.signal.aborted) return rej(req.signal.reason)
+      req.signal.addEventListener('abort', () => rej(req.signal.reason), { once: true })
+      mine.then(res, rej)
+    })
+  }
+}
+
 export function createAureonClient(baseUrl = API_BASE, fetchImpl?: typeof fetch) {
   const client = createClient<paths>({
     baseUrl: baseUrl || globalThis.location?.origin || 'http://localhost',
     credentials: 'include',
-    fetch: resilientFetch(fetchImpl ? (i, o) => fetchImpl(i, o) : undefined),
+    fetch: sessionFetch(resilientFetch(fetchImpl ? (i, o) => fetchImpl(i, o) : undefined)),
   })
   client.use(authMiddleware)
   return client

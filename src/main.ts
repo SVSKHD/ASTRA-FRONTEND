@@ -5,6 +5,7 @@ import { installFeatures } from './features'
 import { useAuth } from './stores/auth'
 import { useAureon } from './stores/aureon'
 import { useWorkspaceSync } from './stores/workspaceSync'
+import './styles/fonts.css'
 import './styles/main.css'
 
 const app = createApp(App)

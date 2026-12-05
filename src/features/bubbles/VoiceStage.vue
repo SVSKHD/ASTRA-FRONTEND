@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMockAdapters } from '@/api/client'
 /**
  * Voice stage (prototype `VoiceStage`): Bubbles plus a waveform that follows the
  * mic/assistant amplitude from VoiceBus, or a simulated one until a real voice
@@ -90,6 +91,7 @@ const stageBg = computed(() => {
   const T0 = theme.tint
   return `radial-gradient(55% 65% at 50% 42%, color-mix(in oklch, var(--accent) ${Math.round(14 + amp.value * 16)}%, transparent), transparent 72%), radial-gradient(40% 50% at 12% 85%, ${hexA(T0.rim[0], 0.2)}, transparent 70%), radial-gradient(40% 50% at 88% 15%, ${hexA(T0.rim[1], 0.2)}, transparent 70%)`
 })
+const isMock = useMockAdapters()
 </script>
 
 <template>
@@ -103,7 +105,7 @@ const stageBg = computed(() => {
     <span v-for="(f, i) in floats" :key="'f' + i" class="pointer-events-none absolute" :style="f.wrap">
       <span class="block rounded-full" :style="f.dot" />
     </span>
-    <span v-if="!real" class="absolute left-2.5 top-2 rounded-[9px] bg-fill px-2 py-0.5 text-[10.5px] font-semibold text-text2">Simulated audio</span>
+    <span v-if="!real && isMock" class="absolute left-2.5 top-2 rounded-[9px] bg-fill px-2 py-0.5 text-[10.5px] font-semibold text-text2">Simulated audio</span>
     <BubblesMascot :size="size" :state="st" :amp="amp" :vis="vis" />
     <div class="relative flex h-12 items-center justify-center gap-[3px]">
       <span v-for="(hgt, i) in bars" :key="i" class="w-1 rounded-[3px] opacity-[.85]" :style="{ height: hgt + 'px', background: barColor, transition: 'height .08s' }" />

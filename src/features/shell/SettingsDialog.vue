@@ -1,6 +1,8 @@
 <script setup lang="ts">
 /** Settings: calendar overlays, Bubbles/AI models, voice, trading, notifications, integrations, cards, preview states. */
 import { useTodo } from '@/features/todo/store'
+import { useMockAdapters } from '@/api/client'
+import { useAureon } from '@/stores/aureon'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useActions } from '@/features/actions'
 import { useUi } from '@/stores/ui'
@@ -16,6 +18,7 @@ const shell = useShell()
 /** Card restore lives in the Todo feature; it is optional until that feature provides it. */
 const act = useActions()
 const todoStore = useTodo()
+const mock = useMockAdapters()
 
 type Opt = { k: string | number | boolean; l: string }
 type Row =
@@ -108,10 +111,17 @@ const groups = computed<Group[]>(() => {
       key: 'i', title: 'Integrations', icon: 'hub',
       rows: [
         { key: 'ai', kind: 'text', label: 'AI agent server', sub: 'Private server URL', value: st.ai, set: (v) => settings.set('ai', v) },
-        {
-          key: 'gh', kind: 'btn', label: 'GitHub', sub: dm.gh === 'connected' ? '@dev-sample · sample data' : 'Not connected',
-          btn: dm.gh === 'connected' ? 'Disconnect' : 'Connect', act: () => (dm.gh = dm.gh === 'connected' ? 'disconnected' : 'connected'),
-        },
+        mock
+          ? {
+              key: 'gh', kind: 'btn', label: 'GitHub', sub: dm.gh === 'connected' ? '@dev-sample · sample data' : 'Not connected',
+              btn: dm.gh === 'connected' ? 'Disconnect' : 'Connect', act: () => (dm.gh = dm.gh === 'connected' ? 'disconnected' : 'connected'),
+            }
+          : {
+              // Aureon holds the GitHub credentials; the browser can only show the connection and open it
+              key: 'gh', kind: 'btn', label: 'GitHub',
+              sub: !useAureon().github ? 'Checked when you open GitHub' : useAureon().github!.configured ? `@${useAureon().github!.login || 'GitHub'} · via Aureon` : 'Not configured on the server',
+              btn: 'Open', act: () => act.openGithub(),
+            },
       ],
     },
     {
@@ -122,14 +132,16 @@ const groups = computed<Group[]>(() => {
       ],
     },
     {
-      key: 'd', title: 'Preview states', icon: 'science',
-      rows: [
+      key: 'd', title: mock ? 'Preview states' : 'Assistant', icon: mock ? 'science' : 'cloud',
+      // prototype state previews exist only in mock mode; production keeps the real toggles
+      rows: ([
         { key: 'dt', kind: 'seg', label: 'Todo list', opts: [{ k: 'normal', l: 'Normal' }, { k: 'loading', l: 'Loading' }, { k: 'empty', l: 'Empty' }, { k: 'error', l: 'Error' }], cur: dm.todo, pick: (v) => (dm.todo = v as typeof dm.todo) },
         { key: 'dg', kind: 'seg', label: 'GitHub', opts: [{ k: 'connected', l: 'Live' }, { k: 'loading', l: 'Loading' }, { k: 'disconnected', l: 'Off' }, { k: 'error', l: 'Error' }], cur: dm.gh, pick: (v) => (dm.gh = v as typeof dm.gh) },
         { key: 'da', kind: 'seg', label: 'Agents', opts: [{ k: 'normal', l: 'Normal' }, { k: 'error', l: 'Unreachable' }], cur: dm.agents, pick: (v) => (dm.agents = v as typeof dm.agents) },
+      ] as Row[]).filter((x) => mock || !['dt', 'dg', 'da'].includes(x.key)).concat([
         { key: 'ro', kind: 'btn', label: 'Show rollover prompt again', btn: 'Open', act: () => act.openRollover() },
         { key: 'dai', kind: 'seg', label: 'Bubbles', opts: [{ k: true, l: 'Online' }, { k: false, l: 'Offline' }], cur: st.aiOn, pick: (v) => settings.set('aiOn', !!v) },
-      ],
+      ] as Row[]),
     },
   ]
 })

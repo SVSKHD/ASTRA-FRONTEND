@@ -40,9 +40,24 @@ const parsed = computed(() =>
     .filter((x) => /^[A-Z][A-Z0-9_]*$/.test(x.key)),
 )
 
-function go() {
+async function go() {
   const list = parsed.value
   if (!list.length) return
+  if (st.live) {
+    // one at a time, reporting exactly what Aureon accepted
+    let saved = 0
+    const failed: string[] = []
+    for (const x of list) {
+      const err = await st.saveSettingLive(x.key, x.val)
+      if (err) failed.push(x.key)
+      else saved++
+    }
+    txt.value = ''
+    ui.close('kImp')
+    if (saved) ws.addLog('key_change', saved + ' keys imported to Aureon', { k: 'keys', id: '' }, 'values not recorded')
+    ui.toast(failed.length ? `${saved} saved · ${failed.length} refused (${failed.slice(0, 3).join(', ')})` : saved + ' keys saved on Aureon', failed.length ? 'error' : 'upload')
+    return
+  }
   const add: EnvKey[] = list.map((x) => ({
     id: uid('k'), key: x.key, cat: x.cat, env: env.value, proj, kind: x.sec ? 'secret' : 'text', mask: x.mask, src: 'db', upd: 'Just now', test: null, rot: x.sec, exp: '', desc: 'Imported',
   }))

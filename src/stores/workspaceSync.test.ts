@@ -7,8 +7,10 @@ function fakeDocs() {
   const changes: { kind: 'doc' | 'del'; ns: string; id: string; at: number }[] = []
   let clock = Date.now()
   const tick = () => new Date(++clock).toISOString()
-  const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } })
+  const json = (b: unknown, status = 200, h: Record<string, string> = {}) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json', ...h } })
   const writes: string[] = []
+  const lists: string[] = []
+  let throttle = 0
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const req = input instanceof Request ? input : new Request(input, init)
     const u = new URL(req.url)
@@ -25,10 +27,15 @@ function fakeDocs() {
     if (!m) return json({ detail: 'Not Found' }, 404)
     const [, ns, id] = m
     if (req.method === 'GET' && !id) {
+      lists.push(ns)
       const items = [...docs].filter(([k]) => k.startsWith(ns + '/')).map(([k, v]) => ({ namespace: ns, doc_id: decodeURIComponent(k.slice(ns.length + 1)), ...v }))
       return json({ items, total: items.length, limit: 500, offset: 0 })
     }
     const key = ns + '/' + decodeURIComponent(id)
+    if (req.method === 'PUT' && throttle > 0) {
+      throttle--
+      return json({ detail: { code: 'rate_limited' } }, 429, { 'Retry-After': '12' })
+    }
     if (req.method === 'PUT') {
       const body = await req.json()
       const at = tick()
@@ -52,7 +59,7 @@ function fakeDocs() {
     else docs.delete(ns + '/' + id)
     changes.push({ kind: data ? 'doc' : 'del', ns, id, at: Date.parse(at) })
   }
-  return { docs, writes, external }
+  return { docs, writes, lists, external, throttleNext: (n: number) => (throttle = n) }
 }
 
 async function boot() {
@@ -63,7 +70,8 @@ async function boot() {
   const { useWorkspaceSync, NS } = await import('./workspaceSync')
   const { useWorkspace } = await import('./workspace')
   const { useSettings } = await import('./settings')
-  return { sync: useWorkspaceSync(), ws: useWorkspace(), settings: useSettings(), NS }
+  const { useAuth } = await import('./auth')
+  return { sync: useWorkspaceSync(), ws: useWorkspace(), settings: useSettings(), auth: useAuth(), NS }
 }
 const settle = async (ms = 700) => {
   await nextTick()
@@ -87,7 +95,7 @@ describe('workspace sync (Aureon documents)', () => {
     expect(ws.tasks.map((t) => t.title)).toEqual(['From server'])
     expect(ws.notes).toEqual([])
     // first use: only the default tag palette and default settings are saved
-    expect(fake.writes.every((w) => w.startsWith('PUT astra-ws4.tags/') || w === 'PUT astra-ws4.prefs/settings')).toBe(true)
+    expect(fake.writes.every((w) => w.startsWith('PUT astra-ws4.tags/') || w === 'PUT astra-ws4.prefs/settings' || w === 'PUT astra-ws4.prefs/theme')).toBe(true)
     expect(fake.writes).toContain('PUT astra-ws4.prefs/settings')
     fake.writes.length = 0
 
@@ -146,5 +154,51 @@ describe('workspace sync (Aureon documents)', () => {
     expect(sync.status.sub).toMatch(/no workspace storage/)
     ws.tasks = [{ id: 'x', title: 'Local' } as never]
     expect(ws.tasks).toHaveLength(1)
+  })
+
+  it('resumes after session expiry without reloading, keeping edits made meanwhile', async () => {
+    const fake = fakeDocs()
+    fake.docs.set('astra-ws4.tasks/t1', { data: { id: 't1', title: 'Draft' }, updated_at: new Date().toISOString() })
+    const { sync, ws, auth } = await boot()
+    await settle()
+    const listsBefore = fake.lists.length
+    fake.writes.length = 0
+    auth.expire()
+    await settle()
+    expect(sync.state).toBe('idle')
+    ws.updTask('t1', { title: 'Edited while expired' })
+    auth.set({ ph: null, from: null })
+    await settle()
+    expect(sync.state).toBe('ready')
+    expect(fake.lists.length).toBe(listsBefore) // no full reload
+    expect(fake.writes).toContain('PUT astra-ws4.tasks/t1')
+    expect(ws.task('t1')!.title).toBe('Edited while expired')
+  })
+
+  it('signing out clears this device’s copy', async () => {
+    const fake = fakeDocs()
+    fake.docs.set('astra-ws4.tasks/t1', { data: { id: 't1', title: 'Private' }, updated_at: new Date().toISOString() })
+    const { sync, ws, auth } = await boot()
+    await settle()
+    expect(ws.tasks).toHaveLength(1)
+    auth.set({ ph: 'out' })
+    await settle()
+    expect(ws.tasks).toEqual([])
+    expect(sync.state).toBe('idle')
+  })
+
+  it('waits out Retry-After when Aureon rate-limits a write', async () => {
+    const fake = fakeDocs()
+    const { ws } = await boot()
+    await settle()
+    fake.writes.length = 0
+    fake.throttleNext(1)
+    ws.events = [{ id: 'e1', title: 'Offsite', date: '2026-12-10', start: null, end: null, h: 200, allDay: true, src: 'local' }]
+    await settle()
+    expect(fake.writes).toEqual([])
+    await settle(6_000) // a plain 5 s retry would have fired by now
+    expect(fake.writes).toEqual([])
+    await settle(6_500)
+    expect(fake.writes).toEqual(['PUT astra-ws4.events/e1'])
   })
 })

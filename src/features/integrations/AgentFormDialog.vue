@@ -22,6 +22,11 @@ const presets = computed(() =>
 )
 
 function save() {
+  if (st.live) {
+    st.unsupported('Creating or configuring agents')
+    useUi().close('agF')
+    return
+  }
   if (!f.name.trim()) {
     f.err = 'Name is required'
     return

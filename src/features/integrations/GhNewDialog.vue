@@ -21,6 +21,11 @@ const visOpts: { k: Repo['vis']; l: string }[] = [
 ]
 
 function save() {
+  if (st.live) {
+    st.unsupported('Creating repositories')
+    useUi().close('ghNew')
+    return
+  }
   const n = f.name.trim().replace(/\s+/g, '-')
   if (!n) {
     f.err = 'Repository name is required'

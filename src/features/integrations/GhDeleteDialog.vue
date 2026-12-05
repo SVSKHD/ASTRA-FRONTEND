@@ -17,6 +17,11 @@ onMounted(() => inp.value?.focus())
 const repo = computed(() => ws.repos.find((r) => r.id === props.id))
 const ok = computed(() => !!repo.value && v.value === repo.value.name)
 function del() {
+  if (st.live) {
+    st.unsupported('Deleting repositories')
+    useUi().close('ghDel')
+    return
+  }
   const r = repo.value
   if (!r || !ok.value) return
   ws.repos = ws.repos.filter((y) => y.id !== r.id)

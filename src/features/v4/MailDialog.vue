@@ -137,7 +137,7 @@ function setEdit(k: 'title' | 'date' | 'time', e: Event) {
         <button aria-label="Approval inbox" data-tip="Approval inbox" class="v4-icon-btn" @click="actions.openInbox()">
           <span class="ms text-[20px]">inbox</span>
         </button>
-        <button aria-label="Sync now" data-tip="Sync now" class="v4-icon-btn" @click="mailSync">
+        <button v-if="m.supported" aria-label="Sync now" data-tip="Sync now" class="v4-icon-btn" @click="mailSync">
           <span class="ms text-[20px]" :style="{ animation: mail.syncing ? 'spin 1s linear infinite' : 'none' }">sync</span>
         </button>
         <button aria-label="Close" data-tip="Close" class="v4-icon-btn v4-close" @click="close">
@@ -145,13 +145,25 @@ function setEdit(k: 'title' | 'date' | 'time', e: Event) {
         </button>
       </div>
       <div class="flex flex-none flex-wrap items-center gap-2.5 border-b border-sep px-4 pb-2.5">
-        <SegTabs v-model="tab" :options="tabs" label="Gmail Intelligence sections" />
-        <span class="min-w-[180px] flex-1 text-[.74em] text-text2 [text-wrap:pretty]">Fictional mail. Aureon has no Gmail agent yet, so nothing is read from a real mailbox.</span>
+        <SegTabs v-if="m.supported" v-model="tab" :options="tabs" label="Gmail Intelligence sections" />
+        <span class="min-w-[180px] flex-1 text-[.74em] text-text2 [text-wrap:pretty]">{{
+          m.supported ? 'Fictional mail. Aureon has no Gmail agent yet, so nothing is read from a real mailbox.' : 'Not connected · Aureon has no Gmail API yet'
+        }}</span>
       </div>
     </template>
 
+    <!-- Production: Aureon has no Gmail endpoints, so nothing to show and nothing to pretend -->
+    <div v-if="!m.supported" class="m-auto flex max-w-[420px] flex-col items-center gap-2 py-10 text-center">
+      <span class="ms text-[40px] text-text3">mail_lock</span>
+      <span class="font-[650]">Gmail isn’t connected</span>
+      <span class="text-[.86em] leading-normal text-text2 [text-wrap:pretty]"
+        >Aureon doesn’t have a Gmail agent yet, so no mail is read and nothing is suggested. When the backend adds Gmail accounts and
+        suggestions, they will appear here.</span
+      >
+    </div>
+
     <!-- Suggestions -->
-    <template v-if="tab === 'sug'">
+    <template v-else-if="tab === 'sug'">
       <article
         v-for="s in sug"
         :key="s.x.id"
@@ -244,7 +256,7 @@ function setEdit(k: 'title' | 'date' | 'time', e: Event) {
     </template>
 
     <!-- Accounts -->
-    <template v-if="tab === 'acct'">
+    <template v-if="m.supported && tab === 'acct'">
       <div v-for="a in mail.accts" :key="a.id" class="flex flex-col gap-2.5 rounded-r2 border border-line bg-glass p-3.5 shadow-hl">
         <div class="flex items-center gap-3">
           <span class="grid h-10 w-10 flex-none place-items-center rounded-full bg-accent-soft font-bold">{{ a.email[0].toUpperCase() }}</span>
@@ -297,7 +309,7 @@ function setEdit(k: 'title' | 'date' | 'time', e: Event) {
     </template>
 
     <!-- Filters -->
-    <template v-if="tab === 'filt'">
+    <template v-if="m.supported && tab === 'filt'">
       <div v-for="g in groups" :key="g.key" class="flex flex-col gap-1.5">
         <span class="px-1 text-[.8em] font-[650] text-text2">{{ g.l }}</span>
         <div class="flex flex-wrap gap-1.5">

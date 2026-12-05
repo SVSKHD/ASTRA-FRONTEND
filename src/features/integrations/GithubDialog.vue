@@ -254,7 +254,7 @@ const isMock = useMockAdapters()
           <button
             v-if="canBranch"
             class="flex h-8 cursor-pointer items-center gap-1.5 self-start rounded-2xl border-0 bg-accent px-3 text-[.82em] font-semibold text-on-accent"
-            @click="ui.toast('Branch feat/new-branch created from ' + repo.branch, 'call_split')"
+            @click="st.live ? st.unsupported('Creating branches') : ui.toast('Branch feat/new-branch created from ' + repo.branch, 'call_split')"
           >
             <span class="ms text-[17px]">add</span>New branch
           </button>

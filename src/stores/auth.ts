@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { ApiError, onUnauthorized, useMockAdapters } from '@/api/client'
+import { ApiError, abortSession, onUnauthorized, useMockAdapters } from '@/api/client'
 import { authService } from '@/services/auth'
 import { useUi } from './ui'
 import type { SessionInfo, UserInfo } from '@/types'
@@ -21,7 +21,8 @@ export const useAuth = defineStore('auth', () => {
   const base = ref<'signin' | 'expired'>('signin')
   /** 'expired' while re-authenticating over an open workspace */
   const from = ref<'expired' | null>(null)
-  const email = ref('owner@spasta.online')
+  // the prototype pre-filled a sample address; production starts blank
+  const email = ref(useMockAdapters() ? 'owner@spasta.online' : '')
   /** which field has focus — the only thing Bubbles reacts to (never the password value) */
   const focus = ref<'email' | 'pw' | null>(null)
   const err = ref('')
@@ -33,7 +34,7 @@ export const useAuth = defineStore('auth', () => {
   /** set by the rollover prompt if it wanted to open during sign-in */
   const afterSignIn: (() => void)[] = []
 
-  const user = ref<UserInfo>({ email: 'owner@spasta.online', role: 'admin', last: 'Today, 8:02am' })
+  const user = ref<UserInfo>(useMockAdapters() ? { email: 'owner@spasta.online', role: 'admin', last: 'Today, 8:02am' } : { email: '', role: 'user', last: '' })
   const sessions = ref<SessionInfo[]>([])
   const isAdmin = computed(() => user.value.role === 'admin')
   const signedIn = computed(() => ph.value === null)
@@ -106,6 +107,8 @@ export const useAuth = defineStore('auth', () => {
       /* signing out locally regardless */
     }
     if (all) sessions.value = sessions.value.filter((s) => s.cur)
+    // cancel everything still in flight for this session (polls, loads)
+    abortSession()
     ph.value = 'out'
     err.value = ''
     focus.value = null

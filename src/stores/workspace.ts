@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { seedWorkspace } from '@/data/seed'
+import { seedWorkspace, type WorkspaceSeed } from '@/data/seed'
+import { useMockAdapters } from '@/api/client'
 import { nowStamp } from '@/lib/date'
 import { tagColor, tagSoft, uid } from '@/lib/util'
 import { useTheme } from './theme'
@@ -15,7 +16,11 @@ import type { Agent, CalEvent, EnvKey, LogEntry, LogType, Note, Reminder, Repo, 
  * modules (src/features/*) hold the behaviour and call the generic updaters here.
  */
 export const useWorkspace = defineStore('workspace', () => {
-  const s = seedWorkspace()
+  // Prototype fixtures only in explicit mock mode; production starts empty and loads from Aureon.
+  // The tag palette is the only default (colours, not records).
+  const s: WorkspaceSeed = useMockAdapters()
+    ? seedWorkspace()
+    : { tasks: [], notes: [], reminders: [], events: [], tags: seedWorkspace().tags, log: [], agents: [], repos: [], keys: [] }
   const tasks = ref<Task[]>(s.tasks)
   const notes = ref<Note[]>(s.notes)
   const reminders = ref<Reminder[]>(s.reminders)

@@ -17,9 +17,20 @@ onMounted(() => inp.value?.focus())
 const key = computed(() => ws.keys.find((y) => y.id === props.id))
 const prod = computed(() => key.value?.env === 'production')
 const ok = computed(() => !!key.value && (!prod.value || v.value === key.value.key))
-function del() {
+async function del() {
   const k = key.value
   if (!k || !ok.value) return
+  if (st.live) {
+    const err = await st.saveSettingLive(k.key, null)
+    if (err) {
+      ui.toast(err, 'error')
+      return
+    }
+    ui.close('kDel')
+    ws.addLog('key_change', k.key + ' removed from Aureon', { k: 'keys', id: k.id }, k.cat)
+    ui.toast(k.key + ' removed · the server falls back to .env or the default', 'delete')
+    return
+  }
   ws.keys = ws.keys.filter((y) => y.id !== k.id)
   st.pushSetting(k.key, null)
   ui.close('kDel')

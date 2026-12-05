@@ -1,5 +1,7 @@
 import { computed } from 'vue'
 import { useSettings } from '@/stores/settings'
+import { useMockAdapters } from '@/api/client'
+import { speechSupported } from './speech'
 import { useBubbles, STATE_LABEL } from './store'
 import type { BubbleState } from './types'
 
@@ -7,6 +9,8 @@ const CONN: Record<string, [string, string]> = {
   simulated: ['Simulated · voice backend not connected', 'var(--warn)'],
   connecting: ['Connecting to the voice backend…', 'var(--accent)'],
   connected: ['Connected · Aureon voice gateway', 'var(--ok)'],
+  live: ['Browser speech · answers from Claude via Aureon', 'var(--ok)'],
+  typing: ['Typing only · this browser has no speech recognition', 'var(--warn)'],
   disconnected: ['Voice backend disconnected', 'var(--bad)'],
 }
 
@@ -16,7 +20,7 @@ export function useVoiceView() {
   const settings = useSettings()
   const cs = computed(() => settings.s.voiceConn)
   const eff = computed<BubbleState>(() => (cs.value === 'disconnected' ? 'disconnected' : b.voice?.st || 'idle'))
-  const conn = computed(() => CONN[cs.value] || CONN.simulated)
+  const conn = computed(() => (!useMockAdapters() ? CONN[speechSupported() ? 'live' : 'typing'] : CONN[cs.value] || CONN.simulated))
   const st = computed(() => b.voice?.st || 'idle')
   return {
     eff,

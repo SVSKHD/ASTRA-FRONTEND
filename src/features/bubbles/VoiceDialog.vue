@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMockAdapters } from '@/api/client'
 /**
  * Expanded voice conversation with Bubbles: connection chip, stage, transcript,
  * confirmation card for proposed changes, voice settings and the call controls.
@@ -67,6 +68,7 @@ function onKey(e: KeyboardEvent) {
     b.vSend()
   }
 }
+const isMock = useMockAdapters()
 </script>
 
 <template>
@@ -117,7 +119,7 @@ function onKey(e: KeyboardEvent) {
       <ScrollArea ref="scroller" content-class="px-4 pb-3.5 pt-1.5">
         <div v-if="!v.set" class="flex flex-col gap-2">
           <div v-if="!v.msgs.length" class="px-2.5 pt-2 text-center text-[.86em] text-text3">
-            Try “What tasks do I have today?” Replies are simulated until the voice backend is connected.
+            {{ isMock ? 'Try “What tasks do I have today?” Replies are simulated until the voice backend is connected.' : 'Ask about your day, or anything else · Claude answers through Aureon. Changes to your workspace are proposed for you to confirm.' }}
           </div>
           <div v-for="m in v.msgs" :key="m.key" class="flex flex-col gap-0.5" :style="{ alignItems: m.who === 'you' ? 'flex-end' : 'flex-start' }">
             <span class="px-1.5 text-[.68em] text-text3">{{ m.who === 'you' ? 'You' : 'Bubbles' }}</span>
@@ -220,7 +222,7 @@ function onKey(e: KeyboardEvent) {
             <div class="vrow">
               <span class="vlabel">
                 <span class="text-[.88em]">Microphone</span>
-                <span class="text-[.74em] text-text3">Not requested · simulated session</span>
+                <span class="text-[.74em] text-text3">{{ isMock ? 'Not requested · simulated session' : 'Your browser asks the first time you tap the mic' }}</span>
               </span>
             </div>
           </div>

@@ -35,9 +35,16 @@ backend fails type-check. With `VITE_ADAPTER=aureon`:
 | GitHub: connection, repositories, files, branches, commits, PRs, issues, Actions | `/api/v1/github/connection`, `/repositories`, `/repositories/{owner}/{repo}/*` |
 | Connections panel | `/api/health/ready`, `/api/v1/system/integrations` + the above |
 | Voice navigation (approvals, agents, repairs, PRs) | `/api/v1/voice/intent` |
+| Bubbles conversation (Claude through Aureon, streamed) | `POST /api/ai/chat` (SSE) |
+| Live approval updates while the inbox is open | `/api/v1/approvals/stream` (SSE), 30 s polling fallback |
+| Deployments in Connections | `/api/v1/devops/deployments` |
+| GitHub visibility / archive | `PATCH /api/v1/github/repositories/{owner}/{repo}/settings` |
 | Tasks, notes, reminders, events, tags, timeline, workspace settings | `/api/finance/documents/{namespace}/{id}` (one document per item, namespaces `astra-ws4.*`), live updates via `/api/finance/changes` |
 
-Agents, approvals and health refresh every 15–30 s while the tab is visible.
+Requests are lazy and shared: after sign-in only health and the workspace load; each
+integration loads when its dialog opens and polls only while it stays open. Identical
+in-flight reads share one request, hidden tabs don't poll, focus/reconnect resyncs, and
+sign-out cancels everything in flight. Speech uses the browser (Aureon has no speech API).
 
 The backend is **Aureon Agents Assembler** (`SVSKHD/Aureon_agents_Assembler`); there is no
 Firebase or Supabase in this app. The OpenAPI spec here is dev01's snapshot of that backend
@@ -51,39 +58,22 @@ retried; another device's edits arrive within ~5 s and never overwrite unsaved l
 If the Assembler build has no `/api/finance/documents` (404), Connections says so and the
 workspace keeps working in the open tab only.
 
-**Not wired (no endpoint in Aureon's OpenAPI spec):** Gmail Intelligence (mock contract in
-`src/services/gmail.ts`), agent create/stop/delete, key rotation, Google sign-in / Calendar,
-passkeys, MFA, password reset.
+**Not available (no endpoint in Aureon's OpenAPI spec)** — shown as unavailable, never faked:
+Gmail, agent create/configure/stop/delete, key rotation, repository create/rename/delete,
+branch creation, Google sign-in / Calendar, passkeys, MFA, password reset.
 
 Mocked surfaces are labelled in the UI. See [ARCHITECTURE.md](ARCHITECTURE.md)
 for the code layout and conventions.
 
-## Deploy (Spasta server, next to dev01)
+## Production
 
-Same pipeline as dev01's `scripts/deploy.sh`, but **separate by default**: releases go to
-`/srv/www/spasta-dev02` with their own lock and state files, so dev01's live site
-(`/srv/www/spasta`, spasta.online) is never touched.
+`dev02` is the production branch: the Private AI deployment poller builds it and serves it
+at https://spasta.online (`/srv/www/spasta/current` → nginx → Cloudflare Tunnel), with
+`/api/` proxied to Aureon Agents Assembler. Production builds use `.env.production`
+(`VITE_ADAPTER=aureon`, same-origin API, no `/api/api` duplication).
 
-One-time setup on the server:
+Everything the app loads comes from the site itself, including fonts (bundled in
+`src/styles/fonts.css`), so it works under the existing policy `font-src 'self'; style-src 'self'`.
 
-```bash
-git clone -b dev02 https://github.com/SVSKHD/ASTRA-FRONTEND ~/astra-dev02
-sudo mkdir -p /srv/www/spasta-dev02/releases && sudo chown -R "$USER" /srv/www/spasta-dev02
-sudo cp ~/astra-dev02/deploy/nginx/astra-dev02.conf /etc/nginx/sites-available/
-sudo ln -s /etc/nginx/sites-available/astra-dev02.conf /etc/nginx/sites-enabled/
-sudo certbot --nginx -d dev02.spasta.online     # DNS for dev02.spasta.online must point at the server
-sudo nginx -t && sudo nginx -s reload
-```
-
-Each deploy (pulls `origin/dev02`, builds in `node:22-alpine`, publishes, smoke-checks, rolls back on failure):
-
-```bash
-~/astra-dev02/scripts/deploy.sh            # or --force / --rollback
-```
-
-`/api/` is proxied to Aureon on `127.0.0.1:8000`, the same upstream as dev01, so the
-session and CSRF cookies work on the same origin. To make dev02 the live spasta.online
-instead, stop dev01's deploys and run with `SPASTA_WEB_ROOT=/srv/www/spasta SMOKE_HOST=spasta.online`.
-
-Docker image (any host): `docker build -t astra-workspace .` — serves the SPA on port 80;
-put it behind a proxy that routes `/api/` to Aureon.
+`scripts/deploy.sh`, `Dockerfile` and `deploy/nginx/*` are kept for a standalone setup; the
+production deployment doesn't use them.

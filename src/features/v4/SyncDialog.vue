@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { devopsService, type DeployRow } from '@/services/devops'
 import { useMockAdapters } from '@/api/client'
 /** Connections: one status per integration, each checked independently. */
 import GlassDialog from '@/components/ui/GlassDialog.vue'
@@ -12,12 +14,29 @@ const conn = useConnection()
 
 function checkAll() {
   conn.rows.forEach((r) => r.key !== 'gcal' && r.key !== 'gmail' && conn.retry(r.key))
+  void loadDeploys()
 }
 function previewExpiry() {
   ui.close('sync')
   auth.expire()
 }
 const isMock = useMockAdapters()
+
+/** Production: the latest deployments Aureon recorded (read when this dialog opens). */
+const deploys = ref<DeployRow[] | null>(null)
+const deployErr = ref('')
+async function loadDeploys() {
+  if (isMock) return
+  try {
+    deploys.value = await devopsService.deployments(5)
+    deployErr.value = ''
+  } catch (e) {
+    deployErr.value = (e as { status?: number }).status === 403 ? 'Admin only' : (e as Error).message || 'Couldn’t load deployments'
+  }
+}
+onMounted(loadDeploys)
+const open = (u: string) => window.open(u, '_blank', 'noopener')
+const DOT = { ok: 'var(--ok)', running: 'var(--accent)', bad: 'var(--bad)', unknown: 'var(--text3)' }
 </script>
 
 <template>
@@ -49,10 +68,32 @@ const isMock = useMockAdapters()
       </button>
     </div>
 
+    <!-- Production: deployments from Aureon's DevOps collector -->
+    <template v-if="!isMock">
+      <div class="px-2 pb-1 pt-3.5 text-[.8em] font-[650] text-text2">Deployments</div>
+      <div v-if="deployErr || (deploys && !deploys.length)" class="px-2 pb-2 text-[.78em] text-text3">{{ deployErr || 'No deployments recorded yet.' }}</div>
+      <div v-else-if="!deploys" class="px-2 pb-2 text-[.78em] text-text3">Loading…</div>
+      <div
+        v-for="d in deploys || []"
+        :key="d.id"
+        class="flex items-center gap-3 border-b border-sep px-2 py-2.5"
+        :class="d.url ? 'cursor-pointer hover:bg-hover' : ''"
+        @click="d.url && open(d.url)"
+      >
+        <span class="ms text-[22px] text-text2">rocket_launch</span>
+        <div class="flex min-w-0 flex-1 flex-col gap-px">
+          <span class="truncate text-[.9em] font-semibold">{{ d.title }}</span>
+          <span class="truncate text-[.74em] text-text2">{{ d.sub }}</span>
+        </div>
+        <span class="flex items-center gap-1.5 whitespace-nowrap text-[.76em]"><span class="h-2 w-2 rounded-full" :style="{ background: DOT[d.st] }" />{{ d.when }}</span>
+      </div>
+      <code class="block px-2 pt-1.5 font-mono text-[.7em] text-text3">GET /api/v1/devops/deployments</code>
+    </template>
+
     <template #footer>
       <div class="flex w-full flex-col gap-2.5">
-        <span class="text-[.76em] leading-normal text-text2 [text-wrap:pretty]">Background sync runs on Aureon’s scheduler, so closing this tab doesn’t stop it. If an integration is down, the rest of the workspace keeps working.</span>
-        <div class="flex flex-wrap items-center gap-2.5">
+        <span class="text-[.76em] leading-normal text-text2 [text-wrap:pretty]">{{ isMock ? 'Background sync runs on Aureon’s scheduler, so closing this tab doesn’t stop it. If an integration is down, the rest of the workspace keeps working.' : 'Each row is read live from Aureon. If one integration is down, the rest of the workspace keeps working.' }}</span>
+        <div v-if="isMock" class="flex flex-wrap items-center gap-2.5">
           <button
             role="switch"
             :aria-checked="conn.offline"

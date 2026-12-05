@@ -1,4 +1,7 @@
 import { mailApprove } from '@/features/v4/mail'
+import { useMockAdapters } from '@/api/client'
+import { ChatError, chatErrorText, streamChat } from '@/services/aiChat'
+import { speechSupported, startRecognition, speak, stopSpeaking, type Recognizer } from './speech'
 import { voiceService } from '@/services/voice'
 import { voiceRoute } from './voiceRoutes'
 import { defineStore } from 'pinia'
@@ -45,6 +48,8 @@ export interface VoiceSession {
   /** position in the sample script */
   step: number
   input: string
+  /** Aureon AI conversation this call continues (production) */
+  convId?: string | null
 }
 export interface VoicePrefs {
   voice: string
@@ -82,6 +87,8 @@ export function makeReminder(id: string, title: string, o: Partial<Reminder> = {
 
 export const useBubbles = defineStore('bubbles', () => {
   const voice = ref<VoiceSession | null>(null)
+  /** production build: real speech + Claude; otherwise the scripted prototype */
+  const live = !useMockAdapters()
   const vs = reactive<VoicePrefs>({ voice: 'Aria · warm', speed: 1, vol: 0.8, mode: 'continuous', transcribe: true, saveNotes: false, wake: false, privacy: true })
 
   let vT: ReturnType<typeof setInterval> | undefined
@@ -100,7 +107,34 @@ export const useBubbles = defineStore('bubbles', () => {
     if (listen) setTimeout(() => vListen(), 400)
   }
 
+  let rec: Recognizer | null = null
+  /** Production: the browser's speech recognition; typing when the browser has none. */
+  function vListenLive() {
+    const v = voice.value
+    if (!v) return
+    if (!speechSupported()) {
+      vUpd({ st: 'idle', partial: '', kb: true })
+      return
+    }
+    stopSpeaking()
+    rec?.stop()
+    vUpd({ st: 'listening', partial: '' })
+    rec = startRecognition(v.lang, {
+      partial: (t) => voice.value && vUpd({ partial: t }),
+      final: (t) => {
+        rec = null
+        if (voice.value && t.trim()) vUser(t.trim())
+        else if (voice.value) vUpd({ st: 'idle', partial: '' })
+      },
+      error: (msg) => {
+        rec = null
+        if (voice.value) vUpd({ st: 'idle', partial: '', kb: true, msgs: [...voice.value.msgs, { key: uid('m'), who: 'bubbles', text: msg }] })
+      },
+    })
+  }
+
   function vListen() {
+    if (live) return vListenLive()
     const v = voice.value
     if (!v || useSettings().s.voiceConn === 'disconnected') return
     const sc = SCR[v.lang] || SCR.en!
@@ -133,7 +167,7 @@ export const useBubbles = defineStore('bubbles', () => {
     if (!v) return
     vUpd({ msgs: [...v.msgs, { key: uid('m'), who: 'you', text }], partial: '', st: 'thinking' })
     clearTimeout(vT2)
-    vT2 = setTimeout(() => void vReplyLive(text), 1100)
+    vT2 = setTimeout(() => void vReplyLive(text), live ? 50 : 1100)
   }
 
   /**
@@ -143,6 +177,7 @@ export const useBubbles = defineStore('bubbles', () => {
    * about workspace data and turns changes into proposals you confirm.
    */
   async function vReplyLive(text: string) {
+    if (!live) return vReply(text)
     let hit: { say: string; go: () => void } | null = null
     try {
       const r = await voiceService.intent(text.slice(0, 500))
@@ -150,7 +185,11 @@ export const useBubbles = defineStore('bubbles', () => {
     } catch {
       hit = null
     }
-    if (!hit) return vReply(text)
+    if (!hit) {
+      // workspace actions stay local (they propose a change you confirm); anything else goes to Claude
+      const local = intent(text)
+      return local.fallback ? void vAiReply(text) : vReply(text, local)
+    }
     const v = voice.value
     if (!v) return
     vUpd({ st: 'speaking', msgs: [...v.msgs, { key: uid('m'), who: 'bubbles', text: hit.say }], proposal: null })
@@ -162,10 +201,9 @@ export const useBubbles = defineStore('bubbles', () => {
     }, 1800)
   }
 
-  function vReply(text: string) {
+  function vReply(text: string, r = intent(text)) {
     const v = voice.value
     if (!v) return
-    const r = intent(text)
     vUpd({ st: 'speaking', msgs: [...v.msgs, { key: uid('m'), who: 'bubbles', text: r.say }], proposal: r.proposal || null })
     clearTimeout(vT3)
     vT3 = setTimeout(
@@ -198,7 +236,7 @@ export const useBubbles = defineStore('bubbles', () => {
   }
 
   /** Simulated intent handling. Anything that changes data comes back as a proposal you confirm. */
-  function intent(text: string): { say: string; proposal?: VoiceProposal } {
+  function intent(text: string): { say: string; proposal?: VoiceProposal; fallback?: boolean } {
     const ws = useWorkspace()
     const ui = useUi()
     const t = text.toLowerCase()
@@ -212,6 +250,7 @@ export const useBubbles = defineStore('bubbles', () => {
     const m2 = mp.find((m) => m.id === 'm2')
 
     if (/mail|email|inbox|requirement|payment/.test(t)) {
+      if (!useMail().supported) return { say: 'Gmail isn’t connected yet · Aureon doesn’t have a Gmail agent, so I can’t read your mail.' }
       if (!mp.length) return { say: 'Nothing in Gmail needs your attention right now.' }
       const kinds = mp.map((m) => m.kind.toLowerCase())
       const n = mp.length + ' email' + (mp.length > 1 ? 's' : '')
@@ -274,7 +313,71 @@ export const useBubbles = defineStore('bubbles', () => {
         say: `Add “${add[1]}” to ${relDate(ui.selDate)}?`,
         proposal: { items: [{ i: 'add_task', t: 'New task', sub: add[1] + ' · ' + relDate(ui.selDate) }], run: () => useActions().quickAdd(add[1]) },
       }
-    return { say: 'In this prototype I can read today’s tasks, check emails that need attention, move a task with a reminder, add a task, or change the theme.' }
+    return { fallback: true, say: 'In this prototype I can read today’s tasks, check emails that need attention, move a task with a reminder, add a task, or change the theme.' }
+  }
+
+  /**
+   * Production: ask Claude through POST /api/ai/chat and stream the answer into the
+   * conversation. The call continues one server conversation. Writes Claude proposes
+   * become approvals in the inbox; nothing is changed here.
+   */
+  let chatAbort: AbortController | null = null
+  async function vAiReply(text: string) {
+    const v = voice.value
+    if (!v) return
+    const key = uid('m')
+    const set = (t: string) => {
+      const cur = voice.value
+      if (cur) vUpd({ msgs: cur.msgs.map((m) => (m.key === key ? { ...m, text: t } : m)) })
+    }
+    vUpd({ st: 'thinking', proposal: null, msgs: [...v.msgs, { key, who: 'bubbles', text: '…' }] })
+    chatAbort?.abort()
+    chatAbort = new AbortController()
+    let acc = ''
+    let note = ''
+    try {
+      for await (const ev of streamChat({ message: text, conversationId: v.convId ?? null, signal: chatAbort.signal })) {
+        if (!voice.value) return
+        if (ev.meta) vUpd({ convId: ev.meta.conversationId || null })
+        if (ev.text) {
+          acc += ev.text
+          set(acc + note)
+          if (voice.value.st !== 'speaking') vUpd({ st: 'speaking' })
+        }
+        if (ev.tool && !acc) set('Working on it · ' + ev.tool.name.replace(/_/g, ' ') + '…')
+        if (ev.approval) {
+          note += `\n\nWaiting for your approval in the inbox: ${ev.approval.summary}`
+          set(acc + note)
+          void import('@/stores/aureon').then((m) => m.useAureon().loadApprovals())
+        }
+        if (ev.done) {
+          if (!acc && ev.done.text) acc = ev.done.text
+          set((acc || 'Done.') + note)
+          vUpd({ convId: ev.done.conversationId || voice.value.convId || null })
+        }
+        if (ev.error) {
+          acc = chatErrorText(ev.error.code)
+          set(acc)
+          vUpd({ st: 'error' })
+          return
+        }
+      }
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return
+      if (e instanceof ChatError && e.code === 'not_found') vUpd({ convId: null })
+      set(e instanceof ChatError ? e.message : 'I couldn’t reach Aureon. Check your connection and try again.')
+      vUpd({ st: 'error' })
+      return
+    }
+    useWorkspace().addLog('voice', 'Asked Bubbles', null, 'Answered by Claude via Aureon')
+    const after = () => {
+      const v2 = voice.value
+      if (!v2 || v2.st !== 'speaking') return
+      vUpd({ st: 'idle', step: v2.step + 1 })
+      if (!v2.kb && vs.mode === 'continuous') setTimeout(() => voice.value?.st === 'idle' && vListen(), 700)
+    }
+    if (voice.value?.speaker && !voice.value.muted && vs.vol > 0) speak(acc, voice.value.lang, vs.speed, vs.vol, after)
+    else setTimeout(after, 600)
   }
 
   function vConfirm(ok: boolean) {
@@ -291,6 +394,10 @@ export const useBubbles = defineStore('bubbles', () => {
   }
 
   function vEnd() {
+    rec?.abort()
+    rec = null
+    chatAbort?.abort()
+    stopSpeaking()
     clearInterval(vT)
     clearTimeout(vT2)
     clearTimeout(vT3)
@@ -311,8 +418,10 @@ export const useBubbles = defineStore('bubbles', () => {
     if (!v) return
     if (v.st === 'listening') {
       clearInterval(vT)
-      vUpd({ st: 'idle', partial: '' })
+      if (rec) rec.stop()
+      else vUpd({ st: 'idle', partial: '' })
     } else if (v.st === 'speaking') {
+      stopSpeaking()
       clearTimeout(vT3)
       vUpd({ st: 'interrupted' })
       setTimeout(() => vListen(), 800)
@@ -348,7 +457,7 @@ export const useBubbles = defineStore('bubbles', () => {
     const id = uid('n')
     const now = nowStamp()
     const md =
-      '# Conversation with Bubbles\n\n_' + fmtStamp(now) + ' · simulated session_\n\n' +
+      '# Conversation with Bubbles\n\n_' + fmtStamp(now) + (live ? ' · Claude via Aureon_\n\n' : ' · simulated session_\n\n') +
       v.msgs.map((m) => `**${m.who === 'you' ? 'You' : 'Bubbles'}:** ${m.text}`).join('\n\n') + '\n'
     const title = 'Bubbles conversation · ' + fmtDate(TODAY)
     ws.notes = [{ id, kind: 'md', md, versions: [], consolidated: null, title, body: '', check: [], tags: [], pinned: false, files: [], created: now, updated: now }, ...ws.notes]

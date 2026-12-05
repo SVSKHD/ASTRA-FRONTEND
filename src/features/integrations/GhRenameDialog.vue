@@ -15,6 +15,11 @@ const inp = ref<HTMLInputElement | null>(null)
 onMounted(() => inp.value?.focus())
 
 function save() {
+  if (st.live) {
+    st.unsupported('Renaming repositories')
+    useUi().close('ghRen')
+    return
+  }
   const n = v.value.trim().replace(/\s+/g, '-')
   if (!n || !props.id) return
   st.repoUpd(props.id, { name: n }, 'Renamed to ' + n)

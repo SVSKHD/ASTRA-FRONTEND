@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Add a key, or edit one after re-auth. The value goes to Aureon settings and is only kept here as a mask. */
-import { computed, reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import MiniDialog from './MiniDialog.vue'
 import SegPills from './SegPills.vue'
 import { useUi } from '@/stores/ui'
@@ -36,9 +36,29 @@ const kinds = [
 ]
 const prod = computed(() => f.env === 'production')
 
-function save() {
+const busy = ref(false)
+async function save() {
   if (!/^[A-Z][A-Z0-9_]*$/.test(f.key)) {
     f.err = 'Use UPPER_SNAKE_CASE for the key name'
+    return
+  }
+  if (st.live) {
+    // Aureon decides: only report success once the server accepted the value
+    if (!f.val) {
+      f.err = 'Enter a value to save on the server'
+      return
+    }
+    busy.value = true
+    const err = await st.saveSettingLive(f.key, f.val)
+    busy.value = false
+    if (err) {
+      f.err = err
+      return
+    }
+    f.val = ''
+    ui.close('kEdit')
+    ws.addLog('key_change', f.key + (x0 ? ' updated' : ' added'), { k: 'keys', id: f.key }, 'Saved on Aureon · value not recorded')
+    ui.toast(f.key + ' saved on Aureon', 'key')
     return
   }
   const mask = f.kind === 'secret' ? (f.val ? '••••' + f.val.slice(-4) : '') : f.val
