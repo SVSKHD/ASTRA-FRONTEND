@@ -25,8 +25,8 @@ const props = withDefaults(
     active?: string
     /** item selector (for dragging / nearest-item) */
     items?: string
-    /** 'accent' = tinted drop (primary tab bar); 'glass' = light glass knob (segmented controls) */
-    variant?: 'accent' | 'glass'
+    /** 'accent' = tinted drop (primary tab bar); 'glass' = light glass knob (segmented controls); 'solid' = filled accent pill (date strip) */
+    variant?: 'accent' | 'glass' | 'solid'
     draggable?: boolean
   }>(),
   {
@@ -50,6 +50,8 @@ let last = 0
 let lastV = 0
 let dragging = false
 let first = true
+/** the item the drop last went to: a different one means a selection change (animate) */
+let lastActive: HTMLElement | null = null
 
 const reduce = () => device.reducedMotion()
 
@@ -113,7 +115,10 @@ function retarget() {
   }
   const r = rectOf(t)
   st.value = { ...st.value, r: getComputedStyle(t).borderRadius || '9999px', shown: true }
-  if (first || reduce()) {
+  const moved = lastActive !== null && lastActive !== t && lastActive.isConnected
+  lastActive = t
+  // a layout change snaps, but never when the selection itself just changed
+  if ((first && !moved) || reduce()) {
     x.set(r.x)
     y.set(r.y)
     w.set(r.w)
@@ -207,10 +212,16 @@ onMounted(() => {
   retarget()
   // the active item changes by attribute; sizes change with fonts, themes and viewport
   mo = new MutationObserver(() => retarget())
-  mo.observe(c, { subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-checked', 'data-active'] })
+  mo.observe(c, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'aria-checked', 'data-active'] })
   if (typeof ResizeObserver !== 'undefined') {
+    let lastW = c.offsetWidth
+    let lastH = c.offsetHeight
     ro = new ResizeObserver(() => {
-      first = true // snap on layout changes, animate on selection changes
+      // snap only when the layout really changed size; a selection change animates
+      if (c.offsetWidth === lastW && c.offsetHeight === lastH) return
+      lastW = c.offsetWidth
+      lastH = c.offsetHeight
+      first = true
       retarget()
     })
     ro.observe(c)
@@ -276,6 +287,14 @@ defineExpose({ retarget })
     inset 0 1px 0 rgba(255, 255, 255, calc(0.18 + var(--lv) * 0.35)),
     inset 0 0 0 1px rgba(255, 255, 255, calc(0.06 + var(--lv) * 0.22)),
     0 2px 8px color-mix(in oklch, var(--accent) calc(14% + var(--lv) * 18%), transparent);
+}
+/* date strip: the filled accent pill, with the same optical rim */
+.liquid.solid {
+  background: var(--accent);
+  background-image: var(--spec);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.22 + var(--lv) * 0.3)),
+    0 3px 10px color-mix(in oklch, var(--accent) calc(26% + var(--lv) * 18%), transparent);
 }
 /* segmented controls: the light glass knob */
 .liquid.glass {

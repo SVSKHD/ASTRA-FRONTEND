@@ -21,6 +21,29 @@ export const useTheme = defineStore('theme', () => {
   /** CSS custom properties for the app frame. */
   const tokens = computed(() => themeTokens(theme.value, effective.value))
   const cosmos = computed(() => cosmosConfig(theme.value, effective.value, ui.prefersReducedMotion))
+
+  /**
+   * The page behind the app follows the theme: Safari paints the status-bar strip, the toolbar
+   * tint and overscroll from the page background and theme-color, which were a fixed white / navy.
+   */
+  if (typeof document !== 'undefined')
+    watch(
+      () => [effective.value.p.bg, effective.value.p.dark] as const,
+      ([bg, isDark]) => {
+        const root = document.documentElement
+        root.style.backgroundColor = bg
+        root.style.colorScheme = isDark ? 'dark' : 'light'
+        if (document.body) document.body.style.backgroundColor = bg
+        let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+        if (!meta) {
+          meta = document.createElement('meta')
+          meta.name = 'theme-color'
+          document.head.appendChild(meta)
+        }
+        meta.content = bg
+      },
+      { immediate: true },
+    )
   const tint = computed(() => bubbleTint(effective.value))
   /** 0 when motion is off (reduce / battery saver), otherwise the motion multiplier. */
   const motion = computed(() => (theme.value.reduce || theme.value.battery ? 0 : theme.value.motion))
