@@ -18,12 +18,15 @@ import { approvalsService } from '@/services/approvals'
 import { useMail } from '@/stores/mail'
 import { useUi } from '@/stores/ui'
 import { useAuth } from '@/stores/auth'
+import { useMockAdapters } from '@/api/client'
 import { useWorkspace } from '@/stores/workspace'
 import type { AureonApproval } from '@/types'
 import { mailApprove, mailLater, mailReject } from './mail'
 import { useV4, type InboxFilter } from './store'
 
 const auth = useAuth()
+/** the prototype hint about 4+ characters belongs to the mock adapter only */
+const isMockPw = useMockAdapters()
 const ui = useUi()
 const ws = useWorkspace()
 const mailStore = useMail()
@@ -286,7 +289,7 @@ const vFocus: Directive<HTMLElement> = { mounted: (el) => void setTimeout(() => 
             type="password"
             :value="pwOf(x)!.v"
             aria-label="Your password"
-            placeholder="Your password (4+ characters here)"
+            :placeholder="isMockPw ? 'Your password (4+ characters here)' : 'Your password'"
             autocomplete="current-password"
             class="h-9 min-w-0 flex-1 rounded-r3 border border-sep bg-glass-strong px-3"
             @input="setPw(x.apr.id, $event)"

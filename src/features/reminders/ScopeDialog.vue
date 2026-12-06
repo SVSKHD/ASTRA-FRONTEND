@@ -43,7 +43,7 @@ function onBackdrop(e: MouseEvent) {
       role="alertdialog"
       aria-modal="true"
       :aria-label="title"
-      class="glass-strong flex w-[min(380px,100%)] flex-col gap-1.5 rounded-r p-[18px]"
+      class="glass-strong flex w-[min(380px,100%)] flex-col gap-1.5 rounded-r1 p-[18px]"
       style="animation: dlgIn 0.28s cubic-bezier(0.2, 0.9, 0.25, 1.2)"
     >
       <div class="mb-1.5 flex items-center gap-2">

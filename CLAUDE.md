@@ -30,3 +30,12 @@ data into app fields, change layout, or decide what the app shows.
   can't be today.
 - Secrets (key values, passwords) are never stored in the browser or logged; the activity logs
   record key names only.
+
+## UI
+
+- `/ui` (signed in) shows every shared component live with usage and source
+  (`features/uikit/UiKitPage.vue`). Add new shared components there.
+- Panel radius is `rounded-r1` (also `rounded-r2`, `rounded-r3`). Never `rounded-r`: that is
+  Tailwind's "right side only, 4px" and squares the right corners.
+- Polish on top of the existing design; don't restyle it. Prototype-only text (hints for the
+  mock adapter) never shows in production.

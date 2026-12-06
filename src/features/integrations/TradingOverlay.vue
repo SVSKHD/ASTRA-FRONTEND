@@ -19,7 +19,7 @@ const st = useIntegrations()
       <span class="truncate text-[.82em] text-text2">Astra trading · {{ settings.s.tradeUrl || '/trading' }} · simulated hand-off</span>
     </div>
     <div
-      class="m-4 grid flex-1 place-items-center rounded-r border border-dashed border-text3 p-5 text-center"
+      class="m-4 grid flex-1 place-items-center rounded-r1 border border-dashed border-text3 p-5 text-center"
       style="background: repeating-linear-gradient(135deg, var(--fill) 0 10px, transparent 10px 20px)"
     >
       <div class="flex flex-col items-center gap-1.5">

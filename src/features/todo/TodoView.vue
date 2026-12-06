@@ -384,7 +384,7 @@ const selTitle = computed(() => (sel.count ? `${sel.count} selected` : 'Select t
         ref="el"
         tabindex="0"
         aria-label="Tasks"
-        class="h-full overflow-y-auto px-1.5 pt-1.5 outline-none transition-[padding] duration-300 [scrollbar-width:none]"
+        class="h-full overflow-y-auto px-1.5 pt-1.5 outline-none [scrollbar-width:none]"
         :class="sel.active ? 'pb-[92px]' : 'pb-9'"
         :style="{ maskImage: sc.mask(), WebkitMaskImage: sc.mask() }"
         @scroll.passive="sc.check"

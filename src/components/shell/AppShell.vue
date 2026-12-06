@@ -6,6 +6,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, type Component } from 'vue'
 import { installPress } from '@/interaction/press'
+import { defineAsyncComponent } from 'vue'
 import { paneMotion } from '@/interaction/transitions'
 import { bindDialogHistory } from '@/interaction/history'
 import { useUi } from '@/stores/ui'
@@ -34,6 +35,9 @@ import TimelineView from '@/features/timeline/TimelineView.vue'
 import TimelineToolbar from '@/features/timeline/TimelineToolbar.vue'
 
 const ui = useUi()
+/** /ui: the component reference page (its own chunk, signed-in only) */
+const uiKit = (globalThis.location?.pathname || '').replace(/\/+$/, '') === '/ui'
+const UiKitPage = defineAsyncComponent(() => import('@/features/uikit/UiKitPage.vue'))
 const theme = useTheme()
 const auth = useAuth()
 // brings the dev01 workspace over once per account (production only)
@@ -166,7 +170,11 @@ onBeforeUnmount(() => {
           <div aria-hidden="true" :style="theme.aurora.b" />
         </template>
 
+        <div v-if="uiKit && auth.signedIn" class="relative z-[1] h-full" :style="{ padding: pad }">
+          <UiKitPage />
+        </div>
         <div
+          v-else
           class="relative z-[1] mx-auto flex h-full max-w-[1240px] flex-col"
           :style="{ padding: pad, visibility: auth.hideShell ? 'hidden' : 'visible', animation: shellAnim }"
         >
@@ -186,7 +194,7 @@ onBeforeUnmount(() => {
               </div>
             </template>
           </div>
-          <main class="glass relative min-h-0 flex-1 overflow-hidden rounded-r">
+          <main class="glass relative min-h-0 flex-1 overflow-hidden rounded-r1">
             <template v-for="(v, id) in VIEWS" :key="id">
               <div
                 v-if="seen.has(id)"

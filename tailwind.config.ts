@@ -30,7 +30,8 @@ export default {
         bad: 'var(--bad)',
         scrim: 'var(--scrim)',
       },
-      borderRadius: { r: 'var(--r)', r2: 'var(--r2)', r3: 'var(--r3)' },
+      // r1 (not r): Tailwind's own `rounded-r` means "right side only, 4px" and would square the right corners
+      borderRadius: { r1: 'var(--r)', r2: 'var(--r2)', r3: 'var(--r3)' },
       boxShadow: {
         hl: 'var(--hl)',
         elev: 'var(--hl), var(--elev)',

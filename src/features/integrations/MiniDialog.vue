@@ -30,7 +30,7 @@ function onBackdrop(e: MouseEvent) {
       :role="props.role"
       aria-modal="true"
       :aria-label="label"
-      class="glass-strong flex flex-col gap-3 rounded-r [scrollbar-width:none]"
+      class="glass-strong flex flex-col gap-3 rounded-r1 [scrollbar-width:none]"
       :class="scroll ? 'max-h-[calc(100%-40px)] overflow-y-auto' : ''"
       :style="{ width: `min(${width}px,100%)`, padding: pad + 'px', animation: anim }"
     >

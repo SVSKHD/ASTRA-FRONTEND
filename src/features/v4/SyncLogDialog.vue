@@ -55,7 +55,7 @@ const time = (ms: number) => {
 const pill = (e: SyncEntry) => (e.status === undefined ? null : e.status === 0 ? { t: 'offline', c: 'var(--bad)' } : { t: String(e.status), c: e.status < 300 ? 'var(--ok)' : 'var(--bad)' })
 
 const stats = computed(() => [
-  { k: 'st', l: 'Sync', v: sync.state === 'ready' ? (sync.pending ? 'Saving' : 'Up to date') : sync.state === 'loading' ? 'Loading' : sync.state === 'error' ? 'Error' : sync.state, c: sync.state === 'ready' && !sync.pending ? 'var(--ok)' : sync.state === 'error' ? 'var(--bad)' : 'var(--text)' },
+  { k: 'st', l: 'Sync', v: sync.state === 'ready' ? (sync.pending ? 'Saving' : 'Up to date') : sync.state === 'loading' ? 'Loading' : sync.state === 'error' ? 'Error' : sync.state === 'unsupported' ? 'Not available' : 'Not loaded', c: sync.state === 'ready' && !sync.pending ? 'var(--ok)' : sync.state === 'error' ? 'var(--bad)' : 'var(--text)' },
   { k: 'p', l: 'Waiting to save', v: String(sync.pending), c: sync.pending ? 'var(--warn)' : 'var(--text)' },
   { k: 'b', l: 'Came back', v: String(log.cameBack), c: log.cameBack ? 'var(--warn)' : 'var(--text)' },
   { k: 'e', l: 'Errors', v: String(log.errors), c: log.errors ? 'var(--bad)' : 'var(--text)' },
@@ -88,8 +88,8 @@ const build = typeof __BUILD__ !== 'undefined' ? __BUILD__.id : 'dev'
 
     <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
       <div v-for="s in stats" :key="s.k" class="sl-stat">
-        <span class="text-[.72em] font-[600] uppercase tracking-[.04em] text-text3">{{ s.l }}</span>
-        <span class="truncate text-[1.15em] font-[680] capitalize tabular-nums" :style="{ color: s.c }">{{ s.v }}</span>
+        <span class="text-[.76em] font-[550] text-text3">{{ s.l }}</span>
+        <span class="truncate text-[1.15em] font-[600] tabular-nums" :style="{ color: s.c }">{{ s.v }}</span>
       </div>
     </div>
 

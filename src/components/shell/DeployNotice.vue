@@ -133,7 +133,6 @@ function update() {
   color: var(--text);
   font-size: 13px;
   transform-origin: top right;
-  transition: width 0.35s var(--ease-spring, ease);
 }
 .deploy-notice:not(.open) {
   width: auto;

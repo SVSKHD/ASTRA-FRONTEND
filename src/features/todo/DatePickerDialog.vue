@@ -69,7 +69,7 @@ function onBackdrop(e: MouseEvent) {
       role="dialog"
       aria-modal="true"
       :aria-label="title || 'Pick a date'"
-      class="glass-strong flex w-[min(340px,100%)] flex-col gap-2.5 rounded-r p-4"
+      class="glass-strong flex w-[min(340px,100%)] flex-col gap-2.5 rounded-r1 p-4"
       style="animation: dlgIn 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.2)"
     >
       <div v-if="title" class="text-center text-[.84em] font-[600] text-text2">{{ title }}</div>

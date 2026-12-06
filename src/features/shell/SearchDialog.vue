@@ -118,7 +118,7 @@ function onBackdrop(e: MouseEvent) {
       role="dialog"
       aria-modal="true"
       aria-label="Search"
-      class="glass-strong flex max-h-[calc(100%-40px)] w-[min(620px,100%)] flex-col overflow-hidden rounded-r"
+      class="glass-strong flex max-h-[calc(100%-40px)] w-[min(620px,100%)] flex-col overflow-hidden rounded-r1"
       :style="{ animation: anim }"
     >
       <label class="flex h-[54px] flex-none items-center gap-2.5 border-b border-sep px-4">

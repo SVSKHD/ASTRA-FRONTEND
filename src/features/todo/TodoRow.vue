@@ -196,7 +196,7 @@ function click(e: MouseEvent) {
     <button
       v-else
       :aria-label="r.chk"
-      class="relative mt-px grid h-[22px] w-[22px] flex-none cursor-pointer place-items-center rounded-full p-0 transition-all duration-theme hover:scale-[1.08]"
+      class="relative mt-px grid h-[22px] w-[22px] flex-none cursor-pointer place-items-center rounded-full p-0 transition-[background-color,border-color] duration-theme"
       :style="{ border: `1.6px solid ${r.ring}`, background: r.fill }"
       @click.stop="r.toggle()"
     >
