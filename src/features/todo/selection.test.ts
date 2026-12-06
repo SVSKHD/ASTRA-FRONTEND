@@ -105,7 +105,8 @@ describe('todo multi-select', () => {
     s.visible = ['b', 'c']
     await Promise.resolve()
     expect(s.ids).toEqual(['b'])
-    ui.setDate('2026-12-06')
+    // any other day than the one shown (never a fixed date: CI runs on any day)
+    ui.setDate(ui.selDate === '2030-01-01' ? '2030-01-02' : '2030-01-01')
     await Promise.resolve()
     expect(s.active).toBe(false)
   })
