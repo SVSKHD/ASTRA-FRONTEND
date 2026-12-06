@@ -2,15 +2,18 @@
 /**
  * Standard dialog chrome: scrim, glass panel, header with title and close,
  * a scrolling body with edge fades, and an optional footer.
- * On phones (< 720px) it becomes a bottom sheet.
+ * On phones (< 720px) it becomes a bottom sheet with a grip: drag down to close, up to expand
+ * (see interaction/sheetDrag.ts). The header drags too.
  *
  * Sizes follow the prototype: S = min(440px), M = min(600px), L = min(1000px).
  * `tall` uses the fixed large height (min(720px)), otherwise height is auto up to min(780px).
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useUi, type DialogName } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
 import ScrollArea from './ScrollArea.vue'
+import SheetGrip from './SheetGrip.vue'
+import { useSheetDrag } from '@/interaction/sheetDrag'
 
 const props = withDefaults(
   defineProps<{
@@ -46,6 +49,8 @@ function close() {
   emit('close')
   ui.close(props.name)
 }
+const panel = ref<HTMLElement | null>(null)
+const drag = useSheetDrag({ panel, enabled: () => ui.mobile, expandable: () => !props.tall, onClose: close })
 function onBackdrop(e: MouseEvent) {
   if (e.target === e.currentTarget) ui.closeTop()
 }
@@ -58,12 +63,15 @@ function onBackdrop(e: MouseEvent) {
     @click="onBackdrop"
   >
     <div
+      ref="panel"
       role="dialog"
       aria-modal="true"
       :aria-label="label"
-      class="glass-strong flex flex-col overflow-hidden"
+      class="glass-strong relative flex flex-col overflow-hidden"
       :style="{ width, maxWidth, height, maxHeight, borderRadius: ui.mobile ? 'var(--r) var(--r) 0 0' : 'var(--r)', animation: anim }"
     >
+      <SheetGrip v-if="ui.mobile" :drag="drag" :expandable="!tall" />
+      <div class="flex flex-none flex-col" :class="{ 'touch-none': ui.mobile }" v-on="ui.mobile ? drag.head : {}">
       <slot name="header" :close="close">
         <div class="flex flex-none items-center gap-3 border-b border-sep py-3.5 pl-[18px] pr-3">
           <span v-if="icon" class="ms text-[22px] text-accent">{{ icon }}</span>
@@ -77,6 +85,7 @@ function onBackdrop(e: MouseEvent) {
           </button>
         </div>
       </slot>
+      </div>
       <ScrollArea v-if="scroll" :content-class="bodyClass">
         <slot />
       </ScrollArea>

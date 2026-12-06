@@ -3,10 +3,12 @@
  * Theme designer. On desktop it is a side panel on the right with a transparent
  * scrim so the workspace behind shows every change live; on phones it is a sheet.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
+import SheetGrip from '@/components/ui/SheetGrip.vue'
+import { useSheetDrag } from '@/interaction/sheetDrag'
 import { BASE, DEFAULT_THEME, THEMES, WALLS, auroraWall, type CosmosSettings, type FontId, type ThemeSettings } from '@/theme/themes'
 import { uid } from '@/lib/util'
 import ThemeSlider from './ThemeSlider.vue'
@@ -224,6 +226,8 @@ const anim = computed(() => {
 function onBackdrop(e: MouseEvent) {
   if (e.target === e.currentTarget) ui.closeTop()
 }
+const panel = ref<HTMLElement | null>(null)
+const drag = useSheetDrag({ panel, enabled: () => ui.mobile, expandable: () => false, onClose: () => ui.close('theme') })
 </script>
 
 <template>
@@ -240,10 +244,11 @@ function onBackdrop(e: MouseEvent) {
     @click="onBackdrop"
   >
     <div
+      ref="panel"
       role="dialog"
       aria-modal="true"
       aria-label="Theme designer"
-      class="glass-strong flex max-w-[440px] flex-col overflow-hidden"
+      class="glass-strong relative flex max-w-[440px] flex-col overflow-hidden"
       :style="{
         width: ui.mobile ? '100%' : 'min(600px,100%)',
         height: ui.mobile ? '94%' : 'min(720px,100%)',
@@ -251,7 +256,8 @@ function onBackdrop(e: MouseEvent) {
         animation: anim,
       }"
     >
-      <div class="flex flex-none items-center gap-2 border-b border-sep pb-2.5 pl-[18px] pr-3 pt-3.5">
+      <SheetGrip v-if="ui.mobile" :drag="drag" />
+      <div class="flex flex-none items-center gap-2 border-b border-sep pb-2.5 pl-[18px] pr-3 pt-3.5" :class="{ 'touch-none': ui.mobile }" v-on="ui.mobile ? drag.head : {}">
         <span class="ms text-[22px] text-accent">palette</span>
         <div class="flex flex-1 flex-col">
           <span class="text-[1.05em] font-[680]">Theme</span>

@@ -48,7 +48,7 @@ const registry: Record<DialogName, Component> = {
 const theme = useTheme()
 /**
  * Exit motion: the panel settles back (scale + fade, or slides down as a sheet on phones)
- * while the scrim fades. Compositor-only; the dialog is inert while it leaves.
+ * while the scrim fades. A sheet being dragged leaves from where the finger let go. Compositor-only; the dialog is inert while it leaves.
  */
 function onLeave(el: Element, done: () => void) {
   const root = el as HTMLElement
@@ -61,7 +61,7 @@ function onLeave(el: Element, done: () => void) {
   root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: 'ease-out', fill: 'forwards' })
   const a = panel?.animate(
     sheet
-      ? [{ transform: 'none' }, { transform: 'translateY(100%)' }]
+      ? [{ transform: panel?.style.transform || 'none' }, { transform: 'translateY(100%)' }]
       : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.965)' }],
     { duration: sheet ? Math.round(300 * m) : d, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards' },
   )

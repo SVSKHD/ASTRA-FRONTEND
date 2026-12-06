@@ -56,11 +56,12 @@ npm run type-check && npm test
 
 | Module | Role |
 | --- | --- |
-| `device.ts` | capability detection (hover, touch, reduced motion, standalone PWA, iOS) and `haptic()` (Android vibrate only; iOS has no web haptics) |
+| `device.ts` | capability detection (hover, touch, reduced motion, standalone PWA, iOS) and `haptic()` (Android vibrate; iOS 18+ through a hidden native switch) |
 | `spring.ts` | damped spring integrator; retargeting keeps position and velocity (interruptible) |
 | `press.ts` | one delegated pointer listener set: press compression (`scale`), cancel on move/scroll, spring release; never on inputs, sliders or canvases (charts keep their gestures) |
 | `transitions.ts` | directional screen transitions via WAAPI on persistent panes (transform/opacity only) |
 | `history.ts` | Back / edge swipe closes the top dialog (one same-URL history entry per dialog) |
+| `sheetDrag.ts` + `components/ui/SheetGrip.vue` | bottom sheets on phones: grip and header follow the finger; down closes (30% or a flick), up expands to full height, tap the grip toggles; `DialogHost` slides the sheet out from where it was let go |
 | `components/ui/LiquidIndicator.vue` | the shared selection drop for tab bars and segmented controls (spring x/y/w/h, stretch with speed, optional drag); rAF runs only while moving |
 
 Material tokens (`--glass-filter`, `--edge`, `--spec`, `--press-edge`) come from `theme/engine.ts`; nested glass never stacks a second backdrop filter. Hover styles are wrapped in `@media (hover: hover)` at build time (`postcss.config.js`), so nothing sticks after a tap.
