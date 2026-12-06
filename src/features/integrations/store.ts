@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { copyText } from '@/lib/clipboard'
 import { reactive, ref } from 'vue'
 import { useUi, type MenuItem } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
@@ -15,7 +16,7 @@ import type { Agent, EnvKey, Repo } from '@/types'
 export type AgentAct = 'start' | 'stop' | 'pause' | 'resume' | 'restart' | 'delete'
 export type AgentPane = 'activity' | 'logs' | 'history'
 export type GhPane = 'activity' | 'files' | 'branches' | 'commits' | 'pulls' | 'issues' | 'actions' | 'settings'
-export type KeyAction = 'reveal' | 'edit' | 'delete' | 'rotate'
+export type KeyAction = 'reveal' | 'copy' | 'edit' | 'delete' | 'rotate'
 
 /** Demo states the Settings → Demo section can switch (prototype `state.demo`). */
 export interface IntegrationsDemo {
@@ -274,31 +275,58 @@ export const useIntegrations = defineStore('integrations', () => {
     gate = null
     return g
   }
-  /** Called by ReauthDialog once the server accepted the password. */
-  async function completeReauth(password?: string) {
+  /**
+   * Called by ReauthDialog once the server accepted the password. For reveal and copy it
+   * resolves to the value (null when Aureon refused), so the dialog can hand it to the clipboard.
+   */
+  async function completeReauth(password?: string): Promise<string | null> {
     if (password) gate = { pw: password, until: Date.now() + 120_000 }
     const r = pending.value
     pending.value = null
-    if (!r) return
+    if (!r) return null
     const x = ws.keys.find((y) => y.id === r.id)
-    if (!x) return
-    if (r.action !== 'edit' && r.action !== 'delete' && r.action !== 'reveal') gate = null
-    if (r.action === 'reveal') {
+    if (!x) return null
+    if (r.action === 'rotate') gate = null
+    if (r.action === 'reveal' || r.action === 'copy') {
       let value = fakeValue(x)
       if (!useMockAdapters()) {
         try {
           value = await settingsService.reveal(x.key, takeGate())
         } catch (e) {
           ui.toast(refusal(e, 'Aureon refused to reveal ' + x.key), 'error')
-          return
+          return null
         }
       }
       ks.reveal[x.id] = { until: Date.now() + 60000, value }
       now.value = Date.now()
-      ws.addLog('key_change', x.key + ' revealed', { k: 'keys', id: x.id }, 'Shown for 60s · value not recorded')
+      ws.addLog('key_change', x.key + (r.action === 'copy' ? ' copied' : ' revealed'), { k: 'keys', id: x.id }, 'Shown for 60s · value not recorded')
+      return value
     } else if (r.action === 'edit') ui.open('kEdit', { id: x.id })
     else if (r.action === 'delete') ui.open('kDel', { id: x.id })
     else kRotate(x.id)
+    return null
+  }
+  /** Copy a value already on screen (no password needed while it is shown). */
+  async function copyShown(id: string) {
+    const x = ws.keys.find((y) => y.id === id)
+    const rv = ks.reveal[id]
+    if (!x || !rv || rv.until <= Date.now()) return askReauth(id, 'copy')
+    const ok = await copyText(rv.value)
+    ui.toast(ok ? `Copied ${x.key}` : 'Couldn’t copy on this device · select the value and copy it', ok ? 'content_copy' : 'error')
+    if (ok) ws.addLog('key_change', x.key + ' copied', { k: 'keys', id: x.id }, 'value not recorded')
+  }
+  /** A non-secret setting: its value is already on screen, so it copies straight away. */
+  async function copyPlain(id: string) {
+    const x = ws.keys.find((y) => y.id === id)
+    if (!x || x.kind === 'secret') return
+    const ok = await copyText(x.mask)
+    ui.toast(ok ? `Copied ${x.key}` : 'Couldn’t copy on this device', ok ? 'content_copy' : 'error')
+  }
+  async function copyName(id: string) {
+    const x = ws.keys.find((y) => y.id === id)
+    if (!x) return
+    const ok = await copyText(x.key)
+    ui.toast(ok ? `Copied name · ${x.key}` : 'Couldn’t copy on this device', ok ? 'content_copy' : 'error')
   }
   function hideValue(id: string) {
     delete ks.reveal[id]
@@ -361,7 +389,7 @@ export const useIntegrations = defineStore('integrations', () => {
 
   return {
     demo, now, agSel, agPane, agDetail, gh, ghView, ks, pending, trading,
-    live, unsupported, saveSettingLive, startTick, stopTick, agAct, setGh, repoUpd, repoMenu, cloneCmd, kUpd, askReauth, completeReauth, hideValue, kTest, kRotate,
+    live, unsupported, saveSettingLive, startTick, stopTick, agAct, setGh, repoUpd, repoMenu, cloneCmd, kUpd, askReauth, completeReauth, copyShown, copyPlain, copyName, hideValue, kTest, kRotate,
     pushSetting, backTrade,
   }
 })

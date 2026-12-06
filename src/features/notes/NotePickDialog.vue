@@ -87,7 +87,7 @@ function create() {
     </template>
     <label class="mx-4 mb-2 mt-1 flex h-[38px] flex-none items-center gap-2 rounded-xl bg-fill px-3">
       <span class="ms text-[19px] text-text3">search</span>
-      <input ref="input" v-model="q" aria-label="Search notes" placeholder="Search notes" class="flex-1 border-0 bg-transparent" />
+      <input type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" ref="input" v-model="q" aria-label="Search notes" placeholder="Search notes" class="flex-1 border-0 bg-transparent" />
     </label>
     <ScrollArea content-class="px-2.5 pb-2.5">
       <div v-if="!rows.length" class="p-[30px] text-center text-text3">No matching notes</div>

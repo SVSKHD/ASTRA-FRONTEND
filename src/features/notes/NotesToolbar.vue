@@ -34,7 +34,7 @@ const tools = computed(() => [
 <template>
   <label class="flex h-9 min-w-0 max-w-[320px] flex-1 items-center gap-2 rounded-xl bg-fill px-2.5">
     <span class="ms text-[19px] text-text3">search</span>
-    <input v-model="q" aria-label="Search notes" placeholder="Search notes" class="min-w-0 flex-1 border-0 bg-transparent text-[.9em]" />
+    <input type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" v-model="q" aria-label="Search notes" placeholder="Search notes" class="min-w-0 flex-1 border-0 bg-transparent text-[.9em]" />
     <button v-if="q" aria-label="Clear search" class="grid cursor-pointer place-items-center border-0 bg-transparent p-0 text-text3" @click="q = ''">
       <span class="ms text-[18px]">cancel</span>
     </button>

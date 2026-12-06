@@ -167,7 +167,7 @@ const isMock = useMockAdapters()
         <div class="flex flex-none gap-1.5 px-2.5 pb-1.5 pt-2.5">
           <label class="flex h-9 flex-1 items-center gap-2 rounded-xl bg-fill px-2.5">
             <span class="ms text-[19px] text-text3">search</span>
-            <input v-model="g.q" aria-label="Search repositories" placeholder="Find a repository" class="min-w-0 flex-1 border-0 bg-transparent text-[.9em]" />
+            <input type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" v-model="g.q" aria-label="Search repositories" placeholder="Find a repository" class="min-w-0 flex-1 border-0 bg-transparent text-[.9em]" />
           </label>
           <button
             aria-label="Filter"

@@ -124,6 +124,11 @@ function onBackdrop(e: MouseEvent) {
       <label class="flex h-[54px] flex-none items-center gap-2.5 border-b border-sep px-4">
         <span class="ms text-[22px] text-text3">search</span>
         <input
+          autocomplete="off"
+          data-1p-ignore
+          data-lpignore="true"
+          data-form-type="other"
+         
           ref="input"
           v-model="q"
           aria-label="Search everything"

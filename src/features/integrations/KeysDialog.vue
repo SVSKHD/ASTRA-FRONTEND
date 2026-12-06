@@ -108,7 +108,24 @@ const isMock = useMockAdapters()
     <div class="flex flex-none flex-wrap items-center gap-2 border-b border-sep px-3.5 py-2.5">
       <label class="flex h-9 min-w-[160px] flex-1 items-center gap-2 rounded-xl bg-fill px-2.5">
         <span class="ms text-[19px] text-text3">search</span>
-        <input v-model="k.q" aria-label="Search keys" placeholder="Search keys" class="min-w-0 flex-1 border-0 bg-transparent text-[.9em]" />
+        <!-- a filter, not a login field: tell browsers and password managers not to fill it -->
+        <input
+          v-model="k.q"
+          type="search"
+          name="key-filter"
+          role="searchbox"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-1p-ignore
+          data-lpignore="true"
+          data-bwignore
+          data-form-type="other"
+          aria-label="Search keys"
+          placeholder="Search keys"
+          class="min-w-0 flex-1 border-0 bg-transparent text-[.9em] [&::-webkit-search-cancel-button]:hidden"
+        />
       </label>
       <SegPills v-model="k.env" :options="envOpts" label="Environment" track-class="flex-none max-w-full overflow-x-auto [scrollbar-width:none]" btn-class="flex-none px-[11px] text-[.8em]" />
       <SegPills v-model="k.group" :options="grpOpts" label="Group by" track-class="flex-none max-w-full overflow-x-auto [scrollbar-width:none]" btn-class="flex-none px-[11px] text-[.8em]" />
@@ -144,7 +161,14 @@ const isMock = useMockAdapters()
             <span class="px-0.5 text-[.78em] font-[650] text-text2">{{ g.label }} · {{ g.rows.length }}</span>
             <div v-for="r in g.rows" :key="r.x.id" class="flex flex-col gap-1.5 rounded-r2 border border-sep bg-glass-strong p-3">
               <div class="flex min-w-0 flex-wrap items-center gap-2">
-                <span class="break-all font-mono text-[.86em] font-semibold">{{ r.x.key }}</span>
+                <button
+                  class="kname break-all border-0 bg-transparent p-0 text-left font-mono text-[.86em] font-semibold text-text"
+                  :aria-label="'Copy name ' + r.x.key"
+                  data-tip="Copy name"
+                  @click="st.copyName(r.x.id)"
+                >
+                  {{ r.x.key }}
+                </button>
                 <span class="rounded-[7px] px-[7px] py-0.5 text-[.68em] font-bold" :style="{ background: r.envBg, color: r.envC }">{{ r.x.env }}</span>
                 <span class="rounded-[7px] bg-fill px-[7px] py-0.5 text-[.68em] font-semibold" :style="{ color: r.srcC }">{{ r.srcL }}</span>
                 <span v-if="r.x.exp" class="rounded-[7px] px-[7px] py-0.5 text-[.68em] font-semibold text-warn" style="background: color-mix(in oklch, var(--warn) 18%, transparent)">{{ r.x.exp }}</span>
@@ -152,7 +176,24 @@ const isMock = useMockAdapters()
                 <span v-if="r.test" class="text-[.72em] font-semibold" :style="{ color: r.testC }">{{ r.test }}</span>
               </div>
               <div class="flex min-w-0 items-center gap-2">
-                <span class="min-w-0 flex-1 truncate rounded-lg bg-fill px-2.5 py-[7px] font-mono text-[.84em]" :style="{ color: r.valC }">{{ r.val }}</span>
+                <span
+                  class="min-w-0 flex-1 truncate rounded-lg bg-fill px-2.5 py-[7px] font-mono text-[.84em]"
+                  :class="r.shown ? 'select-all' : 'select-none'"
+                  :style="{ color: r.valC }"
+                  >{{ r.val }}</span
+                >
+                <button
+                  v-if="r.canSecret"
+                  :aria-label="'Copy ' + r.x.key"
+                  :data-tip="r.shown ? 'Copy value' : 'Copy value (asks for your password)'"
+                  class="kbtn"
+                  @click="r.shown ? st.copyShown(r.x.id) : st.askReauth(r.x.id, 'copy')"
+                >
+                  <span class="ms text-[19px]">content_copy</span>
+                </button>
+                <button v-else-if="r.x.src !== 'unset'" :aria-label="'Copy ' + r.x.key" data-tip="Copy value" class="kbtn" @click="st.copyPlain(r.x.id)">
+                  <span class="ms text-[19px]">content_copy</span>
+                </button>
                 <button v-if="r.canSecret" :aria-label="r.shown ? 'Hide value' : 'Reveal value'" :data-tip="r.shown ? 'Hide value' : 'Reveal value'" class="kbtn" @click="eye(r)">
                   <span class="ms text-[19px]">{{ r.shown ? 'visibility_off' : 'visibility' }}</span>
                 </button>
@@ -193,6 +234,13 @@ const isMock = useMockAdapters()
 }
 .hbtn:hover,
 .kbtn:hover {
+  background: var(--hover);
+}
+.kname {
+  cursor: copy;
+  border-radius: 6px;
+}
+.kname:hover {
   background: var(--hover);
 }
 .kbtn {
