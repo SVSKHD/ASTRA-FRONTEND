@@ -228,7 +228,8 @@ function addTag(e: MouseEvent) {
           <span class="text-[.76em] font-[550] text-text2">Time (empty = all day)</span>
           <input type="time" :value="t.time || ''" class="td-field" @change="setTime" />
         </label>
-        <label class="flex flex-col gap-[5px]">
+        <!-- date + time needs the whole row on a phone, or iOS wraps it out of the box -->
+        <label class="flex flex-col gap-[5px]" :class="ui.mobile ? 'col-span-full' : ''">
           <span class="text-[.76em] font-[550] text-text2">Start</span>
           <input type="datetime-local" :value="t.start" class="td-field" @change="setStart" />
         </label>

@@ -15,6 +15,8 @@ export interface WorkspaceSettings {
   sound: boolean
   badge: boolean
   snooze: string
+  /** touch: a light tap when controls are pressed (phones and tablets) */
+  haptics: boolean
   /** Bubbles / AI */
   ai: string
   aiOn: boolean
@@ -32,7 +34,7 @@ export interface WorkspaceSettings {
 
 export const useSettings = defineStore('settings', () => {
   const s = reactive<WorkspaceSettings>({
-    weekStart: 1, google: true, gov: true, hindu: true, pournami: true, sankata: true, banners: true, sound: false, badge: true,
+    weekStart: 1, google: true, gov: true, hindu: true, pournami: true, sankata: true, banners: true, sound: false, badge: true, haptics: true,
     snooze: '10m', ai: 'http://ai.local:8700', aiOn: true, provider: 'aureon', mSpell: 'aureon-lite', mGrammar: 'aureon-lite',
     mMerge: 'claude-sonnet', mVoice: 'aureon-voice', mTask: 'llama3.1-8b', tradeUrl: '/trading', tradeSame: true, voiceConn: 'simulated',
   })

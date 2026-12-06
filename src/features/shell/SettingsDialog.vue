@@ -130,6 +130,7 @@ const groups = computed<Group[]>(() => {
         tg('banners', 'Banners'),
         tg('sound', 'Sound'),
         tg('badge', 'Badge on reminders button'),
+        tg('haptics', 'Haptic feedback', 'A light tap when you press controls on a phone or tablet'),
         { key: 'sn', kind: 'seg', label: 'Default snooze', opts: [{ k: '10m', l: '10 min' }, { k: '1h', l: '1 hour' }, { k: 'tom', l: 'Tomorrow' }], cur: st.snooze, pick: (v) => settings.set('snooze', String(v)) },
       ],
     },

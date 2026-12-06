@@ -100,6 +100,10 @@ input:is([type='date'], [type='time'], [type='datetime-local'], [type='month'], 
 input::-webkit-date-and-time-value {
   text-align: left;
   min-width: 0;
+  /* never wrap onto a second line outside the field ("6 Dec 2026 at 11:28 PM") */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 :is(label, div):has(> input:is([type='date'], [type='time'], [type='datetime-local'])) {
   min-width: 0;

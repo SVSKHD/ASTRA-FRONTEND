@@ -6,6 +6,8 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, type Component } from 'vue'
 import { installPress } from '@/interaction/press'
+import { setHaptics } from '@/interaction/device'
+import { useSettings } from '@/stores/settings'
 import { defineAsyncComponent } from 'vue'
 import { paneMotion } from '@/interaction/transitions'
 import { bindDialogHistory } from '@/interaction/history'
@@ -35,6 +37,9 @@ import TimelineView from '@/features/timeline/TimelineView.vue'
 import TimelineToolbar from '@/features/timeline/TimelineToolbar.vue'
 
 const ui = useUi()
+// Settings → Haptic feedback
+const hapticsSetting = useSettings()
+watch(() => hapticsSetting.s.haptics !== false, setHaptics, { immediate: true })
 /** /ui: the component reference page (its own chunk, signed-in only) */
 const uiKit = (globalThis.location?.pathname || '').replace(/\/+$/, '') === '/ui'
 const UiKitPage = defineAsyncComponent(() => import('@/features/uikit/UiKitPage.vue'))

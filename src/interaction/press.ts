@@ -6,11 +6,14 @@
  * - Works for touch, pen and mouse (pointer events).
  * - Cancels when the finger moves away (> 10 px) or a scroll starts, so scrolling a list
  *   never leaves a row stuck "pressed".
+ * - A completed touch press gives a light haptic tap (Android vibrate, iPhone system tick).
  * - Elements opt out with [data-no-press]; text inputs, sliders and the trading view never press.
  */
 const PRESSABLE =
   'button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"], a[href], label[for], .pressable'
 const NEVER = 'input, textarea, select, [contenteditable="true"], [data-no-press], [role="slider"], canvas'
+import { haptic } from './device'
+
 const CANCEL_PX = 10
 
 export function installPress(root: HTMLElement): () => void {
@@ -55,7 +58,12 @@ export function installPress(root: HTMLElement): () => void {
     if (!el || e.pointerId !== pid) return
     if (Math.abs(e.clientX - x) > CANCEL_PX || Math.abs(e.clientY - y) > CANCEL_PX) release()
   }
-  const up = (e: PointerEvent) => e.pointerId === pid && release()
+  const up = (e: PointerEvent) => {
+    if (e.pointerId !== pid) return
+    // a completed touch press (not cancelled by moving or scrolling) gives a light tap
+    if (el && e.pointerType !== 'mouse') haptic(6)
+    release()
+  }
   const opts = { passive: true, capture: true } as const
   root.addEventListener('pointerdown', down, opts)
   window.addEventListener('pointermove', move, opts)
