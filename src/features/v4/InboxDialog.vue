@@ -17,11 +17,13 @@ import { fmtDate, relDate } from '@/lib/date'
 import { approvalsService } from '@/services/approvals'
 import { useMail } from '@/stores/mail'
 import { useUi } from '@/stores/ui'
+import { useAuth } from '@/stores/auth'
 import { useWorkspace } from '@/stores/workspace'
 import type { AureonApproval } from '@/types'
 import { mailApprove, mailLater, mailReject } from './mail'
 import { useV4, type InboxFilter } from './store'
 
+const auth = useAuth()
 const ui = useUi()
 const ws = useWorkspace()
 const mailStore = useMail()
@@ -275,9 +277,12 @@ const vFocus: Directive<HTMLElement> = { mounted: (el) => void setTimeout(() => 
       </div>
       <div v-if="x.apr && pwOf(x)" class="flex flex-col gap-1.5 rounded-r3 bg-fill p-2.5">
         <span class="text-[.8em] font-semibold">Confirm it’s you</span>
-        <div class="flex gap-2">
+        <!-- its own login form, so a password manager fills here and nowhere else -->
+        <form class="flex gap-2" autocomplete="on" @submit.prevent="pwGo(x.apr)">
+          <input type="email" name="username" autocomplete="username" :value="auth.user.email" readonly tabindex="-1" aria-hidden="true" class="sr-only" />
           <input
             v-focus
+            name="password"
             type="password"
             :value="pwOf(x)!.v"
             aria-label="Your password"
@@ -287,9 +292,9 @@ const vFocus: Directive<HTMLElement> = { mounted: (el) => void setTimeout(() => 
             @input="setPw(x.apr.id, $event)"
             @keydown="pwKey($event, x.apr)"
           />
-          <button class="h-9 cursor-pointer rounded-[18px] border-0 bg-transparent px-3 text-text2" @click="pwCancel(x.apr.id)">Cancel</button>
-          <button class="h-9 cursor-pointer rounded-[18px] border-0 bg-accent px-3.5 font-[650] text-on-accent" @click="pwGo(x.apr)">Approve</button>
-        </div>
+          <button type="button" class="h-9 cursor-pointer rounded-[18px] border-0 bg-transparent px-3 text-text2" @click="pwCancel(x.apr.id)">Cancel</button>
+          <button type="submit" class="h-9 cursor-pointer rounded-[18px] border-0 bg-accent px-3.5 font-[650] text-on-accent">Approve</button>
+        </form>
         <span v-if="pwOf(x)!.err" role="alert" class="text-[.78em] text-bad">{{ pwOf(x)!.err }}</span>
       </div>
       <div v-else class="flex flex-wrap gap-1.5">

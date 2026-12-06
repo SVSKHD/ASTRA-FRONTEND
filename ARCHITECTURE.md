@@ -70,3 +70,12 @@ Screens are mounted on first visit and kept (`.pane` + `content-visibility: hidd
 ## Build & deploy notice
 
 `stores/deploys.ts` follows Aureon's deploy monitor (`/api/v1/github/actions/monitor`, `/deploys/{run}/progress|logs`). The DevOps SSE stream (`/api/v1/devops/stream`) only triggers a re-read; without it the store polls (4 s while active, 30 s idle, 5 min idle with the stream). A 403 hides it for non-admins. Success is shown only for outcome `completed` (health verified). `stores/version.ts` compares the bundle's `__BUILD__` with `/version.json` (emitted by `vite.config.ts`) and offers an update that flushes workspace sync first and reloads once.
+
+## Browser behaviour never changes the app
+
+`interaction/autofill.ts` keeps autofill and password managers to real login fields: every other
+`input`/`textarea` (present or added later) is marked do-not-fill, what the person typed is
+remembered, and a browser fill (the `:-webkit-autofill` state, or an email address arriving
+without a typing input type) is undone. Password prompts are their own forms with a hidden
+username field. See `CLAUDE.md` for the full list (clipboard, native controls, page chrome,
+gestures, unload).

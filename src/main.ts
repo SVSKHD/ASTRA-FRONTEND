@@ -1,3 +1,4 @@
+import { installAutofillGuard } from './interaction/autofill'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
@@ -16,4 +17,6 @@ installFeatures()
 useAureon()
 useWorkspaceSync()
 void useAuth().restore()
+// browser autofill / password managers may only touch real login fields
+installAutofillGuard()
 app.mount('#app')

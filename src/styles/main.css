@@ -104,3 +104,18 @@ input::-webkit-date-and-time-value {
 :is(label, div):has(> input:is([type='date'], [type='time'], [type='datetime-local'])) {
   min-width: 0;
 }
+
+/* Autofill detection (interaction/autofill.ts): browsers style filled fields with
+   :-webkit-autofill; this 1 ms animation lets the app notice and undo fills outside login fields. */
+input:-webkit-autofill,
+textarea:-webkit-autofill {
+  animation: astra-autofill 1ms;
+}
+@keyframes astra-autofill {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}
