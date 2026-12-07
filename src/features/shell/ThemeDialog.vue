@@ -3,7 +3,7 @@
  * Theme designer. On desktop it is a side panel on the right with a transparent
  * scrim so the workspace behind shows every change live; on phones it is a sheet.
  */
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
@@ -228,6 +228,9 @@ function onBackdrop(e: MouseEvent) {
 }
 const panel = ref<HTMLElement | null>(null)
 const drag = useSheetDrag({ panel, enabled: () => ui.mobile, expandable: () => false, onClose: () => ui.close('theme') })
+let unbind: (() => void) | undefined
+onMounted(() => panel.value && (unbind = drag.bindContent(panel.value)))
+onBeforeUnmount(() => unbind?.())
 </script>
 
 <template>
@@ -257,7 +260,7 @@ const drag = useSheetDrag({ panel, enabled: () => ui.mobile, expandable: () => f
       }"
     >
       <SheetGrip v-if="ui.mobile" :drag="drag" />
-      <div class="flex flex-none items-center gap-2 border-b border-sep pb-2.5 pl-[18px] pr-3 pt-3.5" :class="{ 'touch-none': ui.mobile }" v-on="ui.mobile ? drag.head : {}">
+      <div data-sheet-head class="flex flex-none items-center gap-2 border-b border-sep pb-2.5 pl-[18px] pr-3 pt-3.5" :class="{ 'touch-none': ui.mobile }" v-on="ui.mobile ? drag.head : {}">
         <span class="ms text-[22px] text-accent">palette</span>
         <div class="flex flex-1 flex-col">
           <span class="text-[1.05em] font-[680]">Theme</span>

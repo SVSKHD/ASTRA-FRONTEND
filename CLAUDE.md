@@ -19,7 +19,9 @@ data into app fields, change layout, or decide what the app shows.
 - **Page chrome** (Safari's status-bar strip, theme-color, overscroll) follows the app theme
   (`stores/theme.ts`), never the browser default.
 - **Gestures** belong to the app only inside the app's own controls; vertical scrolling,
-  pinch-zoom and the screen-edge back swipe stay with the system.
+  pinch-zoom and the screen-edge back swipe stay with the system. One exception, as on iOS: a
+  bottom sheet takes a pull-down that starts while its content is scrolled to the top
+  (`interaction/sheetDrag.ts`); mark content that must keep its own gesture `data-sheet-nodrag`.
 - **Page unload** must not lose work: deletes are sent with `keepalive` and remembered on the
   device until Aureon confirms them (`stores/workspaceSync.ts`).
 

@@ -8,7 +8,7 @@
  * Sizes follow the prototype: S = min(440px), M = min(600px), L = min(1000px).
  * `tall` uses the fixed large height (min(720px)), otherwise height is auto up to min(780px).
  */
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useUi, type DialogName } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
 import ScrollArea from './ScrollArea.vue'
@@ -51,6 +51,9 @@ function close() {
 }
 const panel = ref<HTMLElement | null>(null)
 const drag = useSheetDrag({ panel, enabled: () => ui.mobile, expandable: () => !props.tall, onClose: close })
+let unbind: (() => void) | undefined
+onMounted(() => panel.value && (unbind = drag.bindContent(panel.value)))
+onBeforeUnmount(() => unbind?.())
 function onBackdrop(e: MouseEvent) {
   if (e.target === e.currentTarget) ui.closeTop()
 }
@@ -71,7 +74,7 @@ function onBackdrop(e: MouseEvent) {
       :style="{ width, maxWidth, height, maxHeight, borderRadius: ui.mobile ? 'var(--r) var(--r) 0 0' : 'var(--r)', animation: anim }"
     >
       <SheetGrip v-if="ui.mobile" :drag="drag" :expandable="!tall" />
-      <div class="flex flex-none flex-col" :class="{ 'touch-none': ui.mobile }" v-on="ui.mobile ? drag.head : {}">
+      <div data-sheet-head class="flex flex-none flex-col" :class="{ 'touch-none': ui.mobile }" v-on="ui.mobile ? drag.head : {}">
       <slot name="header" :close="close">
         <div class="flex flex-none items-center gap-3 border-b border-sep py-3.5 pl-[18px] pr-3">
           <span v-if="icon" class="ms text-[22px] text-accent">{{ icon }}</span>
