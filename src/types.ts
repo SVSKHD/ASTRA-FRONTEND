@@ -202,7 +202,7 @@ export interface EnvKey {
   desc: string
   /** Aureon: changing it needs the password or a fresh re-auth stamp */
   reauth?: boolean
-  /** Aureon: managed by the server (bootstrap/.env only) */
+  /** Aureon: set by its own flow (e.g. Log in to Dhan), never by hand */
   managed?: boolean
 }
 

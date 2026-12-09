@@ -167,7 +167,7 @@ const clr = () => (f.err = '')
         <span v-if="sel.desc" class="text-[.8em] leading-snug text-text2">{{ sel.desc }}</span>
         <span class="text-[.76em] text-text3">{{ srcNote }}<template v-if="sel.mask"> · now {{ sel.mask }}</template></span>
       </div>
-      <p v-if="sel?.managed" class="m-0 text-[.84em] leading-normal text-text2">Aureon manages this key itself (it is set in the server’s .env), so it can’t be changed here.</p>
+      <p v-if="sel?.managed" class="m-0 text-[.84em] leading-normal text-text2">Aureon sets this key itself through its own flow (for example Log in to Dhan), so it can’t be changed here.</p>
       <template v-else-if="sel">
         <div v-if="isBool" class="flex flex-col gap-[5px]">
           <span class="flbl">Value</span>
@@ -179,7 +179,8 @@ const clr = () => (f.err = '')
             v-model="f.val"
             :type="sel.kind === 'secret' ? 'password' : sel.kind === 'url' ? 'url' : 'text'"
             aria-label="Value"
-            :placeholder="sel.kind === 'url' ? 'https://…' : 'Value'"
+            :inputmode="sel.kind === 'int' ? 'numeric' : sel.kind === 'float' || sel.kind === 'decimal' ? 'decimal' : undefined"
+            :placeholder="sel.kind === 'url' ? 'https://…' : sel.kind === 'csv' ? 'Comma-separated' : 'Value'"
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"

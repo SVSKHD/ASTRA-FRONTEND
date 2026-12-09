@@ -96,12 +96,14 @@ export const REFUSALS: Record<string, string> = {
   settings_key_invalid: 'The server’s SETTINGS_MASTER_KEY is not valid.',
   bootstrap_key: 'That key can only be set in the server’s .env.',
   not_in_db: 'It already comes from .env.',
+  unknown_key: 'Aureon has no setting with that name. It only saves the keys in its own list; a new key name has to be added on the server first.',
+  managed_key: 'Aureon sets this key through its own flow (for example Log in to Dhan), not by hand.',
 }
 export const refusal = (e: unknown, fallback: string) => {
   const x = e as { code?: string; message?: string }
   if (x?.code && REFUSALS[x.code]) return REFUSALS[x.code]
   // Aureon saves only the settings it knows (GET /api/v1/settings lists them)
-  if (x?.message && /not (an )?editable|unknown setting/i.test(x.message))
+  if (x?.message && /not (an )?editable/i.test(x.message))
     return 'Aureon has no setting with that name. It only saves the keys in its own list; a new key name has to be added on the server first.'
   return x?.message || fallback
 }
