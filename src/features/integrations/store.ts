@@ -196,9 +196,9 @@ export const useIntegrations = defineStore('integrations', () => {
    * Aureon: save (value) or remove (null) a setting and wait for the answer.
    * Returns an error message, or '' when the server accepted it.
    */
-  async function saveSettingLive(key: string, value: string | null): Promise<string> {
+  async function saveSettingLive(key: string, value: string | null, password?: string): Promise<string> {
     try {
-      const pw = takeGate()
+      const pw = password || takeGate()
       if (value == null) await settingsService.remove(key, pw)
       else await settingsService.put(key, value, pw)
     } catch (e) {
@@ -270,6 +270,8 @@ export const useIntegrations = defineStore('integrations', () => {
    * stamp does not cover settings.
    */
   let gate: { pw: string; until: number } | null = null
+  /** a password from the re-auth dialog is still waiting to be used */
+  const hasGate = () => !!gate && gate.until > Date.now()
   const takeGate = () => {
     const g = gate && gate.until > Date.now() ? gate.pw : undefined
     gate = null
@@ -389,7 +391,7 @@ export const useIntegrations = defineStore('integrations', () => {
 
   return {
     demo, now, agSel, agPane, agDetail, gh, ghView, ks, pending, trading,
-    live, unsupported, saveSettingLive, startTick, stopTick, agAct, setGh, repoUpd, repoMenu, cloneCmd, kUpd, askReauth, completeReauth, copyShown, copyPlain, copyName, hideValue, kTest, kRotate,
+    live, unsupported, saveSettingLive, hasGate, startTick, stopTick, agAct, setGh, repoUpd, repoMenu, cloneCmd, kUpd, askReauth, completeReauth, copyShown, copyPlain, copyName, hideValue, kTest, kRotate,
     pushSetting, backTrade,
   }
 })

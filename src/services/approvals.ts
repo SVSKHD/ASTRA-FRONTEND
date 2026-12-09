@@ -99,5 +99,9 @@ export const REFUSALS: Record<string, string> = {
 }
 export const refusal = (e: unknown, fallback: string) => {
   const x = e as { code?: string; message?: string }
-  return (x?.code && REFUSALS[x.code]) || x?.message || fallback
+  if (x?.code && REFUSALS[x.code]) return REFUSALS[x.code]
+  // Aureon saves only the settings it knows (GET /api/v1/settings lists them)
+  if (x?.message && /not (an )?editable|unknown setting/i.test(x.message))
+    return 'Aureon has no setting with that name. It only saves the keys in its own list; a new key name has to be added on the server first.'
+  return x?.message || fallback
 }

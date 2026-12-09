@@ -122,6 +122,8 @@ async function go() {
         class="h-10 rounded-r3 border border-sep bg-fill px-3"
         @input="err = ''"
       />
+      <!-- Enter / Go on the keyboard submits (a form with two fields needs a submit button) -->
+      <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">Confirm</button>
     </form>
     <span v-if="err" role="alert" class="text-[.82em] text-bad">{{ err }}</span>
     <div class="flex justify-end gap-2">
