@@ -12,6 +12,8 @@ import { useSettings } from '@/stores/settings'
 import { useWorkspace } from '@/stores/workspace'
 import { TODAY, diffMinutes, fmtDate, fmtDuration, fmtStamp, fmtTime, hm, relDate, toISO } from '@/lib/date'
 import type { Note } from '@/types'
+import TagCreate from '@/components/ui/TagCreate.vue'
+import ChecklistEditor from './ChecklistEditor.vue'
 import {
   createNoteFor, deleteTask, genSummary, moveTask, noteText, openMerge, openNotePicker, openTaskReminder, tagMenu, taskMenu, toggleTask, unlinkNote,
 } from './tasks'
@@ -122,6 +124,13 @@ function setStart(e: Event) {
 function setDur(e: Event) {
   if (t.value) ws.updTask(t.value.id, { dur: Math.max(5, +inputVal(e) || 30) })
 }
+/** a tag typed in "New tag": added to the workspace and applied to this task */
+function newTag(name: string) {
+  const x = t.value
+  if (!x) return
+  ws.ensureTag(name)
+  if (!x.tags.includes(name)) ws.updTask(x.id, { tags: [...x.tags, name] })
+}
 function addTag(e: MouseEvent) {
   const x = t.value
   if (x) tagMenu(e, x.tags, (tags) => ws.updTask(x.id, { tags }))
@@ -194,7 +203,9 @@ function addTag(e: MouseEvent) {
         >
           <span class="ms text-[16px]">sell</span>
         </button>
+        <TagCreate :existing="ws.tags.map((g) => g.id)" @create="newTag" />
       </div>
+      <ChecklistEditor :model-value="t.checklist || []" @update:model-value="(v) => ws.updTask(t!.id, { checklist: v })" />
 
       <button
         class="flex cursor-pointer items-center gap-3 rounded-r2 border border-sep bg-fill px-3 py-2 text-left hover:bg-hover"

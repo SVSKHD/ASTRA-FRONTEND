@@ -22,6 +22,13 @@ export interface Rollover {
   to: ISODate
   at: Stamp
 }
+/** One checklist item on a task */
+export interface TaskCheck {
+  id: string
+  t: string
+  d: boolean
+}
+
 export interface Task {
   id: string
   title: string
@@ -44,6 +51,8 @@ export interface Task {
   keep: ISODate | null
   /** Bubbles suggestions state (typo fixes etc.) */
   ai?: unknown
+  /** steps for this task, ticked off one by one */
+  checklist?: TaskCheck[]
   [k: string]: unknown
 }
 

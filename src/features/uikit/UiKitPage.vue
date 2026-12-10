@@ -14,6 +14,9 @@ import ScrollArea from '@/components/ui/ScrollArea.vue'
 import SegPills from '@/features/integrations/SegPills.vue'
 import SegTabs from '@/features/v4/SegTabs.vue'
 import TodoRow, { type TodoRowModel } from '@/features/todo/TodoRow.vue'
+import TagCreate from '@/components/ui/TagCreate.vue'
+import ChecklistEditor from '@/features/todo/ChecklistEditor.vue'
+import type { TaskCheck } from '@/types'
 import { copyText } from '@/lib/clipboard'
 import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
@@ -22,7 +25,7 @@ const ui = useUi()
 const theme = useTheme()
 
 /** every component file, as text, loaded on demand */
-const SOURCES = import.meta.glob(['../../components/ui/*.vue', '../integrations/SegPills.vue', '../integrations/MiniDialog.vue', '../v4/SegTabs.vue', '../todo/TodoRow.vue', '../../interaction/*.ts', '../../lib/clipboard.ts'], {
+const SOURCES = import.meta.glob(['../../components/ui/*.vue', '../integrations/SegPills.vue', '../integrations/MiniDialog.vue', '../v4/SegTabs.vue', '../todo/TodoRow.vue', '../todo/ChecklistEditor.vue', '../../interaction/*.ts', '../../lib/clipboard.ts'], {
   query: '?raw',
   import: 'default',
 }) as Record<string, () => Promise<string>>
@@ -40,6 +43,11 @@ const rows = reactive([
   { id: 'b', title: 'Send the weekly update', done: true, sel: false },
 ])
 const selecting = ref(false)
+const kitTags = ref<string[]>(['work', 'design'])
+const kitChecks = ref<TaskCheck[]>([
+  { id: 'k1', t: 'Draft the notes', d: true },
+  { id: 'k2', t: 'Get a review', d: false },
+])
 const rowModel = (r: (typeof rows)[number]): TodoRowModel => ({
   key: r.id,
   isTask: true,
@@ -103,6 +111,8 @@ const ENTRIES: Entry[] = [
   { id: 'liquid', title: 'LiquidIndicator', what: 'The shared selection drop behind any row of tabs. Put it first inside a container with class "has-liquid relative"; it follows aria-selected / aria-checked / data-active. Variants: accent (tab bar), glass (segments), solid (date strip).', file: 'LiquidIndicator.vue', usage: `<div role="tablist" class="has-liquid relative flex gap-1 rounded-xl bg-fill p-1">\n  <LiquidIndicator variant="solid" />\n  <button v-for="(t, i) in tabs" role="tab" :aria-selected="i === sel" @click="sel = i">{{ t }}</button>\n</div>` },
   { id: 'switch', title: 'SwitchToggle', what: 'On / off settings. The knob widens while pressed, like iOS.', file: 'SwitchToggle.vue', usage: `<SwitchToggle v-model="enabled" label="Sound" />` },
   { id: 'row', title: 'TodoRow', what: 'One list row. Swipe right to complete, left to delete, long-press to select (touch); the round control marks done, the square box appears while selecting.', file: 'TodoRow.vue', usage: `<TodoRow :r="{ key, title, done, toggle, open, menu, hold, sel, swipe: { right, left }, … }" />` },
+  { id: 'tagnew', title: 'TagCreate', what: 'The "New tag" chip in the task dialogs: tap, type, Enter creates the tag (cleaned by lib/tags.ts, same name in another case reuses the existing tag). The parent adds it to the workspace and applies it.', file: 'TagCreate.vue', usage: `<TagCreate :existing="ws.tags.map((g) => g.id)" @create="(name) => { ws.ensureTag(name); tags.push(name) }" />` },
+  { id: 'checklist', title: 'ChecklistEditor', what: 'A task\u2019s checklist: tick, edit in place, remove; Enter in the add field adds and stays there, Enter in an item adds one below, Backspace in an empty item removes it. Stored on the task as checklist: { id, t, d }[]; the row shows 2/5.', file: 'ChecklistEditor.vue', usage: `<ChecklistEditor :model-value="t.checklist || []" @update:model-value="(v) => ws.updTask(t.id, { checklist: v })" />` },
   { id: 'scroll', title: 'ScrollArea', what: 'Scrolling body with soft edge fades and up / down arrows when there is more.', file: 'ScrollArea.vue', usage: `<ScrollArea content-class="flex flex-col gap-3 p-4">…long content…</ScrollArea>` },
   { id: 'dialogs', title: 'Dialogs', what: 'GlassDialog for full dialogs (a bottom sheet on phones), MiniDialog for small confirms. Register the name in stores/ui.ts and DialogHost; open with ui.open(name, props). Back / edge swipe closes the top one. On phones the sheet has a grip (SheetGrip + useSheetDrag in interaction/sheetDrag.ts): drag down to close, up to expand, tap to toggle; the header drags too. Custom sheets add the same two lines.', file: 'GlassDialog.vue', usage: `<GlassDialog name="sync" label="Connections" icon="cloud_sync" size="M">\n  …\n  <template #footer="{ close }"><button @click="close">Done</button></template>\n</GlassDialog>\n\n// open it\nui.open('sync')
 
@@ -234,6 +244,15 @@ const back = () => {
             <div v-else-if="e.id === 'row'" class="flex flex-col">
               <TodoRow v-for="r in rows" :key="r.id" :r="rowModel(r)" />
               <button v-if="selecting" class="mt-2 h-8 self-start rounded-2xl border-0 bg-fill px-3 text-[.82em] font-semibold text-accent" @click="(selecting = false), rows.forEach((x) => (x.sel = false))">Done selecting</button>
+            </div>
+
+            <div v-else-if="e.id === 'tagnew'" class="flex flex-wrap items-center gap-1.5">
+              <span v-for="g in kitTags" :key="g" class="inline-flex h-7 items-center gap-[5px] rounded-[14px] bg-fill px-2.5 text-[.8em] font-[550]"><span class="h-[7px] w-[7px] rounded-full bg-accent" />{{ g }}</span>
+              <TagCreate :existing="kitTags" @create="(n) => !kitTags.includes(n) && kitTags.push(n)" />
+            </div>
+
+            <div v-else-if="e.id === 'checklist'" class="max-w-[420px]">
+              <ChecklistEditor v-model="kitChecks" />
             </div>
 
             <div v-else-if="e.id === 'scroll'" class="h-40 overflow-hidden rounded-xl border border-sep">

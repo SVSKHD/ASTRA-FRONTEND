@@ -120,6 +120,8 @@ function taskRow(t: Task): TodoRowModel {
     time: t.done && t.end ? 'Done ' + fmtTime(t.end.slice(11, 16)) : t.time ? fmtTime(t.time) : '',
     tags: t.tags.map(tagRow),
     notes: t.noteIds.length ? String(t.noteIds.length) : '',
+    checks: t.checklist?.length ? `${t.checklist.filter((c) => c.d).length}/${t.checklist.length}` : '',
+    checksDone: !!t.checklist?.length && t.checklist.every((c) => c.d),
     rem: r ? { icon: rec ? 'repeat' : 'notifications', label: rec ? recurrenceLabel(r) : fmtTime(r.time) } : null,
     rolled: t.rollovers.length > 0,
     rolledL: `Rolled over ${t.rollovers.length}×`,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** New task form (/n): title, description, tags, scheduled date/time, start, duration, reminder and notes. */
+/** New task form (/n): title, description, tags (pick or create), checklist, scheduled date/time, start, duration, reminder and notes. */
 import { onMounted, reactive, ref } from 'vue'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
@@ -9,6 +9,8 @@ import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
 import { TODAY, addDays } from '@/lib/date'
 import { createTask, newTaskForm } from './tasks'
+import TagCreate from '@/components/ui/TagCreate.vue'
+import ChecklistEditor from './ChecklistEditor.vue'
 
 const props = defineProps<{ init?: NewTaskInit }>()
 const ui = useUi()
@@ -30,6 +32,11 @@ function setDate(v: string) {
 }
 function toggleTag(g: string) {
   f.tags = f.tags.includes(g) ? f.tags.filter((x) => x !== g) : [...f.tags, g]
+}
+/** a tag typed in "New tag": added to the workspace and applied to this task */
+function newTag(name: string) {
+  ws.ensureTag(name)
+  if (!f.tags.includes(name)) f.tags = [...f.tags, name]
 }
 function create() {
   if (!f.title.trim()) {
@@ -91,7 +98,9 @@ function attach() {
         >
           <span class="h-[7px] w-[7px] rounded-full" :style="{ background: ws.tagCol(g.id) }" />{{ g.id }}
         </button>
+        <TagCreate :existing="ws.tags.map((g) => g.id)" @create="newTag" />
       </div>
+      <ChecklistEditor :model-value="f.checklist || []" @update:model-value="(v) => (f.checklist = v)" />
       <div class="flex flex-col gap-1.5">
         <span class="text-[.76em] font-[550] text-text2">Scheduled</span>
         <div class="flex flex-wrap items-center gap-2">

@@ -12,7 +12,7 @@ import { stripHtml, uid } from '@/lib/util'
 import { useSettings } from '@/stores/settings'
 import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
-import type { HM, ISODate, ItemLink, Note, Reminder, Task } from '@/types'
+import type { HM, ISODate, ItemLink, Note, Reminder, Task, TaskCheck } from '@/types'
 
 /** Category hues (prototype CATH). */
 export const CAT_HUE = { tasks: 255, notes: 75, calendar: 150, reminders: 25, agents: 295, github: 200, ai: 230, keys: 60 }
@@ -43,13 +43,14 @@ export interface NewTaskForm {
   remind: boolean
   remTime: string
   noteIds: string[]
+  checklist?: TaskCheck[]
 }
 
 export function newTaskForm(o: NewTaskInit = {}): NewTaskForm {
   const ds = o.date || useUi().selDate
   return {
     title: o.title || '', desc: '', tags: o.tags || [], date: ds, time: o.time || '', startDate: ds, startTime: o.time || hm(),
-    dur: 30, remind: false, remTime: o.time || '09:00', noteIds: o.noteIds || [],
+    dur: 30, remind: false, remTime: o.time || '09:00', noteIds: o.noteIds || [], checklist: [],
   }
 }
 
@@ -98,6 +99,7 @@ export function createTask(f: NewTaskForm): string | null {
   const t: Task = {
     id, title, desc: f.desc || '', tags: f.tags, created: now, start: f.startDate + 'T' + (f.startTime || '09:00'), scheduled: f.date,
     time: f.time || null, dur: +f.dur || 30, done: false, end: null, history: [], rollovers: [], noteIds: f.noteIds || [], remId, keep: null,
+    ...(f.checklist?.some((c) => c.t.trim()) ? { checklist: f.checklist.filter((c) => c.t.trim()).map((c) => ({ ...c, t: c.t.trim() })) } : {}),
   }
   ws.tasks = [...ws.tasks, t]
   ui.close('newTask')

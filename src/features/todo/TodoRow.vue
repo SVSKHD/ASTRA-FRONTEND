@@ -24,6 +24,9 @@ export interface TodoRowModel {
   time: string
   tags: { name: string; c: string }[]
   notes: string
+  /** checklist progress, e.g. "2/5" ('' when the task has none) */
+  checks?: string
+  checksDone?: boolean
   rem: { icon: string; label: string } | null
   rolled: boolean
   rolledL: string
@@ -226,6 +229,14 @@ function click(e: MouseEvent) {
         <span v-if="r.notes" aria-label="Attached notes" data-tip="Attached notes" class="inline-flex items-center gap-[3px] text-accent">
           <span class="ms text-[14px]">description</span>{{ r.notes }}
         </span>
+        <span
+          v-if="r.checks"
+          :aria-label="'Checklist ' + r.checks"
+          data-tip="Checklist"
+          class="inline-flex items-center gap-[3px] tabular-nums"
+          :style="{ color: r.checksDone ? 'var(--ok)' : undefined }"
+          ><span class="ms text-[14px]">checklist</span>{{ r.checks }}</span
+        >
         <span v-if="r.rem" class="inline-flex items-center gap-[3px]"><span class="ms text-[14px]">{{ r.rem.icon }}</span>{{ r.rem.label }}</span>
         <span v-if="r.rolled" :aria-label="r.rolledL" :data-tip="r.rolledL" class="inline-flex text-warn"><span class="ms text-[14px]">calendar_clock</span></span>
         <span v-if="r.stat" class="font-semibold" :style="{ color: r.statC }">{{ r.stat }}</span>
