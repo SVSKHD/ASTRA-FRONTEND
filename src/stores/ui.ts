@@ -12,6 +12,8 @@ export type DialogName =
   | 'rem' | 'remEdit' | 'scope'
   // calendar
   | 'evt'
+  // projects (Timeline tab)
+  | 'project' | 'projPick'
   // integrations
   | 'agents' | 'agF' | 'gh' | 'ghDel' | 'ghRen' | 'ghNew' | 'keys' | 'reauth' | 'kEdit' | 'kDel' | 'kImp' | 'trade'
   // shell

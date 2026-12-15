@@ -13,6 +13,7 @@ import { useWorkspace } from '@/stores/workspace'
 import { TODAY, diffMinutes, fmtDate, fmtDuration, fmtStamp, fmtTime, hm, relDate, toISO } from '@/lib/date'
 import type { Note } from '@/types'
 import TagCreate from '@/components/ui/TagCreate.vue'
+import { useProjects } from '@/features/projects/store'
 import ChecklistEditor from './ChecklistEditor.vue'
 import {
   createNoteFor, deleteTask, genSummary, moveTask, noteText, openMerge, openNotePicker, openTaskReminder, tagMenu, taskMenu, toggleTask, unlinkNote,
@@ -124,6 +125,8 @@ function setStart(e: Event) {
 function setDur(e: Event) {
   if (t.value) ws.updTask(t.value.id, { dur: Math.max(5, +inputVal(e) || 30) })
 }
+const projects = useProjects()
+const projOf = computed(() => (t.value ? projects.projectsOf('task', t.value.id) : []))
 /** a tag typed in "New tag": added to the workspace and applied to this task */
 function newTag(name: string) {
   const x = t.value
@@ -204,6 +207,17 @@ function addTag(e: MouseEvent) {
           <span class="ms text-[16px]">sell</span>
         </button>
         <TagCreate :existing="ws.tags.map((g) => g.id)" @create="newTag" />
+      </div>
+      <div v-if="projOf.length" class="-mt-2 flex flex-wrap items-center gap-1.5">
+        <button
+          v-for="pj in projOf"
+          :key="pj.id"
+          class="inline-flex h-[26px] cursor-pointer items-center gap-1 rounded-[13px] border border-sep bg-transparent pl-1.5 pr-2.5 text-[.8em] font-[550] text-text2"
+          :aria-label="'Open project ' + pj.title"
+          @click="projects.open(pj.id)"
+        >
+          <span class="ms text-[15px]">folder_special</span>{{ pj.title }}
+        </button>
       </div>
       <ChecklistEditor :model-value="t.checklist || []" @update:model-value="(v) => ws.updTask(t!.id, { checklist: v })" />
 

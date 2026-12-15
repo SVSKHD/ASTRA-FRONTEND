@@ -68,6 +68,18 @@ Material tokens (`--glass-filter`, `--edge`, `--spec`, `--press-edge`) come from
 
 Screens are mounted on first visit and kept (`.pane` + `content-visibility: hidden`), so tab switches never refetch or lose scroll, drafts or input.
 
+## Projects (Timeline tab)
+
+The Timeline tab opens on **Projects**; the workspace **Activity** log is the other half of its
+switch. A project (`types.ts` `Project`) holds task ids, note ids (Markdown notes included),
+links (GitHub repos / pull requests / issues / commits, or any page; `features/projects/links.ts`
+reads a pasted address) and dated progress updates. Projects sync like tasks and notes, in the
+document namespace `astra-ws4.projects`. `features/projects/timeline.ts` builds a project's
+timeline as a pure function: progress updates, linked tasks added and completed, notes created and
+edited, links added, the project's start, and commits on linked repos (read through Aureon's
+GitHub endpoints, memory only). Tasks and notes join a project from the project sheet, from
+"Add to project…" in their menus, or by creating them there (`NewTaskInit.projectId`).
+
 ## Build & deploy notice
 
 `stores/deploys.ts` follows Aureon's deploy monitor (`/api/v1/github/actions/monitor`, `/deploys/{run}/progress|logs`). The DevOps SSE stream (`/api/v1/devops/stream`) only triggers a re-read; without it the store polls (4 s while active, 30 s idle, 5 min idle with the stream). A 403 hides it for non-admins. Success is shown only for outcome `completed` (health verified). `stores/version.ts` compares the bundle's `__BUILD__` with `/version.json` (emitted by `vite.config.ts`) and offers an update that flushes workspace sync first and reloads once.

@@ -143,7 +143,45 @@ export interface Holiday {
   k: 'gov' | 'hindu' | 'pournami' | 'sankata'
 }
 
+/** A link on a project: a GitHub repo / pull request / issue / commit, or any web page */
+export interface ProjectLink {
+  id: string
+  url: string
+  title: string
+  kind: 'repo' | 'pr' | 'issue' | 'commit' | 'github' | 'link'
+  /** "owner/name" for GitHub links */
+  repo?: string
+  at: Stamp
+}
+/** A progress update written on a project, for the day it happened */
+export interface ProjectUpdate {
+  id: string
+  /** the day the progress belongs to */
+  date: ISODate
+  text: string
+  /** when it was written */
+  at: Stamp
+}
+export type ProjectStatus = 'active' | 'paused' | 'done'
+/** A project: its tasks, notes (Markdown files included), links and a dated progress log */
+export interface Project {
+  id: string
+  title: string
+  desc: string
+  /** colour hue */
+  h: number
+  status: ProjectStatus
+  created: Stamp
+  updated: Stamp
+  taskIds: string[]
+  noteIds: string[]
+  links: ProjectLink[]
+  updates: ProjectUpdate[]
+  [k: string]: unknown
+}
+
 export type LogType =
+  | 'project_created' | 'project_update'
   | 'task_created' | 'task_started' | 'task_done' | 'task_reopened' | 'task_rolled' | 'task_moved'
   | 'note_created' | 'note_edited' | 'note_linked' | 'note_unlinked' | 'event'
   | 'rem_created' | 'rem_done' | 'rem_snoozed' | 'rem_rec'

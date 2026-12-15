@@ -12,6 +12,7 @@ import { stripHtml, uid } from '@/lib/util'
 import { useSettings } from '@/stores/settings'
 import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
+import { useProjects } from '@/features/projects/store'
 import type { HM, ISODate, ItemLink, Note, Reminder, Task, TaskCheck } from '@/types'
 
 /** Category hues (prototype CATH). */
@@ -44,13 +45,15 @@ export interface NewTaskForm {
   remTime: string
   noteIds: string[]
   checklist?: TaskCheck[]
+  /** add the new task to this project */
+  projectId?: string
 }
 
 export function newTaskForm(o: NewTaskInit = {}): NewTaskForm {
   const ds = o.date || useUi().selDate
   return {
     title: o.title || '', desc: '', tags: o.tags || [], date: ds, time: o.time || '', startDate: ds, startTime: o.time || hm(),
-    dur: 30, remind: false, remTime: o.time || '09:00', noteIds: o.noteIds || [], checklist: [],
+    dur: 30, remind: false, remTime: o.time || '09:00', noteIds: o.noteIds || [], checklist: [], projectId: o.projectId,
   }
 }
 
@@ -102,6 +105,7 @@ export function createTask(f: NewTaskForm): string | null {
     ...(f.checklist?.some((c) => c.t.trim()) ? { checklist: f.checklist.filter((c) => c.t.trim()).map((c) => ({ ...c, t: c.t.trim() })) } : {}),
   }
   ws.tasks = [...ws.tasks, t]
+  if (f.projectId && ws.project(f.projectId)) ws.updProject(f.projectId, (p) => ({ taskIds: [...p.taskIds, id] }))
   ui.close('newTask')
   ws.addLog('task_created', t.title, { k: 'task', id }, relDate(t.scheduled) + (t.time ? ', ' + fmtTime(t.time) : ''))
   t.noteIds.forEach((n) => ws.addLog('note_linked', ws.noteTitle(n) + ' → ' + t.title, { k: 'note', id: n }))
@@ -228,6 +232,7 @@ export function taskMenu(e: MouseEvent, t: Task) {
     { icon: 'link', label: 'Attach existing note', run: () => openNotePicker(t.id) },
     { icon: 'note_add', label: 'Create and attach note', run: () => createNoteFor(t.id) },
     { icon: 'notification_add', label: t.remId ? 'Edit reminder' : 'Add reminder', run: () => openTaskReminder(t) },
+    { icon: 'folder_special', label: 'Add to project…', run: useProjects().menuFrom(e, 'task', t.id) },
     { sep: true },
     { icon: 'delete', label: 'Delete task', danger: true, run: () => deleteTask(t.id) },
   ])

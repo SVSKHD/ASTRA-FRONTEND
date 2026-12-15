@@ -24,6 +24,8 @@ const NEEDS: Partial<Record<DialogName, Source[]>> = {
   inbox: ['approvals'],
   sync: ['health', 'agents', 'github'],
   settings: ['github'],
+  // project links: pick from Aureon's GitHub repositories
+  project: ['github'],
 }
 /** Polling while the dialog that needs the source is open (approvals use the SSE stream instead). */
 const LIVE_POLL: Partial<Record<Source, number>> = { agents: 15_000 }

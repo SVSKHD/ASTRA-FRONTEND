@@ -24,7 +24,7 @@ import { deviceLabel, useSyncLog } from './syncLog'
  */
 
 type Item = { id: string } & Record<string, unknown>
-type CollKey = 'tasks' | 'notes' | 'reminders' | 'events' | 'tags' | 'log'
+type CollKey = 'tasks' | 'notes' | 'reminders' | 'events' | 'tags' | 'log' | 'projects'
 
 export const NS: Record<CollKey | 'prefs', string> = {
   tasks: 'astra-ws4.tasks',
@@ -33,6 +33,7 @@ export const NS: Record<CollKey | 'prefs', string> = {
   events: 'astra-ws4.events',
   tags: 'astra-ws4.tags',
   log: 'astra-ws4.log',
+  projects: 'astra-ws4.projects',
   prefs: 'astra-ws4.prefs',
 }
 const COLLS = Object.keys(NS).filter((k) => k !== 'prefs') as CollKey[]

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useProjects } from '@/features/projects/store'
 /** Notes tab: pinned + other notes as cards (grid) or rows (list). */
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -24,6 +25,7 @@ function noteMenu(e: MouseEvent, n: Note) {
     { icon: 'push_pin', label: n.pinned ? 'Unpin' : 'Pin', run: () => notes.updNote(n.id, { pinned: !n.pinned }) },
     { icon: 'add_task', label: 'Convert to task', run: () => notes.convertNote(n.id) },
     { icon: 'notification_add', label: 'Add reminder', run: () => act.newReminder({ title: n.title, link: { k: 'note', id: n.id } }) },
+    { icon: 'folder_special', label: 'Add to project…', run: useProjects().menuFrom(e, 'note', n.id) },
     { sep: true },
     { icon: 'delete', label: 'Delete note', danger: true, run: () => notes.deleteNote(n.id) },
   ])

@@ -13,6 +13,8 @@ export interface GithubService {
   pane(repo: Repo, pane: GhLivePane): Promise<PaneRow[]>
   /** PATCH repository settings (visibility, archived, default branch…) */
   updateSettings(repo: Repo, body: Schemas['RepoSettingsUpdate']): Promise<void>
+  /** Latest commits on "owner/name" (project timelines). [] in mock mode. */
+  recentCommits(repo: string, n?: number): Promise<{ sha: string; msg: string; at: string; author: string; url: string | null }[]>
 }
 
 export type GhLivePane = 'activity' | 'files' | 'branches' | 'commits' | 'pulls' | 'issues' | 'actions' | 'settings'
@@ -74,6 +76,11 @@ export function toUiRepo(r: RepoOut): Repo {
 const path = (r: Repo) => ({ owner: r.owner || '', repo: r.name })
 
 const live: GithubService = {
+  async recentCommits(full, n = 20) {
+    const [owner, repo] = full.split('/')
+    const r = must(await aureon.GET('/api/v1/github/repositories/{owner}/{repo}/commits', { params: { path: { owner, repo }, query: { per_page: n } } }))
+    return r.map((c) => ({ sha: c.sha, msg: c.message.split('\n')[0], at: c.committed_at || c.authored_at || '', author: c.author_login || c.author_name || '', url: c.html_url ?? null }))
+  },
   async updateSettings(r, body) {
     must(await aureon.PATCH('/api/v1/github/repositories/{owner}/{repo}/settings', { params: { path: path(r) }, body }))
   },
@@ -134,5 +141,5 @@ const live: GithubService = {
     return page.items.map(toUiRepo)
   },
 }
-const mock: GithubService = { connection: async () => null, check: async () => null, repositories: async () => null, pane: async () => [], updateSettings: async () => {} }
+const mock: GithubService = { connection: async () => null, check: async () => null, repositories: async () => null, pane: async () => [], updateSettings: async () => {}, recentCommits: async () => [] }
 export const githubService: GithubService = useMockAdapters() ? mock : live

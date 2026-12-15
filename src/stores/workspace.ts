@@ -5,7 +5,7 @@ import { useMockAdapters } from '@/api/client'
 import { nowStamp } from '@/lib/date'
 import { tagColor, tagSoft, uid } from '@/lib/util'
 import { useTheme } from './theme'
-import type { Agent, CalEvent, EnvKey, LogEntry, LogType, Note, Reminder, Repo, Tag, Task } from '@/types'
+import type { Agent, CalEvent, EnvKey, LogEntry, LogType, Note, Project, Reminder, Repo, Tag, Task } from '@/types'
 
 /**
  * Workspace data: tasks, notes, reminders, events, tags and the activity log,
@@ -27,6 +27,8 @@ export const useWorkspace = defineStore('workspace', () => {
   const events = ref<CalEvent[]>(s.events)
   const tags = ref<Tag[]>(s.tags)
   const log = ref<LogEntry[]>(s.log)
+  /** projects start empty in every mode (no fixtures) */
+  const projects = ref<Project[]>([])
   const agents = ref<Agent[]>(s.agents)
   const repos = ref<Repo[]>(s.repos)
   const keys = ref<EnvKey[]>(s.keys)
@@ -69,13 +71,17 @@ export const useWorkspace = defineStore('workspace', () => {
   function updRepo(id: string, p: Partial<Repo>) {
     repos.value = repos.value.map((r) => (r.id === id ? { ...r, ...p } : r))
   }
+  const project = (id: string | null | undefined) => projects.value.find((p) => p.id === id)
+  function updProject(id: string, p: Partial<Project> | ((x: Project) => Partial<Project>)) {
+    projects.value = projects.value.map((x) => (x.id === id ? { ...x, ...(typeof p === 'function' ? p(x) : p), updated: nowStamp() } : x))
+  }
   function updKey(id: string, p: Partial<EnvKey>) {
     keys.value = keys.value.map((k) => (k.id === id ? { ...k, ...p } : k))
   }
 
   return {
-    tasks, notes, reminders, events, tags, log, agents, repos, keys,
-    addLog, tagHue, tagCol, tagBg, ensureTag, task, note, reminder, event, noteTitle,
-    updTask, updNote, updRem, updEvent, updAgent, updRepo, updKey,
+    tasks, notes, reminders, events, tags, log, agents, repos, keys, projects,
+    addLog, tagHue, tagCol, tagBg, ensureTag, task, note, reminder, event, noteTitle, project,
+    updTask, updNote, updRem, updEvent, updAgent, updRepo, updKey, updProject,
   }
 })

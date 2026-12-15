@@ -15,6 +15,8 @@ export interface NewTaskInit {
   time?: string
   tags?: string[]
   noteIds?: string[]
+  /** the new task goes into this project */
+  projectId?: string
 }
 
 export interface AppActions {
@@ -32,7 +34,7 @@ export interface AppActions {
   openEvent(id: string): void
   // notes
   /** md: true for an empty Markdown note, or Markdown content */
-  newNote(o?: { title?: string; md?: string | boolean; body?: string; tags?: string[]; attachTo?: string; onCreated?: (id: string) => void }): void
+  newNote(o?: { title?: string; md?: string | boolean; body?: string; tags?: string[]; attachTo?: string; onCreated?: (id: string) => void; open?: boolean }): void
   openNote(id: string): void
   importMarkdown(): void
   mergeNotes(): void
@@ -108,6 +110,7 @@ function defaults(): AppActions {
       else if (ref.k === 'agent') ui.open('agents', { sel: ref.id, detail: true, pane: 'activity' })
       else if (ref.k === 'repo') ui.open('gh', { sel: ref.id, detail: true, pane: 'activity' })
       else if (ref.k === 'key' || ref.k === 'keys') a.openKeys()
+      else if (ref.k === 'project') ws.project(ref.id) ? ui.open('project', { id: ref.id }) : ui.toast('This project was deleted', 'history')
     },
   }
 }

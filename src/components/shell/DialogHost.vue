@@ -43,6 +43,8 @@ const registry: Record<DialogName, Component> = {
   sync: defineAsyncComponent(() => import('@/features/v4/SyncDialog.vue')),
   orch: defineAsyncComponent(() => import('@/features/v4/OrchestrationDialog.vue')),
   syncLog: defineAsyncComponent(() => import('@/features/v4/SyncLogDialog.vue')),
+  project: defineAsyncComponent(() => import('@/features/projects/ProjectDialog.vue')),
+  projPick: defineAsyncComponent(() => import('@/features/projects/ProjectPickDialog.vue')),
 }
 
 const theme = useTheme()
