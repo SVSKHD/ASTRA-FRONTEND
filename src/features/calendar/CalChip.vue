@@ -1,5 +1,9 @@
 <script setup lang="ts">
-/** A calendar item chip in month cells (full) and the week/day all-day row. */
+/**
+ * A calendar item chip in month cells (full) and the week/day all-day row.
+ * Month chips move with the pointer drag in monthDrag.ts (mouse and touch); the week/day row keeps
+ * the browser's drag and drop.
+ */
 import type { CalItem, Chip } from './items'
 import { openItem } from './items'
 import { useCalendar } from './store'
@@ -20,9 +24,10 @@ function onClick(e: MouseEvent) {
 
 <template>
   <button
-    :draggable="chip.drag"
+    :draggable="chip.drag && !full"
+    :data-cal-item="full && chip.drag ? item.k + '|' + item.id + '|' + ds : undefined"
     class="flex w-full min-w-0 cursor-pointer items-center gap-[3px] rounded-[5px] border-0 px-1 py-px text-left leading-[1.4] text-text"
-    :class="full ? 'flex-none hover:brightness-[.96]' : ''"
+    :class="full ? 'cal-mchip flex-none hover:brightness-[.96]' : ''"
     :style="{ background: chip.bg, fontSize: chip.fs, fontWeight: chip.fw, opacity: chip.op }"
     @dragstart="onDragStart"
     @click="onClick"
@@ -40,3 +45,24 @@ function onClick(e: MouseEvent) {
     </template>
   </button>
 </template>
+
+<style>
+/* month chips: roomier, and no long-press callout or text selection while dragging on touch */
+.cal-mchip {
+  min-height: 22px;
+  padding: 2px 6px !important;
+  border-radius: 7px !important;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cal-mchip[data-cal-item] {
+  cursor: grab;
+}
+html.cal-dragging,
+html.cal-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+</style>

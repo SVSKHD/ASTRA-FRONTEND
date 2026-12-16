@@ -61,6 +61,7 @@ npm run type-check && npm test
 | `press.ts` | one delegated pointer listener set: press compression (`scale`), cancel on move/scroll, spring release; never on inputs, sliders or canvases (charts keep their gestures) |
 | `transitions.ts` | directional screen transitions via WAAPI on persistent panes (transform/opacity only) |
 | `history.ts` | Back / edge swipe closes the top dialog (one same-URL history entry per dialog) |
+| `features/calendar/monthDrag.ts` | month view drag and drop: a mouse drags after a few pixels, a finger after a short hold (moving first is a scroll); a copy follows the pointer, the day under it lights up, the drop moves the task or event with Undo; Esc cancels |
 | `sheetDrag.ts` + `components/ui/SheetGrip.vue` | bottom sheets on phones, spring-driven: grip, header and (when scrolled to the top) the content follow the finger; the scrim fades with the pull; past the close point the grip bends into a chevron with a haptic tick; release speed carries into the spring (close at 30% or a flick, settle back, expand / return to its own height); pulling past full height stretches |
 | `components/ui/LiquidIndicator.vue` | the shared selection drop for tab bars and segmented controls (spring x/y/w/h, stretch with speed, optional drag); rAF runs only while moving |
 

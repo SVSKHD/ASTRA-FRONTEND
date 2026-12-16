@@ -129,9 +129,10 @@ export function moveEvent(id: string, date: ISODate, start?: string | null) {
     p.end = fromMinutes(Math.min(toMinutes(start) + d, 1439))
   }
   if (start === null) p = { date, allDay: true, start: null, end: null }
+  const before = { date: e.date, start: e.start, end: e.end, allDay: e.allDay }
   ws.updEvent(id, p)
   ws.addLog('event', e.title, { k: 'event', id }, 'Moved to ' + fmtDate(date) + (p.start ? ', ' + fmtTime(p.start) : ''))
-  useUi().toast('Event moved to ' + relDate(date), 'drag_pan')
+  useUi().toast('Event moved to ' + relDate(date), 'drag_pan', () => ws.updEvent(id, before))
 }
 
 /** Move a task to another day (and time); undefined keeps its time, null makes it all-day. */
@@ -142,13 +143,14 @@ export function moveTask(id: string, date: ISODate, time?: string | null) {
   if (t.scheduled === date && (time === undefined || time === t.time)) return
   const p: { scheduled: ISODate; time?: string | null } = { scheduled: date }
   if (time !== undefined) p.time = time
+  const before = { scheduled: t.scheduled, time: t.time }
   ws.updTask(id, p)
   const nt = time === undefined ? t.time : time
   ws.addLog(
     'task_moved', t.title, { k: 'task', id },
     fmtDate(t.scheduled) + (t.time ? ' ' + fmtTime(t.time) : '') + ' → ' + fmtDate(date) + (nt ? ' ' + fmtTime(nt) : ''),
   )
-  useUi().toast('Moved to ' + relDate(date) + (nt ? ', ' + fmtTime(nt) : ''), 'drag_pan')
+  useUi().toast('Moved to ' + relDate(date) + (nt ? ', ' + fmtTime(nt) : ''), 'drag_pan', () => ws.updTask(id, before))
 }
 
 /** Drop the dragged item onto a day (time: undefined keep, null all-day, 'HH:MM'). */

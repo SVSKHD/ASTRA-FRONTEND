@@ -31,6 +31,7 @@ import TodoView from '@/features/todo/TodoView.vue'
 import TodoToolbar from '@/features/todo/TodoToolbar.vue'
 import CalendarView from '@/features/calendar/CalendarView.vue'
 import CalendarToolbar from '@/features/calendar/CalendarToolbar.vue'
+import { useCalendar } from '@/features/calendar/store'
 import NotesView from '@/features/notes/NotesView.vue'
 import NotesToolbar from '@/features/notes/NotesToolbar.vue'
 import TimelineView from '@/features/timeline/TimelineView.vue'
@@ -82,6 +83,9 @@ watch(
     toolbar.run(bars[to], from ? bars[from] : null, dir, theme.motion)
   },
 )
+/** Calendar full screen: header, command bar and tab bar step aside, the card spans the window */
+const calStore = useCalendar()
+const calFull = computed(() => ui.tab === 'calendar' && calStore.full)
 const pad = computed(() => (ui.mobile ? 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))' : '8px 24px 14px'))
 const shellAnim = computed(() =>
   !auth.ph && auth.bootAt && Date.now() - auth.bootAt < 1600 && !theme.theme.reduce ? 'scrInU .8s cubic-bezier(.2,.9,.25,1)' : 'none',
@@ -180,10 +184,11 @@ onBeforeUnmount(() => {
         </div>
         <div
           v-else
-          class="relative z-[1] mx-auto flex h-full max-w-[1240px] flex-col"
+          class="relative z-[1] mx-auto flex h-full flex-col transition-[max-width] duration-300"
+          :class="calFull ? 'max-w-none' : 'max-w-[1240px]'"
           :style="{ padding: pad, visibility: auth.hideShell ? 'hidden' : 'visible', animation: shellAnim }"
         >
-          <AppHeader />
+          <AppHeader v-show="!calFull" />
           <!-- every visited screen stays mounted: state, scroll and drafts survive tab switches -->
           <div class="relative mb-2 mt-0.5 h-[60px] min-w-0 flex-none">
             <template v-for="(v, id) in VIEWS" :key="id">
@@ -213,9 +218,12 @@ onBeforeUnmount(() => {
               </div>
             </template>
           </main>
-          <VoiceMini />
-          <CommandBar />
-          <TabBar />
+          <!-- kept mounted (state, shortcuts); `contents` leaves the column layout as it was -->
+          <div v-show="!calFull" class="contents">
+            <VoiceMini />
+            <CommandBar />
+            <TabBar />
+          </div>
         </div>
 
         <DialogHost />

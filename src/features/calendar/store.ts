@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref, watchEffect } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
 import { useSettings } from '@/stores/settings'
@@ -102,6 +102,43 @@ export const useCalendar = defineStore('calendar', () => {
     return `${Math.abs(d) === 2 ? 'scrInU' : d > 0 ? 'scrInR' : 'scrInL'} ${(0.42 * m).toFixed(2)}s cubic-bezier(.2,.9,.25,1) both`
   })
 
+  /**
+   * Full screen: the calendar fills the app (header, command bar and tab bar step aside).
+   * On a computer it also asks the browser for real full screen; leaving it (Esc) leaves ours too.
+   * Phones have no browser full screen for pages, so there it is the app's own.
+   */
+  const full = ref(false)
+  let native = false
+  function setFull(on: boolean) {
+    if (on === full.value) return
+    full.value = on
+    const d = globalThis.document
+    if (!d) return
+    if (on && !ui.mobile && d.documentElement.requestFullscreen && !d.fullscreenElement) {
+      native = true
+      d.documentElement.requestFullscreen().catch(() => (native = false))
+    } else if (!on && native) {
+      native = false
+      if (d.fullscreenElement) void d.exitFullscreen?.().catch(() => {})
+    }
+  }
+  if (globalThis.document) {
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && native) {
+        native = false
+        full.value = false
+      }
+    })
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && full.value && !ui.stack.length && !e.defaultPrevented) setFull(false)
+    })
+  }
+  // leaving the Calendar tab leaves full screen
+  watch(
+    () => ui.tab,
+    (t) => t !== 'calendar' && setFull(false),
+  )
+
   const startDrag = (k: string, id: string) => (drag = { k, id })
   const takeDrag = () => {
     const d = drag
@@ -110,5 +147,5 @@ export const useCalendar = defineStore('calendar', () => {
     return d
   }
 
-  return { view, anchor, sel, dir, gridPos, dragOver, title, anim, gridDays, weekStart, set, step, goTo, today, startDrag, takeDrag }
+  return { view, anchor, sel, dir, gridPos, dragOver, title, anim, gridDays, weekStart, full, setFull, set, step, goTo, today, startDrag, takeDrag }
 })

@@ -41,6 +41,7 @@ function pickView(k: CalView) {
       <span class="ms text-[20px]">date_range</span>
     </button>
   </div>
+  <span v-if="cal.full" class="ml-1 min-w-0 truncate text-[1.05em] font-[680]">{{ cal.title }}</span>
   <div class="flex-1" />
   <div role="group" aria-label="Calendar view" class="has-liquid relative flex gap-0.5 rounded-xl bg-fill p-0.5">
     <LiquidIndicator variant="accent" draggable />
@@ -59,6 +60,16 @@ function pickView(k: CalView) {
       <span class="ms text-[19px]">{{ b.i }}</span>
     </button>
   </div>
+  <button
+    :aria-label="cal.full ? 'Exit full screen' : 'Full screen'"
+    :data-tip="cal.full ? 'Exit full screen (Esc)' : 'Full screen'"
+    :aria-pressed="cal.full"
+    class="cal-tb ml-0.5"
+    :style="cal.full ? { background: 'var(--accent-soft)', color: 'var(--accent)' } : undefined"
+    @click="cal.setFull(!cal.full)"
+  >
+    <span class="ms text-[21px]">{{ cal.full ? 'close_fullscreen' : 'open_in_full' }}</span>
+  </button>
 </template>
 
 <style scoped>
