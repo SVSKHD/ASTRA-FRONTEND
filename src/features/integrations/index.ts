@@ -8,6 +8,7 @@ export function install() {
     openAgents: () => ui.open('agents', {}),
     openGithub: () => ui.open('gh', {}),
     openKeys: () => ui.open('keys', {}),
+    openMusicKeys: () => ui.open('mKeys', {}),
     openTrade: () => ui.open('trade', {}),
   })
 }
