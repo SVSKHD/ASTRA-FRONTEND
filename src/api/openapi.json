@@ -2911,6 +2911,223 @@
         "title": "ClaimOut",
         "type": "object"
       },
+      "ClientCreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "max_active_renders": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Active Renders"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "rate_limit_per_minute": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Limit Per Minute"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Scopes",
+            "type": "array"
+          },
+          "slug": {
+            "pattern": "^[a-z][a-z0-9-]{1,62}$",
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "scopes"
+        ],
+        "title": "ClientCreateIn",
+        "type": "object"
+      },
+      "ClientList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClientOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ClientList",
+        "type": "object"
+      },
+      "ClientOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_active_renders": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Active Renders"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rate_limit_per_minute": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Limit Per Minute"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "scopes",
+          "rate_limit_per_minute",
+          "max_active_renders",
+          "active",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ClientOut",
+        "type": "object"
+      },
+      "ClientUpdateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "max_active_renders": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Active Renders"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "rate_limit_per_minute": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Limit Per Minute"
+          },
+          "scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scopes"
+          }
+        },
+        "title": "ClientUpdateIn",
+        "type": "object"
+      },
       "CodeTaskOut": {
         "properties": {
           "base_ref": {
@@ -7853,6 +8070,67 @@
         "title": "JobSummary",
         "type": "object"
       },
+      "KeyCreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_in_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 365,
+            "title": "Expires In Days"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scopes"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "KeyCreateIn",
+        "type": "object"
+      },
+      "KeyCreatedOut": {
+        "properties": {
+          "api_key": {
+            "title": "Api Key",
+            "type": "string"
+          },
+          "key": {
+            "$ref": "#/components/schemas/KeyOut"
+          }
+        },
+        "required": [
+          "key",
+          "api_key"
+        ],
+        "title": "KeyCreatedOut",
+        "type": "object"
+      },
       "KeyDiagnosisOut": {
         "properties": {
           "category": {
@@ -8046,6 +8324,130 @@
           "issues"
         ],
         "title": "KeyDiagnosisOut",
+        "type": "object"
+      },
+      "KeyList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KeyOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "KeyList",
+        "type": "object"
+      },
+      "KeyOut": {
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "name",
+          "prefix",
+          "scopes",
+          "expires_at",
+          "revoked_at",
+          "last_used_at",
+          "created_at"
+        ],
+        "title": "KeyOut",
+        "type": "object"
+      },
+      "KeyRegenerateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_in_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In Days"
+          }
+        },
+        "title": "KeyRegenerateIn",
         "type": "object"
       },
       "LabelsAdd": {
@@ -46288,6 +46690,475 @@
             "admin"
           ],
           "title_field": null
+        }
+      }
+    },
+    "/api/v1/music/admin/clients": {
+      "get": {
+        "operationId": "list_clients_api_v1_music_admin_clients_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Clients",
+        "tags": [
+          "music"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "slug",
+            "name",
+            "scopes",
+            "rate_limit_per_minute",
+            "max_active_renders"
+          ],
+          "danger": "none",
+          "group": "admin",
+          "icon": "key",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List clients",
+          "module": "music-admin",
+          "order": 47,
+          "roles": [
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      },
+      "post": {
+        "operationId": "create_client_api_v1_music_admin_clients_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Client",
+        "tags": [
+          "music"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "admin",
+          "icon": "key",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Create client",
+          "module": "music-admin",
+          "order": 47,
+          "roles": [
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/music/admin/clients/{client_id}": {
+      "patch": {
+        "operationId": "update_client_api_v1_music_admin_clients__client_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Client",
+        "tags": [
+          "music"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "admin",
+          "icon": "key",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Update client",
+          "module": "music-admin",
+          "order": 47,
+          "roles": [
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/music/admin/clients/{client_id}/keys": {
+      "get": {
+        "operationId": "list_keys_api_v1_music_admin_clients__client_id__keys_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Client Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "true: only usable keys",
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true: only usable keys",
+              "title": "Active"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Keys",
+        "tags": [
+          "music"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "client_id",
+            "name",
+            "prefix",
+            "scopes",
+            "expires_at"
+          ],
+          "danger": "none",
+          "group": "admin",
+          "icon": "key",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List keys",
+          "module": "music-admin",
+          "order": 47,
+          "roles": [
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      },
+      "post": {
+        "description": "The plaintext key is in this response only; store it in the client's secret store.",
+        "operationId": "create_key_api_v1_music_admin_clients__client_id__keys_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyCreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Key",
+        "tags": [
+          "music"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "admin",
+          "icon": "key",
+          "id_field": "key",
+          "kind": "form",
+          "label": "Create key",
+          "module": "music-admin",
+          "order": 47,
+          "roles": [
+            "admin"
+          ],
+          "title_field": "key"
+        }
+      }
+    },
+    "/api/v1/music/admin/clients/{client_id}/keys/{key_id}": {
+      "delete": {
+        "operationId": "revoke_key_api_v1_music_admin_clients__client_id__keys__key_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Client Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Key",
+        "tags": [
+          "music"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "admin",
+          "icon": "key",
+          "id_field": "id",
+          "kind": "action",
+          "label": "Revoke key",
+          "module": "music-admin",
+          "order": 47,
+          "roles": [
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/music/admin/clients/{client_id}/keys/{key_id}/regenerate": {
+      "post": {
+        "description": "A replacement key (plaintext in this response only); the old key stops working now.",
+        "operationId": "regenerate_key_api_v1_music_admin_clients__client_id__keys__key_id__regenerate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Client Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/KeyRegenerateIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyCreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Regenerate Key",
+        "tags": [
+          "music"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "admin",
+          "icon": "key",
+          "id_field": "key",
+          "kind": "form",
+          "label": "Regenerate key",
+          "module": "music-admin",
+          "order": 47,
+          "roles": [
+            "admin"
+          ],
+          "title_field": "key"
         }
       }
     },

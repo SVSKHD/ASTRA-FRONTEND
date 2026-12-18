@@ -99,6 +99,7 @@ const isMock = useMockAdapters()
           <span class="text-[1.05em] font-[680]">Environment keys</span>
           <span class="truncate text-[.74em] text-text3">{{ isMock ? 'Masks from the Aureon server · values in this prototype are fictional' : 'Masks from the Aureon server · values are never stored in the browser' }}</span>
         </div>
+        <button aria-label="Music API keys" data-tip="Music API keys" class="hbtn" @click="ui.open('mKeys', {})"><span class="ms text-[20px]">library_music</span></button>
         <button aria-label="Import .env" data-tip="Import .env" class="hbtn" @click="ui.open('kImp', {})"><span class="ms text-[20px]">upload</span></button>
         <button aria-label="Add key" data-tip="Add key" class="hbtn" @click="ui.open('kEdit', { id: null })"><span class="ms text-[20px]">add</span></button>
         <button aria-label="Close" data-tip="Close" class="hbtn" @click="close"><span class="ms text-[20px]">close</span></button>
