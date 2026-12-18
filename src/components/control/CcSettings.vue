@@ -40,6 +40,7 @@ import BudgetCard from '@/components/ai/costs/BudgetCard.vue'
 import DhanSessionBar from '@/components/control/DhanSessionBar.vue'
 import SettingField from '@/components/control/SettingField.vue'
 import SettingsBlock from '@/components/settings/SettingsBlock.vue'
+import MusicApiKeys from '@/components/control/MusicApiKeys.vue'
 import SettingReauth from '@/components/control/SettingReauth.vue'
 import SettingsDiagnostics from '@/components/control/settings/SettingsDiagnostics.vue'
 import { aureon } from '@/api/client'
@@ -486,6 +487,10 @@ async function saveAndLeave() {
         </Accordion>
       </section>
     </template>
+
+    <!-- API keys Aureon issues to other apps. Its own data and states, so it shows even when
+         the settings list above failed to load. -->
+    <MusicApiKeys />
 
     <SettingReauth :writer="writer" />
     <UnsavedSheet
