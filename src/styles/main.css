@@ -123,3 +123,57 @@ textarea:-webkit-autofill {
     opacity: 1;
   }
 }
+
+/* ---------- writing assistant: underlines are decoration only, never part of the text ---------- */
+.wa-mirror {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+}
+.wa-mirror .wa-line {
+  display: block;
+  white-space: pre;
+}
+.wa-mark {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+  text-decoration-color: color-mix(in srgb, var(--bad) 80%, transparent);
+}
+.wa-mark.wa-grammar,
+.wa-mark.wa-punctuation {
+  text-decoration-color: color-mix(in srgb, var(--warn) 85%, transparent);
+}
+.wa-mark.wa-clarity,
+.wa-mark.wa-style,
+.wa-mark.wa-rewrite {
+  text-decoration-style: solid;
+  text-decoration-color: color-mix(in srgb, var(--accent) 75%, transparent);
+}
+::highlight(wa-spelling),
+::highlight(wa-capitalization) {
+  text-decoration: underline wavy color-mix(in srgb, var(--bad) 80%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+::highlight(wa-grammar),
+::highlight(wa-punctuation) {
+  text-decoration: underline wavy color-mix(in srgb, var(--warn) 85%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+::highlight(wa-clarity),
+::highlight(wa-style),
+::highlight(wa-rewrite) {
+  text-decoration: underline color-mix(in srgb, var(--accent) 75%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}

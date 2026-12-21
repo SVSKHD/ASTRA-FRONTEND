@@ -5,7 +5,7 @@
  */
 import { computed } from 'vue'
 import MiniDialog from './MiniDialog.vue'
-import { useUi } from '@/stores/ui'
+import { useUi, TABS } from '@/stores/ui'
 import { useSettings } from '@/stores/settings'
 import { useTodo } from '@/features/todo/store'
 import { useActions } from '@/features/actions'
@@ -22,7 +22,7 @@ const url = computed(() => settings.s.tradeUrl || '/trading')
 const items = computed(() => {
   const drafts = (ui.isOpen('newTask') ? 1 : 0) + (ui.isOpen('note') ? 1 : 0)
   return [
-    { i: 'tab', l: 'Tab', v: { todo: 'Todo', calendar: 'Calendar', notes: 'Notes', timeline: 'Timeline' }[ui.tab] },
+    { i: 'tab', l: 'Tab', v: TABS.find((t) => t.id === ui.tab)?.l ?? ui.tab },
     { i: 'today', l: 'Selected date', v: fmtDate(ui.selDate) },
     { i: 'filter_list', l: 'Filters', v: (todo.filter === 'all' ? 'All tasks' : todo.filter) + (todo.tagFilter ? ' · #' + todo.tagFilter : '') + (todo.hideDone ? ' · completed hidden' : '') },
     { i: 'swap_vert', l: 'Scroll position', v: 'Kept' },

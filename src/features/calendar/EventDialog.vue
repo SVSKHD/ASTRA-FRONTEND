@@ -116,6 +116,7 @@ function del() {
       ref="titleEl"
       v-model="f.title"
       aria-label="Event title"
+      v-writing="{ id: `event:${props.id || 'new'}:title` }"
       placeholder="Event title"
       class="border-0 border-b border-solid border-sep bg-transparent pb-2.5 pt-1 text-[1.15em] font-[650]"
     />

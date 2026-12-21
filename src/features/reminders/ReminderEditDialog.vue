@@ -185,11 +185,12 @@ const del = () => f.id && askDeleteReminder(f.id, f.occ)
         ref="titleEl"
         v-model="f.title"
         aria-label="Reminder title"
+        v-writing="{ id: `reminder:${props.id || 'new'}:title` }"
         placeholder="Remind me to…"
         class="w-full border-0 border-b border-solid border-sep bg-transparent pb-2.5 pt-1.5 text-[1.2em] font-[650]"
       />
       <span v-if="f.err" class="-mt-2 text-[.82em] text-bad">{{ f.err }}</span>
-      <textarea v-model="f.desc" aria-label="Description" placeholder="Notes" rows="2" class="resize-none rounded-r3 border-0 bg-fill px-3 py-2.5" />
+      <textarea v-model="f.desc" v-writing="{ id: `reminder:${props.id || 'new'}:desc` }" aria-label="Description" placeholder="Notes" rows="2" class="resize-none rounded-r3 border-0 bg-fill px-3 py-2.5" />
       <div class="grid grid-cols-2 gap-2.5">
         <label class="flex flex-col gap-[5px]">
           <span class="re-lbl">Date</span>

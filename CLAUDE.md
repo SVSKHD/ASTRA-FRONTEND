@@ -33,6 +33,25 @@ data into app fields, change layout, or decide what the app shows.
 - Secrets (key values, passwords) are never stored in the browser or logged; the activity logs
   record key names only.
 
+## Writing assistant
+
+Spelling, grammar and rewrite suggestions (`features/writing-assistant/`), from Aureon's writing
+endpoint: Claude through Aureon's gateway, no tools, no conversation (`docs/writing-assistant-api.md`).
+Aureon does not serve that endpoint yet; until it does the app says "Not available on this Aureon
+server" and never fakes it.
+
+- **Nothing changes without approval.** A response, opening the popover, Dismiss and closing never
+  touch the text. Accept applies exactly one suggestion, after re-checking that its paragraph is
+  unchanged; Undo reverts only that change. Never apply a suggestion automatically.
+- **Explicit opt-in per editor** with `v-writing="{ id }"` (unique id per field). Never on passwords,
+  keys, auth codes, search, URLs, emails, numbers, dates and times, trading or code editors (the
+  directive refuses those types and anything inside `data-no-writing`).
+- **Decoration only.** Underlines are a mirror layer (inputs, textareas) or the CSS Custom Highlight
+  API (contenteditable). Suggestion markup must never reach saved HTML or Markdown.
+- **Privacy.** Off by default; "while I type" is a second opt-in. Send only the paragraph being
+  checked, never other records, ids or metadata. Do not log the text.
+- Offsets: the server speaks Unicode code points, the app UTF-16; convert, then re-check `original`.
+
 ## UI
 
 - `/ui` (signed in) shows every shared component live with usage and source

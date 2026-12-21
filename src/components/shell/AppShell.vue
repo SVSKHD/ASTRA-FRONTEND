@@ -32,10 +32,14 @@ import TodoToolbar from '@/features/todo/TodoToolbar.vue'
 import CalendarView from '@/features/calendar/CalendarView.vue'
 import CalendarToolbar from '@/features/calendar/CalendarToolbar.vue'
 import { useCalendar } from '@/features/calendar/store'
+import WritingButton from '@/features/writing-assistant/WritingButton.vue'
+import WritingPopover from '@/features/writing-assistant/WritingPopover.vue'
 import NotesView from '@/features/notes/NotesView.vue'
 import NotesToolbar from '@/features/notes/NotesToolbar.vue'
 import TimelineView from '@/features/timeline/TimelineView.vue'
 import TimelineToolbar from '@/features/timeline/TimelineToolbar.vue'
+import ChatView from '@/features/chat/ChatView.vue'
+import ChatToolbar from '@/features/chat/ChatToolbar.vue'
 
 const ui = useUi()
 // Settings → Haptic feedback
@@ -55,6 +59,7 @@ const VIEWS: Record<string, [Component, Component]> = {
   calendar: [CalendarView, CalendarToolbar],
   notes: [NotesView, NotesToolbar],
   timeline: [TimelineView, TimelineToolbar],
+  chat: [ChatView, ChatToolbar],
 }
 /** screens mount on first visit and then stay mounted */
 const seen = reactive(new Set<string>([ui.tab]))
@@ -231,6 +236,8 @@ onBeforeUnmount(() => {
         <AppToast />
         <DeployNotice />
         <AppMenu />
+        <WritingButton />
+        <WritingPopover />
         <SignInScreen v-if="auth.ph" />
         <AppTooltip />
       </div>

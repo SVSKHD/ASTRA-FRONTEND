@@ -15,6 +15,7 @@ import type { Note } from '@/types'
 import TagCreate from '@/components/ui/TagCreate.vue'
 import { useProjects } from '@/features/projects/store'
 import ChecklistEditor from './ChecklistEditor.vue'
+import { bubblesDuplicate } from '@/features/writing-assistant/bubbles'
 import {
   createNoteFor, deleteTask, genSummary, moveTask, noteText, openMerge, openNotePicker, openTaskReminder, tagMenu, taskMenu, toggleTask, unlinkNote,
 } from './tasks'
@@ -171,12 +172,14 @@ function addTag(e: MouseEvent) {
       <input
         :value="t.title"
         aria-label="Title"
+        v-writing="{ id: `task:${t.id}:title`, suppress: bubblesDuplicate(t.id, 'title') }"
         class="w-full border-0 bg-transparent p-0 text-[1.35em] font-[680] tracking-[-.015em]"
         @input="setTitle"
       />
       <textarea
         :value="t.desc"
         aria-label="Description"
+        v-writing="{ id: `task:${t.id}:desc`, suppress: bubblesDuplicate(t.id, 'desc') }"
         placeholder="Add a description"
         rows="2"
         class="-mt-2 w-full resize-none border-0 bg-transparent p-0 leading-normal text-text2"
@@ -219,7 +222,7 @@ function addTag(e: MouseEvent) {
           <span class="ms text-[15px]">folder_special</span>{{ pj.title }}
         </button>
       </div>
-      <ChecklistEditor :model-value="t.checklist || []" @update:model-value="(v) => ws.updTask(t!.id, { checklist: v })" />
+      <ChecklistEditor :writing="`task:${t.id}:check`" :model-value="t.checklist || []" @update:model-value="(v) => ws.updTask(t!.id, { checklist: v })" />
 
       <button
         class="flex cursor-pointer items-center gap-3 rounded-r2 border border-sep bg-fill px-3 py-2 text-left hover:bg-hover"

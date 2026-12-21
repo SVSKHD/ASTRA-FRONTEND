@@ -81,6 +81,28 @@ edited, links added, the project's start, and commits on linked repos (read thro
 GitHub endpoints, memory only). Tasks and notes join a project from the project sheet, from
 "Add to project…" in their menus, or by creating them there (`NewTaskInit.projectId`).
 
+## Chat tab
+
+The fifth primary tab (Todo, Calendar, Notes, Timeline, Chat). `features/chat/` registers its
+view and toolbar in AppShell's `VIEWS` like the others, so it gets the same panes, transitions
+and kept state. It is a workspace foundation only: no composer, model picker, conversations or
+messaging yet, and it does not touch Bubbles' voice service. Stored tab ids are validated
+(`isTabId`): an unknown one falls back to Todo.
+
+## Writing assistant
+
+`features/writing-assistant/`: one engine (`engine.ts`, Pinia) for every editor that opts in with
+`v-writing`. The service (`services/writingAssistant.ts`) calls Aureon's writing endpoint through
+the shared `aureon` client (cookie session, CSRF, 401 handling, sign-out cancellation); the mock
+adapter is dev/test only. Model output is validated in `validate.ts` (offsets, overlaps, protected
+spans from `text.ts`: code, URLs, emails, numbers, dates, Markdown syntax). Adapters: `field.ts`
+(input/textarea, mirror layer) and `rich.ts` (contenteditable, CSS Custom Highlight API); both
+apply an accepted change through the editor's own input path, so existing saving, sync, logging
+and native undo work unchanged. `WritingPopover.vue` (Accept / Dismiss) and `WritingButton.vue`
+(check now, rewrites) live in AppShell. Requests: after a typing pause, not during IME
+composition, only changed paragraphs near the caret, shared and cached (300 entries), latest
+wins, cancelled on unmount and sign-out, 8 automatic checks a minute with backoff on 429/5xx.
+
 ## Build & deploy notice
 
 `stores/deploys.ts` follows Aureon's deploy monitor (`/api/v1/github/actions/monitor`, `/deploys/{run}/progress|logs`). The DevOps SSE stream (`/api/v1/devops/stream`) only triggers a re-read; without it the store polls (4 s while active, 30 s idle, 5 min idle with the stream). A 403 hides it for non-admins. Success is shown only for outcome `completed` (health verified). `stores/version.ts` compares the bundle's `__BUILD__` with `/version.json` (emitted by `vite.config.ts`) and offers an update that flushes workspace sync first and reloads once.

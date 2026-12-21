@@ -10,7 +10,7 @@ import { uid } from '@/lib/util'
 import { haptic } from '@/interaction/device'
 import type { TaskCheck } from '@/types'
 
-const props = defineProps<{ modelValue: TaskCheck[] }>()
+const props = defineProps<{ modelValue: TaskCheck[]; /** writing assistant id prefix (explicit opt-in) */ writing?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [v: TaskCheck[]] }>()
 
 const items = computed(() => props.modelValue || [])
@@ -100,6 +100,7 @@ function onItemBlur(x: TaskCheck) {
           data-ck
           :value="x.t"
           :aria-label="'Checklist item ' + (i + 1)"
+          v-writing="writing ? { id: `${writing}:${x.id}` } : null"
           enterkeyhint="next"
           autocomplete="off"
           class="ck-text"

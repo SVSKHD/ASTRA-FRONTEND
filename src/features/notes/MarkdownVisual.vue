@@ -10,7 +10,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { editorToMd, mdToEditor, type VisualCmd } from './mdVisual'
 
-const props = defineProps<{ modelValue: string; placeholder?: string }>()
+const props = defineProps<{ modelValue: string; placeholder?: string; /** writing assistant editor id (explicit opt-in) */ writing?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [string] }>()
 
 const el = ref<HTMLElement | null>(null)
@@ -358,6 +358,7 @@ defineExpose({ cmd, save })
     role="textbox"
     aria-multiline="true"
     aria-label="Note"
+    v-writing="writing ? { id: writing } : null"
     :data-ph="placeholder || 'Start writing… # for a heading, - for a list, [] for a checklist'"
     class="mdv min-h-[220px] flex-none text-[1.02em] leading-[1.65] outline-none [overflow-wrap:anywhere]"
     spellcheck="true"

@@ -22,7 +22,7 @@ function select(id: (typeof TABS)[number]['id']) {
       :aria-selected="i === idx"
       :aria-label="t.l"
       :data-tip="t.l"
-      class="relative grid h-11 w-[52px] cursor-pointer place-items-center rounded-[22px] border-0 bg-transparent transition-[color] duration-200"
+      class="relative grid h-11 w-[52px] max-[359px]:w-[46px] cursor-pointer place-items-center rounded-[22px] border-0 bg-transparent transition-[color] duration-200"
       :style="{ color: i === idx ? 'var(--accent)' : 'var(--text2)' }"
       @click="select(t.id)"
     >

@@ -197,6 +197,7 @@ const host = (u: string) => {
           v-if="p"
           :value="p.title"
           aria-label="Project name"
+          v-writing="{ id: `project:${p.id}:title` }"
           class="min-w-0 flex-1 border-0 bg-transparent p-0 text-[1.15em] font-[680]"
           @input="setTitle"
           @blur="fixTitle"
@@ -214,6 +215,7 @@ const host = (u: string) => {
       <textarea
         :value="p.desc"
         aria-label="Project description"
+        v-writing="{ id: `project:${p.id}:desc` }"
         placeholder="What is this project about?"
         rows="2"
         class="-mt-1 w-full resize-none border-0 bg-transparent p-0 leading-normal text-text2"
@@ -248,6 +250,7 @@ const host = (u: string) => {
         <textarea
           v-model="upd"
           aria-label="Progress update"
+          v-writing="{ id: `project:${p.id}:progress` }"
           placeholder="What moved forward?"
           rows="2"
           class="w-full resize-none rounded-r3 border border-sep bg-fill px-3 py-2.5 leading-normal"
@@ -309,7 +312,7 @@ const host = (u: string) => {
             <!-- a progress update -->
             <div v-if="it.kind === 'update'" class="min-w-0 flex-1 rounded-r3 px-3 py-2" :style="{ background: bg }">
               <template v-if="editing && editing.id === it.updId">
-                <textarea v-model="editing.text" aria-label="Edit progress" rows="3" class="w-full resize-none rounded-lg border border-sep bg-fill px-2.5 py-2 leading-normal" />
+                <textarea v-model="editing.text" v-writing="{ id: `project:${p.id}:progress:${editing.id}` }" aria-label="Edit progress" rows="3" class="w-full resize-none rounded-lg border border-sep bg-fill px-2.5 py-2 leading-normal" />
                 <div class="mt-1.5 flex flex-wrap items-center gap-2">
                   <input v-model="editing.date" type="date" :max="TODAY" aria-label="Day of this progress" class="pj-field" />
                   <span class="flex-1" />
