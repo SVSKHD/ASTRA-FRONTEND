@@ -4,7 +4,7 @@ import { nextTick } from 'vue'
 import { useSettings } from '@/stores/settings'
 import { useAuth } from '@/stores/auth'
 import { writingService } from '@/services/writingAssistant'
-import { useWriting } from './engine'
+import { isAutocorrect, useWriting } from './engine'
 import { WritingError } from './types'
 
 const flush = async (ms = 400) => {
@@ -310,5 +310,100 @@ describe('rich text editors', () => {
     w.openSuggestion(next)
     w.accept(next.id)
     expect(root.querySelector('a')?.outerHTML).toBe('<a href="https://x.io">integration</a>')
+  })
+})
+
+describe('/autocorrect', () => {
+  const type = (el: HTMLTextAreaElement | HTMLInputElement, add: string, key?: string) => {
+    if (key) {
+      el.value += add
+      el.setSelectionRange(el.value.length, el.value.length)
+      el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+      return
+    }
+    el.value += add
+    el.setSelectionRange(el.value.length, el.value.length)
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: add.slice(-1) }))
+  }
+
+  it('recognises the command and near misses, nothing else', () => {
+    for (const w of ['autocorrect', 'AutoCorrect', 'autocorrcet', 'autocorect', 'correct']) expect(isAutocorrect(w), w).toBe(true)
+    for (const w of ['auto', 'correction', 'autocomplete', 'notes', 'autocorrectnow']) expect(isAutocorrect(w), w).toBe(false)
+  })
+
+  it('Enter after the command corrects every field of that record, then one Undo reverts all', async () => {
+    const { w } = await setup()
+    const ui = (await import('@/stores/ui')).useUi()
+    const toast = vi.spyOn(ui, 'toast')
+    const title = textarea('Teh plan for tommorow')
+    const body = textarea('Please reveiw the intergration.\n\nWe will recieve it.')
+    const other = textarea('Teh other note')
+    w.register(title, { id: 'note:n1:title' })
+    w.register(body, { id: 'note:n1:body' })
+    w.register(other, { id: 'note:n2:body' })
+    type(body, ' /autocorrcet', 'Enter')
+    await flush()
+    expect(title.value).toBe('The plan for tomorrow')
+    expect(body.value).toBe('Please review the integration.\n\nWe will receive it.')
+    expect(other.value).toBe('Teh other note') // another record is never touched
+    const [msg, , undo] = toast.mock.calls.at(-1)!
+    expect(msg).toBe('Corrected 5 mistakes')
+    ;(undo as () => void)()
+    expect(title.value).toBe('Teh plan for tommorow')
+    expect(body.value).toBe('Please reveiw the intergration.\n\nWe will recieve it.')
+  })
+
+  it('a space after the command works too (phones), and the command text is removed', async () => {
+    const { w } = await setup()
+    const el = textarea('Teh end')
+    w.register(el, { id: 'task:t1:desc' })
+    type(el, ' /autocorrect ')
+    await flush()
+    expect(el.value).toBe('The end')
+  })
+
+  it('a paragraph edited while the check was running is left alone', async () => {
+    const { w } = await setup()
+    const el = textarea('Teh first.\n\nTeh second.')
+    w.register(el, { id: 'task:t2:desc' })
+    const waiting: (() => void)[] = []
+    const real = writingService.suggest.bind(writingService)
+    vi.spyOn(writingService, 'suggest').mockImplementation(async (req, sig) => {
+      await new Promise<void>((r) => waiting.push(r))
+      return real(req, sig)
+    })
+    const run = w.autocorrect('task:t2:desc')
+    await flush(10)
+    expect(waiting).toHaveLength(2)
+    el.value = 'Teh first.\n\nTeh second, edited.'
+    waiting.forEach((r) => r())
+    await flush(400)
+    await run
+    expect(el.value).toBe('The first.\n\nTeh second, edited.')
+  })
+
+  it('does nothing while the assistant is off, and says how to turn it on', async () => {
+    const { w, s } = await setup()
+    const ui = (await import('@/stores/ui')).useUi()
+    const toast = vi.spyOn(ui, 'toast')
+    s.s.writingOn = false
+    await flush(10)
+    const el = textarea('Teh end')
+    w.register(el, { id: 'task:t3:desc' })
+    expect(await w.autocorrect('task:t3:desc')).toBe(0)
+    expect(el.value).toBe('Teh end')
+    expect(toast.mock.calls.at(-1)![0]).toMatch(/Turn on the writing assistant/)
+  })
+
+  it('the New task dialog (two-part ids) corrects its title and description together', async () => {
+    const { w } = await setup()
+    const t = textarea('Teh title')
+    const d = textarea('We will recieve it')
+    w.register(t, { id: 'newtask:title' })
+    w.register(d, { id: 'newtask:desc' })
+    const run = w.autocorrect('newtask:title')
+    await flush()
+    expect(await run).toBe(2)
+    expect([t.value, d.value]).toEqual(['The title', 'We will receive it'])
   })
 })

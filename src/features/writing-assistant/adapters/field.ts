@@ -111,6 +111,10 @@ export function fieldAdapter(el: Field): EditorAdapter {
       return el.getBoundingClientRect()
     },
     replace: setValue,
+    place(at) {
+      el.focus({ preventScroll: true })
+      el.setSelectionRange(at, at)
+    },
     decorate(next) {
       list = next.slice().sort((a, b) => a.absStart - b.absStart)
       if (!list.length && !mirror) return

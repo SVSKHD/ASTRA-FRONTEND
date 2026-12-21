@@ -115,8 +115,11 @@ export const useWriting = defineStore('writing', () => {
     unregister(opts.id)
     const ad = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? fieldAdapter(el) : richAdapter(el, opts.id)
     const st: EditorState = { opts, ad, seq: 0, composing: false, lastInput: 0, checking: false, error: '', list: [], dispose: () => {} }
-    const onInput = () => {
+    const onInput = (e: Event) => {
       st.lastInput = Date.now()
+      // "/autocorrect" then a space (phones send no usable keydown for it)
+      const ie = e as InputEvent
+      if (ie.inputType === 'insertText' && ie.data === ' ' && !st.composing && !applying && runCommand(st, 1)) return
       render(st) // stale underlines go at once
       if (pop.open && pop.editor === opts.id) closePopover()
       schedule(st)
@@ -129,10 +132,17 @@ export const useWriting = defineStore('writing', () => {
     const onCs = () => (st.composing = true)
     const onCe = () => {
       st.composing = false
-      onInput()
+      onInput(new Event('input'))
     }
     const onClick = () => openAtCaret(st, false)
     const onKey = (e: KeyboardEvent) => {
+      // "/autocorrect" then Enter or Tab: run it instead of starting a new line
+      if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.isComposing && !st.composing && runCommand(st, 0)) {
+        // the field's own Enter (create the task, add a list item…) must not run as well
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        return
+      }
       // Ctrl/⌘ + . opens the suggestion at the caret (keyboard users)
       if ((e.ctrlKey || e.metaKey) && e.key === '.') {
         e.preventDefault()
@@ -145,7 +155,7 @@ export const useWriting = defineStore('writing', () => {
     el.addEventListener('compositionstart', onCs)
     el.addEventListener('compositionend', onCe)
     el.addEventListener('click', onClick)
-    el.addEventListener('keydown', onKey)
+    el.addEventListener('keydown', onKey, true) // capture: before the field's own key handlers
     st.dispose = () => {
       el.removeEventListener('input', onInput)
       el.removeEventListener('focus', onFocus)
@@ -153,7 +163,7 @@ export const useWriting = defineStore('writing', () => {
       el.removeEventListener('compositionstart', onCs)
       el.removeEventListener('compositionend', onCe)
       el.removeEventListener('click', onClick)
-      el.removeEventListener('keydown', onKey)
+      el.removeEventListener('keydown', onKey, true)
     }
     editors.set(opts.id, st)
     render(st) // cached suggestions for this text show without a request
@@ -470,6 +480,143 @@ export const useWriting = defineStore('writing', () => {
     }
   }
 
+  /* ---------- /autocorrect: the one bulk approval ---------- */
+  /**
+   * The person typed the command (`/autocorrect`, or a near miss like `/autocorrcet`) at the caret,
+   * followed by Enter, Tab (`after` 0) or a space (`after` 1, already inserted). Removes the
+   * command and corrects the record it was typed in.
+   */
+  function runCommand(st: EditorState, after: number): boolean {
+    const c = st.ad.caret()
+    if (c == null) return false
+    const text = st.ad.text()
+    const m = /(^|[ \t\n])\/([A-Za-z]{5,14})$/.exec(text.slice(0, c - after))
+    if (!m || !isAutocorrect(m[2])) return false
+    // remove the command and the space typed before it (not a line break)
+    const start = c - after - m[2].length - 1 - (m[1] === ' ' || m[1] === '\t' ? 1 : 0)
+    const cmd = '/' + m[2]
+    const was = text.split(cmd).length
+    applying = true
+    try {
+      st.ad.replace(start, c, '')
+    } finally {
+      applying = false
+    }
+    // editors that re-render (Markdown) may tidy spaces, so judge by the command being gone
+    if (st.ad.text().split(cmd).length >= was) return false
+    void autocorrect(st.opts.id)
+    return true
+  }
+
+  /** the record an editor belongs to: `note:n1:body` → `note:n1:` (title, body, checklist…), `newtask:title` → `newtask:` */
+  const recordOf = (id: string) => {
+    const p = id.split(':')
+    return p.slice(0, p.length >= 3 ? 2 : 1).join(':') + ':'
+  }
+  const FIX_KINDS: CheckKind[] = ['spelling', 'grammar', 'punctuation', 'capitalization']
+  const FIXABLE = new Set<string>(FIX_KINDS)
+  const fixing = new Set<string>()
+  /** true while the engine itself is changing text (never read its own edits as typing a command) */
+  let applying = false
+
+  /**
+   * Correct every spelling, grammar, punctuation and capitalization mistake in the record this
+   * editor belongs to (all its fields), because the person asked for exactly that. Each change is
+   * still re-checked against the text it was found in; one Undo reverts all of them.
+   */
+  async function autocorrect(id: string): Promise<number> {
+    const origin = editors.get(id)
+    if (!origin) return 0
+    if (!on.value) {
+      ui.toast('Turn on the writing assistant in Settings to use /autocorrect', 'spellcheck')
+      return 0
+    }
+    if (cfg.state !== 'ready') await loadConfig(cfg.state === 'error')
+    if (!usable.value) {
+      ui.toast(cfg.reason || 'The writing assistant is not available', 'spellcheck')
+      return 0
+    }
+    const rec = recordOf(id)
+    if (fixing.has(rec)) return 0
+    fixing.add(rec)
+    const group = [...editors.values()].filter((x) => x.opts.id.startsWith(rec))
+    const caret = origin.ad.caret() ?? origin.ad.text().length
+    for (const x of group) busy[x.opts.id] = true
+    let done: UndoRec[] = []
+    try {
+      // 1. find: every paragraph of every field, a few at a time (the same paragraph once)
+      const found = new Map<string, SegSuggestion[]>()
+      const todo = [...new Set(group.flatMap((x) => segments(x.ad.text()).map((g) => g.text)).filter((t) => t.trim().length >= 2 && t.length <= cfg.maxChars))]
+      const md = (t: string) => group.some((x) => x.opts.format === 'markdown' && x.ad.text().includes(t))
+      const single = (t: string) => group.some((x) => x.ad.el instanceof HTMLInputElement && x.ad.text() === t)
+      const ctrl = new AbortController()
+      let i = 0
+      const worker = async () => {
+        while (i < todo.length) {
+          const t = todo[i++]
+          const k = 'fix|' + hash(t)
+          const hit = cache.get(k)
+          if (hit) {
+            found.set(t, hit)
+            continue
+          }
+          const res = await writingService.suggest({ mode: 'check', kinds: FIX_KINDS, action: null, style: style(), format: md(t) ? 'markdown' : 'plain', segments: [{ id: 's0', text: t }] }, ctrl.signal)
+          const v = validate(t, res.suggestions.filter((r) => r?.segment === 's0'), { mode: 'check', protect: protectedSpans(t, md(t)), singleLine: single(t) }).filter((x) => FIXABLE.has(x.category))
+          remember(k, v)
+          found.set(t, v)
+        }
+      }
+      try {
+        await Promise.all(Array.from({ length: Math.min(3, todo.length) }, worker))
+      } catch (e) {
+        ctrl.abort()
+        const w = toWritingError(e)
+        if (w.kind !== 'aborted') ui.toast(w.message, 'spellcheck')
+        return 0
+      }
+      // 2. apply: per field, last to first so earlier offsets stay true; only where the paragraph
+      //    is still exactly the text that was checked and the words are still there
+      let place = caret
+      applying = true
+      for (const x of group) {
+        if (!editors.has(x.opts.id) || x.composing) continue
+        const text = x.ad.text()
+        const list: Suggestion[] = []
+        for (const g of segments(text))
+          for (const f of found.get(g.text) ?? []) list.push({ ...f, id: '', editor: x.opts.id, rev: g.rev, absStart: g.start + f.start, absEnd: g.start + f.end })
+        list.sort((a, b) => b.absStart - a.absStart)
+        let floor = Infinity
+        for (const f of list) {
+          if (f.absEnd > floor) continue // overlaps one already applied
+          const now = x.ad.text()
+          if (now.slice(f.absStart, f.absEnd) !== f.original) continue
+          if (!x.ad.replace(f.absStart, f.absEnd, f.replacement)) continue
+          floor = f.absStart
+          done.push({ editor: x.opts.id, start: f.absStart, before: f.original, after: f.replacement })
+          if (x === origin && f.absEnd <= place) place += f.replacement.length - f.original.length
+        }
+        render(x)
+      }
+      applying = false
+      if (editors.has(id)) origin.ad.place(Math.max(0, place))
+      const recs = done
+      const n = recs.length
+      ui.toast(n ? `Corrected ${n} mistake${n === 1 ? '' : 's'}` : 'No mistakes found', 'spellcheck', n ? () => undoAll(recs) : undefined)
+      return n
+    } finally {
+      applying = false
+      fixing.delete(rec)
+      for (const x of group) busy[x.opts.id] = false
+      done = []
+    }
+  }
+  /** Undo a whole /autocorrect, newest change first (so every recorded offset is still true). */
+  function undoAll(recs: UndoRec[]) {
+    let failed = 0
+    for (const r of [...recs].reverse()) if (!undo(r)) failed++
+    if (failed) ui.toast(`${failed} change${failed === 1 ? '' : 's'} couldn’t be undone · that text has changed since`, 'history')
+  }
+
   /* ---------- sign out / account switch ---------- */
   function clearAll(full = true) {
     cfgCtrl?.abort()
@@ -507,11 +654,26 @@ export const useWriting = defineStore('writing', () => {
     selectionOf: (id: string) => editors.get(id)?.ad.selection() ?? null,
     firstSuggestion: (id: string) => editors.get(id)?.list[0] ?? null,
     rectOf: (id: string) => editors.get(id)?.ad.el.getBoundingClientRect() ?? null,
-    loadConfig, register, unregister, openSuggestion, closePopover, reposition, accept, dismiss, undo, checkNow, rewriteAt, clearAll,
+    loadConfig, register, unregister, openSuggestion, closePopover, reposition, accept, dismiss, undo, checkNow, rewriteAt, autocorrect, clearAll,
     /** for tests */
     _cache: cache, _editors: editors,
   }
 })
+
+/** `/autocorrect`, `/autocorrcet`, `/AutoCorrect`…: within two typos; also `/correct` */
+export function isAutocorrect(word: string): boolean {
+  const w = word.toLowerCase()
+  if (w === 'correct') return true
+  const t = 'autocorrect'
+  if (Math.abs(w.length - t.length) > 2) return false
+  let prev = Array.from({ length: t.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= w.length; i++) {
+    const cur = [i]
+    for (let j = 1; j <= t.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (w[i - 1] === t[j - 1] ? 0 : 1))
+    prev = cur
+  }
+  return prev[t.length] <= 2
+}
 
 const clip = (s: string) => (s.length > 28 ? s.slice(0, 27) + '…' : s)
 export { WritingError }

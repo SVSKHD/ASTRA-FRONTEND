@@ -117,6 +117,15 @@ export function richAdapter(root: HTMLElement, key: string): EditorAdapter {
       const b = typeof r?.getBoundingClientRect === 'function' ? r.getBoundingClientRect() : null
       return b && (b.width || b.height) ? b : root.getBoundingClientRect()
     },
+    place(at) {
+      const r = range(at, at)
+      root.focus({ preventScroll: true })
+      const s = globalThis.getSelection?.()
+      if (r && s) {
+        s.removeAllRanges()
+        s.addRange(r)
+      }
+    },
     replace(start, end, text) {
       const r = range(start, end)
       if (!r || r.toString() !== value.slice(start, end)) return false
