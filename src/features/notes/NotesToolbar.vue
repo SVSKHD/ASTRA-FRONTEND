@@ -6,12 +6,14 @@ import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
 import { tabHeader } from '@/components/shell/header'
 import { useNotes } from './store'
+import { useNotesSelect } from './selection'
 import MarkdownImport from './MarkdownImport.vue'
 
 const ui = useUi()
 const ws = useWorkspace()
 const notes = useNotes()
 const { q, tag, layout } = storeToRefs(notes)
+const sel = useNotesSelect()
 
 watchEffect(() => (tabHeader.notes.title = tag.value ? '#' + tag.value : 'All notes'))
 
@@ -23,8 +25,14 @@ function tagFilter(e: MouseEvent) {
   ])
 }
 const tools = computed(() => [
-  { i: 'grid_view', l: 'Grid view', on: layout.value === 'grid', run: () => (layout.value = 'grid') },
-  { i: 'view_list', l: 'List view', on: layout.value === 'list', run: () => (layout.value = 'list') },
+  // phones: one toggle (room for the search box); wider screens: both
+  ...(ui.mobile
+    ? [layout.value === 'grid' ? { i: 'view_list', l: 'List view', on: false, run: () => (layout.value = 'list') } : { i: 'grid_view', l: 'Grid view', on: false, run: () => (layout.value = 'grid') }]
+    : [
+        { i: 'grid_view', l: 'Grid view', on: layout.value === 'grid', run: () => (layout.value = 'grid') },
+        { i: 'view_list', l: 'List view', on: layout.value === 'list', run: () => (layout.value = 'list') },
+      ]),
+  { i: 'checklist', l: 'Select notes', on: sel.active, run: () => (sel.active ? sel.exit() : sel.enter()) },
   { i: 'sell', l: 'Filter by tag', on: !!tag.value, run: tagFilter },
   { i: 'note_add', l: 'New Markdown note', on: false, run: () => notes.newNote() },
   { i: 'upload_file', l: 'Import .md file', on: false, run: () => notes.importMarkdown() },

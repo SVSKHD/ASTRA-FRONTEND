@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useProjects } from '@/features/projects/store'
 /** Notes tab: pinned + other notes as cards (grid) or rows (list). */
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
@@ -11,12 +11,40 @@ import { TODAY, fmtDate, fmtTime } from '@/lib/date'
 import type { Note } from '@/types'
 import { NT } from './markdown'
 import { useNotes } from './store'
+import { useNotesSelect } from './selection'
+import { longPress } from '@/interaction/longPress'
 
 const ui = useUi()
 const ws = useWorkspace()
 const act = useActions()
 const notes = useNotes()
 const { q, tag, layout } = storeToRefs(notes)
+const sel = useNotesSelect()
+const lp = longPress((id) => sel.enter(id))
+
+/** a tap: select while selecting (Shift: a range), ⌘/Ctrl-click starts selecting, else open */
+function tap(e: MouseEvent, id: string) {
+  if (lp.clicked()) return
+  if (sel.active) return e.shiftKey ? sel.range(id) : sel.toggle(id)
+  if (e.metaKey || e.ctrlKey) return sel.enter(id)
+  if (e.shiftKey) {
+    sel.enter()
+    return sel.range(id)
+  }
+  notes.openNote(id)
+}
+function onSelKey(e: KeyboardEvent) {
+  if (!sel.active || ui.tab !== 'notes' || ui.stack.length || ui.menu) return
+  const tg = e.target as HTMLElement | null
+  if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return
+  if (e.key === 'Escape') sel.exit()
+  else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
+    e.preventDefault()
+    sel.selectAll()
+  }
+}
+onMounted(() => window.addEventListener('keydown', onSelKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onSelKey))
 
 function noteMenu(e: MouseEvent, n: Note) {
   e.stopPropagation()
@@ -75,18 +103,29 @@ const sections = computed(() => {
       : [{ key: 'a', label: q.value ? ns.length + ' result' + (ns.length === 1 ? '' : 's') : '', items: ns.map(card) }]
   return s.filter((x) => x.items.length)
 })
+watch(
+  () => sections.value.flatMap((x) => x.items.map((c) => c.key)),
+  (v) => (sel.visible = v),
+  { immediate: true },
+)
 const cols = computed(() => (ui.mobile ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fill,minmax(220px,1fr))'))
 const onKey = (e: KeyboardEvent, id: string) => {
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault()
-    notes.openNote(id)
+    if (sel.active) sel.toggle(id)
+    else notes.openNote(id)
   }
 }
 </script>
 
 <template>
   <div class="relative flex h-full flex-col">
-    <ScrollArea content-class="px-3 pt-3 pb-10 outline-none">
+    <div v-if="sel.active" class="sel-head flex flex-none items-center gap-2 px-2.5 pb-0.5 pt-2">
+      <button class="sel-pill" @click="sel.exit()">Cancel</button>
+      <span class="min-w-0 flex-1 truncate text-center font-[650]" aria-live="polite">{{ sel.count ? `${sel.count} selected` : 'Select notes' }}</span>
+      <button class="sel-pill" :disabled="!sel.visible.length" @click="sel.selectAll()">{{ sel.allSelected ? 'Deselect all' : 'Select all' }}</button>
+    </div>
+    <ScrollArea content-class="px-3 pt-3 outline-none" :content-style="{ paddingBottom: sel.active ? '92px' : '40px' }">
       <div v-if="!filtered.length" class="flex h-[80%] flex-col items-center justify-center gap-2 text-text3">
         <span class="ms text-[44px]">sticky_note_2</span>
         <div class="font-semibold text-text2">{{ q ? `No notes match “${q}”` : 'No notes yet' }}</div>
@@ -101,14 +140,19 @@ const onKey = (e: KeyboardEvent, id: string) => {
             :key="c.key"
             role="button"
             tabindex="0"
-            class="note-card flex min-h-[150px] min-w-0 cursor-pointer flex-col gap-2 rounded-r2 border border-line bg-glass-strong p-3.5 transition-transform duration-200 hover:-translate-y-0.5"
-            @click="notes.openNote(c.key)"
+            class="note-card flex min-h-[150px] min-w-0 cursor-pointer select-none flex-col gap-2 rounded-r2 border border-line bg-glass-strong p-3.5 transition-transform duration-200 hover:-translate-y-0.5"
+            :class="{ picked: sel.active && sel.has(c.key) }"
+            :aria-pressed="sel.active ? sel.has(c.key) : undefined"
+            v-bind="lp.bind(c.key)"
+            @click="tap($event, c.key)"
             @keydown="onKey($event, c.key)"
           >
             <div class="flex items-start gap-1.5">
+              <span v-if="sel.active" class="n-check" :class="{ on: sel.has(c.key) }" aria-hidden="true"><span class="ms">check</span></span>
               <span class="clamp-2 min-w-0 flex-1 font-[650] leading-[1.3]">{{ c.title }}</span>
               <span v-if="c.pinned" class="ms ms-fill text-[16px] text-accent" style="font-weight: 400">push_pin</span>
               <button
+                v-if="!sel.active"
                 aria-label="Note options"
                 class="-mr-1.5 -mt-1 grid h-6 w-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-text3 hover:bg-hover"
                 @click="noteMenu($event, c.n)"
@@ -145,10 +189,14 @@ const onKey = (e: KeyboardEvent, id: string) => {
             :key="c.key"
             role="button"
             tabindex="0"
-            class="flex min-w-0 cursor-pointer items-center gap-3 border-b border-sep py-[11px] pl-3.5 pr-3 hover:bg-hover"
-            @click="notes.openNote(c.key)"
+            class="n-row flex min-w-0 cursor-pointer select-none items-center gap-3 border-b border-sep py-[11px] pl-3.5 pr-3 hover:bg-hover"
+            :class="{ picked: sel.active && sel.has(c.key) }"
+            :aria-pressed="sel.active ? sel.has(c.key) : undefined"
+            v-bind="lp.bind(c.key)"
+            @click="tap($event, c.key)"
             @keydown="onKey($event, c.key)"
           >
+            <span v-if="sel.active" class="n-check" :class="{ on: sel.has(c.key) }" aria-hidden="true"><span class="ms">check</span></span>
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
               <div class="flex min-w-0 items-center gap-1.5">
                 <span class="truncate font-semibold">{{ c.title }}</span>
@@ -164,6 +212,7 @@ const onKey = (e: KeyboardEvent, id: string) => {
               <span v-if="c.linked" class="flex items-center gap-0.5"><span class="ms text-[14px]">task_alt</span>{{ c.linked }}</span>
             </div>
             <button
+              v-if="!sel.active"
               aria-label="Note options"
               class="grid h-7 w-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-text3 hover:bg-hover"
               @click="noteMenu($event, c.n)"
@@ -174,10 +223,137 @@ const onKey = (e: KeyboardEvent, id: string) => {
         </div>
       </div>
     </ScrollArea>
+
+    <!-- bulk actions: the same floating glass bar as the todo list -->
+    <Transition name="selbar">
+      <div v-if="sel.active" role="toolbar" aria-label="Selected notes" class="sel-bar glass-strong">
+        <button class="sel-act" :disabled="!sel.count" @click="sel.pin()">
+          <span class="ms">push_pin</span>{{ sel.allPinned ? 'Unpin' : 'Pin' }}
+        </button>
+        <button class="sel-act danger" :disabled="!sel.count" @click="sel.remove()"><span class="ms">delete</span>Delete{{ sel.count ? ' ' + sel.count : '' }}</button>
+      </div>
+    </Transition>
   </div>
 </template>
 
 <style scoped>
+.sel-head {
+  min-height: 44px;
+  animation: fadeIn 0.2s;
+}
+.sel-pill {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--fill);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sel-pill:disabled {
+  opacity: 0.45;
+}
+.sel-bar {
+  /* a floating bar over the list needs its own blur (nested glass is flattened elsewhere) */
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  box-shadow: var(--edge), var(--shadow);
+  /* opaque base under the glass: labels stay readable over the list even where blur is unavailable */
+  background: var(--spec), linear-gradient(var(--glass-strong), var(--glass-strong)), var(--bg) !important;
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 4;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  width: min(440px, calc(100% - 16px));
+  border-radius: 24px;
+  transform: translateX(-50%);
+}
+.sel-act {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px 5px;
+  border: 0;
+  border-radius: 19px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.72em;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sel-act .ms {
+  font-size: 23px;
+  color: var(--accent);
+}
+.sel-act.danger,
+.sel-act.danger .ms {
+  color: var(--bad);
+}
+.sel-act:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.sel-act:not(:disabled):hover {
+  background: var(--hover);
+}
+.selbar-enter-active {
+  transition:
+    transform 0.5s var(--ease-spring, ease),
+    opacity 0.2s;
+}
+.selbar-leave-active {
+  transition:
+    transform 0.22s ease-in,
+    opacity 0.2s;
+}
+.selbar-enter-from,
+.selbar-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 120%);
+}
+.picked {
+  background-color: var(--accent-soft) !important;
+  border-color: var(--accent) !important;
+}
+.n-check {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--text3);
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.2s cubic-bezier(0.2, 0.9, 0.25, 1.3);
+}
+.n-check .ms {
+  font-size: 15px;
+  font-weight: 700;
+}
+.n-check.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .n-check {
+    transition: none;
+  }
+}
 .note-card {
   background-image: var(--sheen);
   box-shadow: var(--hl), var(--elev);
