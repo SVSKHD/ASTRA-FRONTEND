@@ -10,6 +10,7 @@ import { useSettings, type WorkspaceSettings } from '@/stores/settings'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
 import SwitchToggle from '@/components/ui/SwitchToggle.vue'
 import { useShell } from './store'
+import { useWriting } from '@/features/writing-assistant/engine'
 import { useLegacyImport } from '@/stores/legacyImport'
 
 const props = defineProps<{ section?: string | null }>()
@@ -24,6 +25,17 @@ const legacy = useLegacyImport()
 // production: see what the previous Astra (dev01) workspace still has that isn't here
 onMounted(() => {
   if (!mock && legacy.state !== 'importing' && legacy.state !== 'checking') void legacy.check()
+})
+const writing = useWriting()
+/** what Aureon really reports for the writing assistant (no made-up availability) */
+const writingSub = computed(() => {
+  if (!settings.s.writingOn) return 'Off · spelling, grammar and rewrite suggestions you approve one by one'
+  const c = writing.cfg
+  if (c.state === 'checking' || c.state === 'unknown') return 'Connecting to Aureon…'
+  if (c.state === 'ready') return `On · ${c.provider === 'anthropic' ? 'Claude' : c.provider || 'Aureon'}${c.model ? ' · ' + c.model : ''} via Aureon`
+  if (c.state === 'unsupported') return 'Not available on this Aureon server yet'
+  if (c.state === 'off') return c.reason || 'Turned off on the Aureon server'
+  return c.reason || 'Aureon is not reachable'
 })
 const pl = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 const legacyRow = computed<Row>(() => {
@@ -91,12 +103,28 @@ const groups = computed<Group[]>(() => {
       key: 'ai2', title: 'Bubbles and AI', icon: 'cloud',
       rows: [
         tg('aiOn', 'AI assistance', st.aiOn ? 'Bubbles checks tasks and notes' : 'Off · everything else keeps working'),
-        sel('provider', 'Provider', [['aureon', 'Aureon private gateway'], ['ollama', 'Ollama'], ['gemini', 'Gemini'], ['claude', 'Claude'], ['openai', 'OpenAI'], ['custom', 'Custom']]),
-        sel('mSpell', 'Spelling', M),
-        sel('mGrammar', 'Grammar', M),
-        sel('mMerge', 'Note consolidation', M),
-        sel('mVoice', 'Voice conversations', M),
-        sel('mTask', 'Task analysis', M),
+        // the prototype's model pickers exist only with the mock adapter: production shows what Aureon reports
+        ...(mock
+          ? [
+              sel('provider', 'Provider', [['aureon', 'Aureon private gateway'], ['ollama', 'Ollama'], ['gemini', 'Gemini'], ['claude', 'Claude'], ['openai', 'OpenAI'], ['custom', 'Custom']]),
+              sel('mSpell', 'Spelling', M),
+              sel('mGrammar', 'Grammar', M),
+              sel('mMerge', 'Note consolidation', M),
+              sel('mVoice', 'Voice conversations', M),
+              sel('mTask', 'Task analysis', M),
+            ]
+          : []),
+        tg('writingOn', 'Writing assistant', writingSub.value),
+        ...(st.writingOn
+          ? [
+              { key: 'wm', kind: 'seg', label: 'Check my writing', sub: st.writingMode === 'auto' ? 'While I type · the paragraph you are writing is sent to Aureon after a pause' : 'Only when I ask · nothing is sent until you press Check', opts: [{ k: 'manual', l: 'When I ask' }, { k: 'auto', l: 'While I type' }], cur: st.writingMode === 'auto' ? 'auto' : 'manual', pick: (v) => settings.set('writingMode', String(v)) } as Row,
+              tg('writingSpell', 'Spelling'),
+              tg('writingGrammar', 'Grammar and punctuation'),
+              tg('writingSentences', 'Clearer sentences', 'Suggest simpler wording for hard-to-read sentences'),
+              { key: 'wst', kind: 'seg', label: 'Preferred style', opts: [{ k: 'neutral', l: 'Neutral' }, { k: 'professional', l: 'Professional' }, { k: 'friendly', l: 'Friendly' }, { k: 'concise', l: 'Concise' }], cur: st.writingStyle, pick: (v) => settings.set('writingStyle', String(v)) } as Row,
+              { key: 'wpi', kind: 'info', label: 'Only the sentence or paragraph being checked is sent to Aureon, never other notes, tasks, keys or attachments. Nothing changes until you press Accept, and suggestions are not stored.' } as Row,
+            ]
+          : []),
         { key: 'aii', kind: 'info', label: 'Environment secrets and unrelated private data are never sent to Bubbles.' },
       ],
     },

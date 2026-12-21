@@ -117,6 +117,23 @@ describe('writing assistant engine', () => {
     expect(w.counts.f1).toBe(0)
   })
 
+  it('a dismissed suggestion stays dismissed after accepting another in the same paragraph', async () => {
+    const { w } = await setup()
+    const el = textarea('Please reveiw the frontend intergration.')
+    w.register(el, { id: 'f1' })
+    w.checkNow('f1')
+    await flush()
+    const first = w.firstSuggestion('f1')!
+    w.openSuggestion(first)
+    w.dismiss(first.id) // reveiw
+    const second = w.firstSuggestion('f1')!
+    expect(second.original).toBe('intergration')
+    w.openSuggestion(second)
+    w.accept(second.id)
+    expect(el.value).toBe('Please reveiw the frontend integration.')
+    expect(w.counts.f1).toBe(0)
+  })
+
   it('handles emoji and Telugu without shifting offsets', async () => {
     const { w } = await setup()
     const el = textarea('🚀🚀 తెలుగు notes: please reveiw')
@@ -258,6 +275,16 @@ describe('writing assistant engine', () => {
     w.checkNow('f1')
     await flush()
     expect(w.counts.f1).toBe(0)
+  })
+})
+
+describe('start-up', () => {
+  it('creates the store with the assistant off (the default) without errors', () => {
+    setActivePinia(createPinia())
+    expect(useSettings().s.writingOn).toBe(false)
+    const w = useWriting()
+    expect(w.on).toBe(false)
+    expect(w.cfg.state).toBe('unknown')
   })
 })
 

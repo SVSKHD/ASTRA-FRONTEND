@@ -20,7 +20,8 @@ let target: string | null = null
 let sel: { start: number; end: number } | null = null
 
 const id = computed(() => w.focused)
-const show = computed(() => w.on && !!id.value && !!rect.value)
+// hidden where Aureon has no writing endpoint (Settings says why)
+const show = computed(() => w.on && w.cfg.state !== 'unsupported' && !!id.value && !!rect.value)
 const count = computed(() => (id.value ? w.counts[id.value] || 0 : 0))
 const busy = computed(() => (id.value ? !!w.busy[id.value] : false))
 

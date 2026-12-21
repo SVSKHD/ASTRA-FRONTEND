@@ -140,7 +140,7 @@ function onKey(e: KeyboardEvent) {
         <div class="wa-block old"><span class="wa-lbl">Yours</span>{{ s.original }}</div>
         <div class="wa-block new"><span class="wa-lbl">Suggested</span>{{ s.replacement }}</div>
       </div>
-      <p v-if="s.explanation" class="m-0 text-[.82em] leading-snug text-text2">{{ s.explanation }}</p>
+      <p v-if="s.explanation && s.explanation.toLowerCase() !== label.toLowerCase()" class="m-0 text-[.82em] leading-snug text-text2">{{ s.explanation }}</p>
 
       <div class="flex justify-end gap-2">
         <button type="button" class="wa-btn" @mousedown.prevent @click="w.dismiss(s.id)">{{ rewrite ? 'Keep mine' : 'Dismiss' }}</button>

@@ -78,13 +78,14 @@ function attach() {
         ref="titleEl"
         v-model="f.title"
         aria-label="Task title"
+        v-writing="{ id: 'newtask:title' }"
         placeholder="What needs doing?"
         class="w-full border-0 border-b border-solid border-sep bg-transparent pb-2.5 pt-1.5 text-[1.25em] font-[650]"
         @input="err = ''"
         @keydown="onKey"
       />
       <span v-if="err" class="-mt-2 text-[.82em] text-bad">{{ err }}</span>
-      <textarea v-model="f.desc" aria-label="Description" placeholder="Description" rows="2" class="resize-none rounded-r3 border-0 bg-fill px-3 py-2.5 leading-normal" />
+      <textarea v-model="f.desc" v-writing="{ id: 'newtask:desc' }" aria-label="Description" placeholder="Description" rows="2" class="resize-none rounded-r3 border-0 bg-fill px-3 py-2.5 leading-normal" />
       <div class="flex flex-wrap gap-1.5">
         <button
           v-for="g in ws.tags"
@@ -100,7 +101,7 @@ function attach() {
         </button>
         <TagCreate :existing="ws.tags.map((g) => g.id)" @create="newTag" />
       </div>
-      <ChecklistEditor :model-value="f.checklist || []" @update:model-value="(v) => (f.checklist = v)" />
+      <ChecklistEditor writing="newtask:check" :model-value="f.checklist || []" @update:model-value="(v) => (f.checklist = v)" />
       <div class="flex flex-col gap-1.5">
         <span class="text-[.76em] font-[550] text-text2">Scheduled</span>
         <div class="flex flex-wrap items-center gap-2">

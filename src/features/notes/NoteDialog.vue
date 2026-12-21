@@ -285,6 +285,7 @@ const close = () => ui.close('note')
         <input
           :value="n.title"
           aria-label="Note title"
+          v-writing="{ id: `note:${nid}:title` }"
           placeholder="Title"
           class="w-full border-0 bg-transparent p-0 text-[1.6em] font-bold tracking-[-.02em]"
           @input="setTitle"
@@ -303,6 +304,7 @@ const close = () => ui.close('note')
           role="textbox"
           aria-multiline="true"
           aria-label="Note body"
+          v-writing="{ id: `note:${nid}:body` }"
           data-ph="Start writing…"
           class="rich min-h-[120px] text-[1.02em] leading-[1.6] outline-none"
           @input="onInput"
@@ -331,12 +333,13 @@ const close = () => ui.close('note')
               {{ ws.noteTitle(id) }}
             </button>
           </div>
-          <MarkdownVisual v-if="mode === 'visual'" ref="visual" :key="nid" :model-value="n.md || ''" @update:model-value="setMd" />
+          <MarkdownVisual v-if="mode === 'visual'" ref="visual" :key="nid" :model-value="n.md || ''" :writing="`note:${nid}:visual`" @update:model-value="setMd" />
           <div v-else class="grid items-start gap-3.5" :style="{ gridTemplateColumns: mode === 'split' ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)' }">
             <textarea
               v-if="mode !== 'preview'"
               :value="n.md"
               aria-label="Markdown source"
+              v-writing="{ id: `note:${nid}:md`, format: 'markdown' }"
               spellcheck="false"
               placeholder="# Paste or write Markdown"
               class="md-src min-h-[360px] w-full resize-none rounded-r3 border border-sep bg-fill px-3.5 py-3 font-mono text-[.84em] leading-[1.6]"
@@ -367,6 +370,7 @@ const close = () => ui.close('note')
             <input
               :value="c.t"
               aria-label="Checklist item"
+              v-writing="{ id: `note:${nid}:check:${i}` }"
               class="flex-1 border-0 bg-transparent py-0.5"
               :style="{ textDecoration: c.d ? 'line-through' : 'none', color: c.d ? 'var(--text3)' : 'var(--text)' }"
               @input="setCheck(i, $event)"

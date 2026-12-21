@@ -109,7 +109,6 @@ export const useWriting = defineStore('writing', () => {
       cfg.model = ''
     }
   }
-  watch(on, (v) => (v ? void loadConfig() : clearAll(false)), { immediate: true })
 
   /* ---------- registration ---------- */
   function register(el: HTMLElement, opts: EditorOptions) {
@@ -377,10 +376,17 @@ export const useWriting = defineStore('writing', () => {
     if (!was) return
     const now = segText.slice(0, start) + rep + segText.slice(end)
     const d = rep.length - (end - start)
-    const moved = was
-      .filter((x) => x.end <= start || x.start >= end)
-      .map((x) => (x.start >= end ? { ...x, start: x.start + d, end: x.end + d } : x))
-      .filter((x) => now.slice(x.start, x.end) === x.original)
+    const oldRev = hash(segText)
+    const newRev = hash(now)
+    const moved: SegSuggestion[] = []
+    for (const x of was) {
+      if (!(x.end <= start || x.start >= end)) continue
+      const y = x.start >= end ? { ...x, start: x.start + d, end: x.end + d } : x
+      if (now.slice(y.start, y.end) !== y.original) continue
+      moved.push(y)
+      // a suggestion dismissed before stays dismissed: accepting another one is not "new text"
+      if (dismissed.has(dismissKey(oldRev, x))) dismissed.add(dismissKey(newRev, y))
+    }
     remember(keyOf('check', now), moved)
   }
 
@@ -487,7 +493,9 @@ export const useWriting = defineStore('writing', () => {
       if (on.value) void loadConfig()
     }
   }
+  // watchers start last, once everything above exists (an immediate run touches all of it)
   const auth = useAuth()
+  watch(on, (v) => (v ? void loadConfig() : clearAll(false)), { immediate: true })
   watch(
     () => auth.user?.email,
     () => clearAll(true),
