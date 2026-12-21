@@ -9,4 +9,3 @@ interface ImportMetaEnv {
 
 /** Build identity, injected by vite.config.ts (also served as /version.json). */
 declare const __BUILD__: { id: string; sha: string; message: string; builtAt: string }
-
