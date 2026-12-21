@@ -121,6 +121,18 @@ and behind the default branch it is. `BranchTree.vue` draws it: the default bran
 first-level branches alternate sides (newest forks highest), sub-branches climb off their parent's
 limb; it animates growing in and sways slightly (off for reduced motion).
 
+- **Approval outcomes.** Aureon answers an approve with 200 even when the action then failed
+  (GitHub refused it): `status: failed` with the reason in `result`. `approvalsService.approve`
+  returns the outcome (`executed` / `pending` / `failed` / `invalidated`) and every caller reports
+  it; only `executed` is done. The inbox no longer says "Approved" before Aureon answers.
+- **Delete** can be approved right in the pane (the branch card, or "Approve all" for every open
+  request), with the password in its own form (`ApproveForm.vue`; Aureon re-verifies it, nothing
+  is kept). Each request is tracked: waiting, or why it didn't happen (failed with GitHub's reason,
+  the branch changed, denied, expired), checked against `GET /api/v1/approvals/{id}` whenever the
+  pane opens, never dropped silently. Withdraw denies an open request.
+- **Archive** (swipe left on a phone) hides a branch in this app only; it stays on GitHub. Kept in
+  the synced setting `ghArchived`, out of the list and the tree (`withoutNodes` re-attaches its
+  sub-branches), with an Archived view to bring it back.
 - **Delete** is gated by Aureon (202, approval in the inbox). From the tree (tap a leaf) or the
   list (each row's delete button opens the confirmation under that row; `BranchCard.vue`). The app marks the branch "Waiting
   for approval" (remembered on the device until Aureon stops listing it or the request expires) and
@@ -134,8 +146,10 @@ limb; it animates growing in and sways slightly (off for reduced motion).
 One pattern everywhere: a Select tool (or long-press on touch, ⌘/Ctrl-click on desktop, Shift-click
 for a range) enters select mode; a header gives Cancel / "N selected" / Select all; a floating glass
 bar holds the actions. Tasks: `features/todo/selection.ts`. Notes: `features/notes/selection.ts`
-(grid and list, Delete and Pin, one Undo; task links to deleted notes go with them; the grid/list
-choice is kept on the device). Branches: select mode in the List view of the Branches pane; only
+(grid and list, Pin, Archive and Delete, one Undo; task links to deleted notes go with them; the
+grid/list choice is kept on the device). Phones: swipe a row (`components/ui/SwipeRow.vue`) left to
+archive, right to delete; notes and branches. Archived notes (`archived: true`, synced) live in
+the Archived view (filter menu). Branches: select mode in the List view of the Branches pane; only
 branches that can be deleted can be chosen, and "Send N for approval" makes one approval per
 branch (`requestDeleteMany`), reporting any Aureon refused.
 

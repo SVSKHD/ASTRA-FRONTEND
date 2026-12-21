@@ -12,14 +12,21 @@ import MarkdownImport from './MarkdownImport.vue'
 const ui = useUi()
 const ws = useWorkspace()
 const notes = useNotes()
-const { q, tag, layout } = storeToRefs(notes)
+const { q, tag, layout, showArchived } = storeToRefs(notes)
 const sel = useNotesSelect()
 
-watchEffect(() => (tabHeader.notes.title = tag.value ? '#' + tag.value : 'All notes'))
+watchEffect(() => (tabHeader.notes.title = showArchived.value ? 'Archived' : tag.value ? '#' + tag.value : 'All notes'))
 
 function tagFilter(e: MouseEvent) {
   ui.openMenu(e, [
-    { icon: 'select_all', label: 'All notes', check: !tag.value, run: () => (tag.value = null) },
+    { icon: 'select_all', label: 'All notes', check: !tag.value && !showArchived.value, run: () => ((tag.value = null), (showArchived.value = false)) },
+    {
+      icon: 'inventory_2',
+      label: 'Archived notes',
+      hint: String(ws.notes.filter((n) => n.archived).length || ''),
+      check: showArchived.value,
+      run: () => (showArchived.value = !showArchived.value),
+    },
     { sep: true },
     ...ws.tags.map((g) => ({ icon: 'sell', label: '#' + g.id, check: tag.value === g.id, run: () => (tag.value = g.id) })),
   ])
@@ -33,7 +40,7 @@ const tools = computed(() => [
         { i: 'view_list', l: 'List view', on: layout.value === 'list', run: () => (layout.value = 'list') },
       ]),
   { i: 'checklist', l: 'Select notes', on: sel.active, run: () => (sel.active ? sel.exit() : sel.enter()) },
-  { i: 'sell', l: 'Filter by tag', on: !!tag.value, run: tagFilter },
+  { i: 'sell', l: 'Filter by tag', on: !!tag.value || showArchived.value, run: tagFilter },
   { i: 'note_add', l: 'New Markdown note', on: false, run: () => notes.newNote() },
   { i: 'upload_file', l: 'Import .md file', on: false, run: () => notes.importMarkdown() },
 ])

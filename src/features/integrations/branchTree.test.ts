@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildBranchTree, labelWidth, layoutTree, type BranchInfo } from './branchTree'
+import { buildBranchTree, labelWidth, layoutTree, withoutNodes, type BranchInfo } from './branchTree'
 
 // newest first, like GitHub's commit list
 const T = Array.from({ length: 20 }, (_, i) => 't' + i) // dev02: t0 (head) … t19
@@ -94,4 +94,14 @@ describe('branch tree', () => {
       for (const l of L.limbs) expect(l.tip.y, l.name).toBeGreaterThan(64 + 20)
     }
   })
+  it('archived branches leave the tree; their sub-branches move to the nearest shown parent', () => {
+    const t = withoutNodes(nodes, new Set(['develop']))
+    expect(t.some((n) => n.name === 'develop')).toBe(false)
+    const fg = t.find((n) => n.name === 'feat/glass')!
+    expect(fg.parent).toBe('dev02')
+    expect(fg.depth).toBe(1)
+    expect(t.find((n) => n.isDefault)!.children).toContain('feat/glass')
+    expect(layoutTree(t, 393).limbs.map((l) => l.name)).toContain('feat/glass')
+  })
+
 })

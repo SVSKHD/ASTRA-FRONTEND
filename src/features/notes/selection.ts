@@ -78,7 +78,12 @@ export const useNotesSelect = defineStore('notesSelect', () => {
 
   /** Delete every selected note (tasks keep working; their links to these notes go). */
   function remove() {
-    const list = notes.value
+    removeIds(ids.value)
+    exit()
+  }
+  /** Delete these notes, one change with one Undo (the bar, or a swipe on one row). */
+  function removeIds(which: string[]) {
+    const list = which.map((id) => ws.notes.find((n) => n.id === id)).filter((n): n is Note => !!n)
     if (!list.length) return
     const undo = snapshot()
     const set = new Set(list.map((n) => n.id))
@@ -87,8 +92,26 @@ export const useNotesSelect = defineStore('notesSelect', () => {
     ws.notes = ws.notes.filter((n) => !set.has(n.id))
     ws.tasks = ws.tasks.map((t) => (t.noteIds.some((x) => set.has(x)) ? { ...t, noteIds: t.noteIds.filter((x) => !set.has(x)) } : t))
     haptic(10)
-    ui.toast(`Deleted ${plural(list.length)}`, 'delete', undo)
+    ui.toast(list.length === 1 ? `Deleted “${list[0].title || 'Untitled note'}”` : `Deleted ${plural(list.length)}`, 'delete', undo)
+  }
+
+  /** Archive (or bring back) the selection. */
+  function archive(on: boolean) {
+    archiveIds(ids.value, on)
     exit()
+  }
+  /** Archive or unarchive these notes, one change with one Undo. */
+  function archiveIds(which: string[], on: boolean) {
+    const set = new Set(which)
+    const list = ws.notes.filter((n) => set.has(n.id) && !!n.archived !== on)
+    if (!list.length) return
+    const undo = snapshot()
+    const open = ui.props.note?.id
+    if (on && typeof open === 'string' && set.has(open)) ui.close('note')
+    ws.notes = ws.notes.map((n) => (set.has(n.id) ? { ...n, archived: on || undefined } : n))
+    haptic(10)
+    const what = list.length === 1 ? `“${list[0].title || 'Untitled note'}”` : plural(list.length)
+    ui.toast(on ? `Archived ${what}` : `${what} back in notes`, on ? 'archive' : 'unarchive', undo)
   }
 
   /** Pin all; if every selected note is pinned already, unpin them. */
@@ -104,5 +127,5 @@ export const useNotesSelect = defineStore('notesSelect', () => {
     exit()
   }
 
-  return { active, ids, visible, count, notes, allSelected, allPinned, has, enter, exit, toggle, range, selectAll, remove, pin }
+  return { active, ids, visible, count, notes, allSelected, allPinned, has, enter, exit, toggle, range, selectAll, remove, removeIds, archive, archiveIds, pin }
 })

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /** One branch's details and actions (copy, open, delete through Aureon's approval). */
 import { onMounted, ref, watch } from 'vue'
-import { useBranches } from './branchStore'
+import { computed } from 'vue'
+import { useBranches, type PendingDelete } from './branchStore'
+import ApproveForm from './ApproveForm.vue'
 import { useActions } from '@/features/actions'
 import { copyText } from '@/lib/clipboard'
 import { useUi } from '@/stores/ui'
@@ -14,7 +16,8 @@ const props = defineProps<{
   rel: string
   /** why it can't be deleted ('' when it can) */
   why: string
-  pending: boolean
+  /** its delete request, if any (open, or finished without deleting) */
+  req?: PendingDelete
   /** open straight on the delete confirmation (the list's delete button) */
   ask?: boolean
 }>()
@@ -22,11 +25,14 @@ const emit = defineEmits<{ close: [] }>()
 const ui = useUi()
 const act = useActions()
 const B = useBranches()
-const confirm = ref(!!props.ask && !props.why && !props.pending)
+const waiting = computed(() => !!props.req && (props.req.state ?? 'waiting') === 'waiting')
+const stuck = computed(() => !!props.req && !waiting.value)
+const confirm = ref(!!props.ask && !props.why && !waiting.value)
 watch(
   () => [props.branch.name, props.ask],
-  () => (confirm.value = !!props.ask && !props.why && !props.pending),
+  () => (confirm.value = !!props.ask && !props.why && !waiting.value),
 )
+const STUCK: Record<string, string> = { failed: 'Not deleted', invalidated: 'Not deleted · the branch changed', denied: 'Delete denied', expired: 'Request expired' }
 
 // opened below the fold (a long list, or under the tree): bring it into view
 const root = ref<HTMLElement | null>(null)
@@ -58,13 +64,29 @@ async function del() {
       </div>
       <button class="br-icon" aria-label="Close branch details" @click="emit('close')"><span class="ms text-[18px]">close</span></button>
     </div>
-    <div v-if="pending" class="flex flex-wrap items-center gap-2 rounded-r3 px-3 py-2 text-[.82em]" style="background: color-mix(in srgb, var(--warn) 13%, transparent)">
-      <span class="ms text-[17px] text-warn">hourglass_top</span>
-      <span class="flex-1">Delete is waiting for your approval. The branch stays until you approve it.</span>
-      <button class="br-btn" @click="act.openInbox()">Open approvals</button>
+    <div v-if="waiting" class="flex flex-col gap-2 rounded-r3 px-3 py-2.5 text-[.82em]" style="background: color-mix(in srgb, var(--warn) 13%, transparent)">
+      <span class="flex items-start gap-2">
+        <span class="ms text-[17px] text-warn">hourglass_top</span>
+        <span class="flex-1">Waiting for your approval. Approve here to delete it now; nothing happens until you do.</span>
+      </span>
+      <ApproveForm label="Approve & delete" :busy="B.approving === branch.name" :run="(p) => B.approveDelete(repo, branch.name, p)" />
+      <div class="flex flex-wrap justify-end gap-2">
+        <button class="br-btn" @click="B.withdraw(repo, branch.name)">Withdraw request</button>
+        <button class="br-btn" @click="act.openInbox()">Open approvals</button>
+      </div>
+    </div>
+    <div v-else-if="stuck" role="alert" class="flex flex-col gap-2 rounded-r3 px-3 py-2.5 text-[.82em]" style="background: color-mix(in srgb, var(--bad) 11%, transparent)">
+      <span class="flex items-start gap-2">
+        <span class="ms text-[17px] text-bad">error</span>
+        <span class="flex-1"><b>{{ STUCK[req!.state!] }}.</b> {{ req!.reason }}</span>
+      </span>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button class="br-btn" @click="B.withdraw(repo, branch.name)">Dismiss</button>
+        <button v-if="!why" class="br-btn danger" :disabled="B.deleting === branch.name" @click="del">{{ B.deleting === branch.name ? 'Sending…' : 'Ask again' }}</button>
+      </div>
     </div>
     <div v-else-if="confirm" class="flex flex-col gap-2 rounded-r3 px-3 py-2.5 text-[.84em]" style="background: color-mix(in srgb, var(--bad) 10%, transparent)">
-      <span>Delete <b class="break-all">{{ branch.name }}</b>? Aureon will ask you to approve it in the inbox first; commits only on this branch are lost after that.</span>
+      <span>Delete <b class="break-all">{{ branch.name }}</b>? Aureon asks you to approve it first (here or in the inbox); commits only on this branch are lost after that.</span>
       <div class="flex justify-end gap-2">
         <button class="br-btn" @click="confirm = false">Cancel</button>
         <button class="br-btn danger" :disabled="B.deleting === branch.name" @click="del">{{ B.deleting === branch.name ? 'Sending…' : 'Send for approval' }}</button>

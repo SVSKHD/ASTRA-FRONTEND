@@ -8,6 +8,9 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import SegPills from './SegPills.vue'
 import BranchTree from './BranchTree.vue'
 import BranchCard from './BranchCard.vue'
+import ApproveForm from './ApproveForm.vue'
+import SwipeRow, { type SwipeAction } from '@/components/ui/SwipeRow.vue'
+import { withoutNodes } from './branchTree'
 import { useBranches, TREE_MAX } from './branchStore'
 import { githubService } from '@/services/github'
 import { PERM_RANK } from '@/data/seed'
@@ -21,6 +24,7 @@ const q = ref('')
 const sel = ref<string | null>(null)
 /** the branch whose delete button was pressed in the list */
 const asking = ref<string | null>(null)
+const showArchived = ref(false)
 /** select mode (list): several branches sent for deletion together */
 const picking = ref(false)
 const chosen = ref<string[]>([])
@@ -31,6 +35,7 @@ watch(
   () => {
     sel.value = null
     asking.value = null
+    showArchived.value = false
     q.value = ''
     stopPicking()
     void B.load(props.repo)
@@ -41,19 +46,26 @@ onBeforeUnmount(() => B.cancel())
 
 const st = computed(() => B.byRepo[props.repo.id])
 const list = computed(() => st.value?.list ?? [])
-const nodes = computed(() => st.value?.nodes ?? [])
+/** archived in this app (still on GitHub): out of the list and the tree unless "Archived" is open */
+const archived = computed(() => new Set(B.archivedOf(props.repo).filter((n) => list.value.some((b) => b.name === n))))
+const nodes = computed(() => withoutNodes(st.value?.nodes ?? [], archived.value))
 const node = (n: string) => nodes.value.find((x) => x.name === n)
-const pend = computed(() => B.pending[props.repo.id] ?? {})
+/** every delete request for this repo (open or finished without deleting) */
+const reqs = computed(() => B.pending[props.repo.id] ?? {})
+/** only the open ones (waiting for approval) */
+const pend = computed(() => Object.fromEntries(Object.entries(reqs.value).filter(([, x]) => (x.state ?? 'waiting') === 'waiting')))
+const waitingN = computed(() => Object.keys(pend.value).length)
 const canWrite = computed(() => PERM_RANK[props.repo.perm] >= 1 && !props.repo.archived)
 const protectedN = computed(() => list.value.filter((b) => b.protected).length)
 const summary = computed(() => {
   const n = list.value.length
-  return `${n} branch${n === 1 ? '' : 'es'} · default ${props.repo.branch}${protectedN.value ? ` · ${protectedN.value} protected` : ''}`
+  return `${n} branch${n === 1 ? '' : 'es'} · default ${props.repo.branch}${protectedN.value ? ` · ${protectedN.value} protected` : ''}${archived.value.size ? ` · ${archived.value.size} archived` : ''}`
 })
 const rows = computed(() => {
   const s = q.value.trim().toLowerCase()
   const def = props.repo.branch
   return list.value
+    .filter((b) => archived.value.has(b.name) === showArchived.value)
     .filter((b) => !s || b.name.toLowerCase().includes(s))
     .sort((a, b) => (a.name === def ? -1 : b.name === def ? 1 : a.name.localeCompare(b.name)))
 })
@@ -75,9 +87,24 @@ function whyOf(b: { name: string; protected: boolean }) {
   return ''
 }
 /** the list's delete button: open that branch with its delete confirmation */
+/** phones: swipe right to delete (opens the confirmation), left to archive / unarchive */
+function swipes(b: { name: string; protected: boolean }): { left: SwipeAction | null; right: SwipeAction | null } {
+  const isDefault = b.name === props.repo.branch
+  return {
+    left: isDefault
+      ? null
+      : showArchived.value
+        ? { icon: 'unarchive', label: 'Unarchive', color: 'color-mix(in oklch, var(--accent) 62%, black)', away: true, run: () => B.unarchive(props.repo, b.name) }
+        : { icon: 'archive', label: 'Archive', color: 'color-mix(in oklch, var(--accent) 62%, black)', away: true, run: () => B.archive(props.repo, b.name) },
+    right: !whyOf(b) && !pend.value[b.name] ? { icon: 'delete', label: 'Delete', color: 'var(--bad)', run: () => ask(b.name) } : null,
+  }
+}
+/** bumps on every press, so pressing it again on an open card still shows the confirmation */
+const askN = ref(0)
 function ask(name: string) {
   sel.value = name
   asking.value = name
+  askN.value++
 }
 const selectable = computed(() => rows.value.filter((b) => !whyOf(b) && !pend.value[b.name]).map((b) => b.name))
 const allChosen = computed(() => selectable.value.length > 0 && selectable.value.every((n) => chosen.value.includes(n)))
@@ -136,6 +163,17 @@ function choose(name: string) {
     <p v-if="canWrite && !githubService.canCreateBranch" class="m-0 flex items-start gap-1.5 text-[.76em] leading-snug text-text3">
       <span class="ms text-[15px]">info</span>Creating branches needs an Aureon update (it has no create-branch endpoint yet). Deleting works and asks for approval.
     </p>
+    <div v-if="waitingN && canWrite" class="br-wait">
+      <span class="flex items-start gap-2 text-[.84em]">
+        <span class="ms text-[18px] text-warn">hourglass_top</span>
+        <span class="flex-1">
+          <b>{{ waitingN }} delete{{ waitingN === 1 ? '' : 's' }} waiting for your approval.</b>
+          Nothing is deleted until approved; approve {{ waitingN === 1 ? 'it' : 'them' }} here with your password.
+        </span>
+      </span>
+      <div v-if="B.bulk" class="text-[.82em] text-text2" aria-live="polite">Deleting {{ B.bulk.done }} of {{ B.bulk.total }}…</div>
+      <ApproveForm v-else :label="waitingN === 1 ? 'Approve & delete' : `Approve all ${waitingN}`" :busy="!!B.approving" :run="(p) => B.approveAll(repo, p)" />
+    </div>
     <div v-if="st?.error" role="alert" class="rounded-r3 px-3 py-2 text-[.84em] text-bad" style="background: color-mix(in srgb, var(--bad) 10%, transparent)">{{ st.error }}</div>
 
     <!-- tree -->
@@ -176,24 +214,29 @@ function choose(name: string) {
                 <span class="truncate font-[550]">{{ b.name }}</span>
                 <span v-if="b.protected" class="ms flex-none text-[14px] text-text3" aria-label="Protected">lock</span>
                 <span v-if="pend[b.name]" class="br-chip warn">Waiting for approval</span>
+                <span v-else-if="reqs[b.name]" class="br-chip bad">Not deleted</span>
               </span>
               <span class="truncate text-[.78em] text-text3">{{ whyOf(b) || rel(b.name) }}</span>
             </span>
           </button>
-          <button v-else class="br-row" :aria-pressed="sel === b.name" @click="choose(b.name)">
+          <SwipeRow v-else class="br-swipe" v-bind="swipes(b)">
+            <div class="flex items-center">
+          <button class="br-row" :aria-pressed="sel === b.name" @click="choose(b.name)">
             <span class="ms text-[18px]" :class="b.name === repo.branch ? 'text-accent' : 'text-text3'">{{ b.name === repo.branch ? 'star' : 'call_split' }}</span>
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="flex min-w-0 items-center gap-1.5">
                 <span class="truncate font-[550]">{{ b.name }}</span>
                 <span v-if="b.protected" class="ms flex-none text-[14px] text-text3" aria-label="Protected">lock</span>
                 <span v-if="pend[b.name]" class="br-chip warn">Waiting for approval</span>
+                <span v-else-if="reqs[b.name]" class="br-chip bad">Not deleted</span>
+                <span v-if="archived.has(b.name)" class="br-chip">Archived</span>
               </span>
               <span class="truncate text-[.78em] text-text3">{{ rel(b.name) || (st?.loading ? '…' : '') }}</span>
             </span>
             <code class="flex-none font-mono text-[.74em] text-text3">{{ b.sha ? b.sha.slice(0, 7) : '' }}</code>
           </button>
           <button
-            v-if="!picking && !whyOf(b) && !pend[b.name]"
+            v-if="!whyOf(b) && !pend[b.name]"
             class="br-icon br-del"
             :aria-label="'Delete ' + b.name"
             data-tip="Delete"
@@ -201,12 +244,18 @@ function choose(name: string) {
           >
             <span class="ms text-[19px]">delete</span>
           </button>
+            </div>
+          </SwipeRow>
           <Transition name="br-card">
-            <BranchCard v-if="!picking && sel === b.name" :repo="repo" :branch="b" :rel="rel(b.name)" :why="whyOf(b)" :pending="!!pend[b.name]" :ask="asking === b.name" class="br-inline" @close="sel = null" />
+            <BranchCard v-if="!picking && sel === b.name" :key="b.name + ':' + askN" :repo="repo" :branch="b" :rel="rel(b.name)" :why="whyOf(b)" :req="reqs[b.name]" :ask="asking === b.name" class="br-inline" @close="sel = null" />
           </Transition>
         </li>
-        <li v-if="!rows.length && !st?.loading" class="py-8 text-center text-[.86em] text-text3">No branches match</li>
+        <li v-if="!rows.length && !st?.loading" class="py-8 text-center text-[.86em] text-text3">{{ showArchived ? 'No archived branches' : 'No branches match' }}</li>
       </ul>
+      <button v-if="(archived.size || showArchived) && !picking" class="br-pill self-center" @click="(showArchived = !showArchived), (sel = null)">
+        <span class="ms text-[17px]">{{ showArchived ? 'arrow_back' : 'inventory_2' }}</span>{{ showArchived ? 'Back to branches' : `Archived (${archived.size})` }}
+      </button>
+      <p v-if="showArchived" class="m-0 text-center text-[.76em] text-text3">Archived here only: these branches are still on GitHub.</p>
       <Transition name="br-card">
         <div v-if="picking && chosen.length" class="br-bulk glass-strong" role="toolbar" aria-label="Selected branches">
           <template v-if="B.bulk">
@@ -228,7 +277,7 @@ function choose(name: string) {
 
     <!-- the chosen branch (tree view; the list shows it under its row) -->
     <Transition name="br-card">
-      <BranchCard v-if="picked && view === 'tree'" :key="picked.name" :repo="repo" :branch="picked" :rel="rel(picked.name)" :why="whyOf(picked)" :pending="!!pend[picked.name]" @close="sel = null" />
+      <BranchCard v-if="picked && view === 'tree'" :key="picked.name" :repo="repo" :branch="picked" :rel="rel(picked.name)" :why="whyOf(picked)" :req="reqs[picked.name]" @close="sel = null" />
     </Transition>
   </div>
 </template>
@@ -256,6 +305,18 @@ function choose(name: string) {
 .br-pill:disabled {
   opacity: 0.45;
   cursor: default;
+}
+.br-wait {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r3);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+.br-chip.bad {
+  background: color-mix(in srgb, var(--bad) 15%, transparent);
+  color: var(--bad);
 }
 .br-li.off {
   opacity: 0.5;
@@ -318,6 +379,16 @@ function choose(name: string) {
 .br-li.on {
   background: var(--accent-soft);
 }
+.br-swipe {
+  flex: 1;
+  min-width: 0;
+}
+.br-swipe .br-row {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  border-bottom: 0;
+}
 .br-li > .br-row {
   flex: 1;
   min-width: 0;
@@ -376,6 +447,8 @@ function choose(name: string) {
 }
 .br-chip {
   flex: none;
+  background: var(--fill);
+  color: var(--text2);
   padding: 1px 7px;
   border-radius: 9px;
   font-size: 0.72em;

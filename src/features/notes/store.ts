@@ -47,6 +47,8 @@ export const useNotes = defineStore('notes', () => {
 
   const q = ref('')
   const tag = ref<string | null>(null)
+  /** the Archived view (archived notes only) */
+  const showArchived = ref(false)
   // grid or list: a per-device choice, remembered here (not synced)
   const LAYOUT_KEY = 'astra-notes-layout'
   const layout = ref<NotesLayout>(
@@ -390,7 +392,7 @@ export const useNotes = defineStore('notes', () => {
   }
 
   return {
-    q, tag, layout, mdMode, saving, importEl,
+    q, tag, layout, showArchived, mdMode, saving, importEl,
     markSaving, logEdit, updNote, beginEdit, snapNote, openNote, newNote, attach, unlink, deleteNote, createTask, convertNote,
     mdToTasks, importMarkdown, importFile, exportMd, exportPdf, copyText, consolidate, mergeSources, openMerge, mergeCmd, saveMerge,
     tagMenu,

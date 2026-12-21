@@ -13,12 +13,13 @@ import { NT } from './markdown'
 import { useNotes } from './store'
 import { useNotesSelect } from './selection'
 import { longPress } from '@/interaction/longPress'
+import SwipeRow, { type SwipeAction } from '@/components/ui/SwipeRow.vue'
 
 const ui = useUi()
 const ws = useWorkspace()
 const act = useActions()
 const notes = useNotes()
-const { q, tag, layout } = storeToRefs(notes)
+const { q, tag, layout, showArchived } = storeToRefs(notes)
 const sel = useNotesSelect()
 const lp = longPress((id) => sel.enter(id))
 
@@ -32,6 +33,15 @@ function tap(e: MouseEvent, id: string) {
     return sel.range(id)
   }
   notes.openNote(id)
+}
+/** phones, list rows: swipe left to archive (unarchive in the Archived view), right to delete */
+function swipes(id: string): { left: SwipeAction; right: SwipeAction } {
+  return {
+    left: showArchived.value
+      ? { icon: 'unarchive', label: 'Unarchive', color: 'color-mix(in oklch, var(--accent) 62%, black)', away: true, run: () => sel.archiveIds([id], false) }
+      : { icon: 'archive', label: 'Archive', color: 'color-mix(in oklch, var(--accent) 62%, black)', away: true, run: () => sel.archiveIds([id], true) },
+    right: { icon: 'delete', label: 'Delete', color: 'var(--bad)', away: true, run: () => sel.removeIds([id]) },
+  }
 }
 function onSelKey(e: KeyboardEvent) {
   if (!sel.active || ui.tab !== 'notes' || ui.stack.length || ui.menu) return
@@ -54,6 +64,7 @@ function noteMenu(e: MouseEvent, n: Note) {
     { icon: 'add_task', label: 'Convert to task', run: () => notes.convertNote(n.id) },
     { icon: 'notification_add', label: 'Add reminder', run: () => act.newReminder({ title: n.title, link: { k: 'note', id: n.id } }) },
     { icon: 'folder_special', label: 'Add to project…', run: useProjects().menuFrom(e, 'note', n.id) },
+    { icon: n.archived ? 'unarchive' : 'archive', label: n.archived ? 'Unarchive' : 'Archive', run: () => sel.archiveIds([n.id], !n.archived) },
     { sep: true },
     { icon: 'delete', label: 'Delete note', danger: true, run: () => notes.deleteNote(n.id) },
   ])
@@ -64,6 +75,7 @@ const filtered = computed(() => {
   return ws.notes
     .filter(
       (n) =>
+        !!n.archived === showArchived.value &&
         (!tag.value || n.tags.includes(tag.value)) &&
         (!ql || (n.title + ' ' + NT(n) + ' ' + n.check.map((c) => c.t).join(' ')).toLowerCase().includes(ql)),
     )
@@ -128,8 +140,8 @@ const onKey = (e: KeyboardEvent, id: string) => {
     <ScrollArea content-class="px-3 pt-3 outline-none" :content-style="{ paddingBottom: sel.active ? '92px' : '40px' }">
       <div v-if="!filtered.length" class="flex h-[80%] flex-col items-center justify-center gap-2 text-text3">
         <span class="ms text-[44px]">sticky_note_2</span>
-        <div class="font-semibold text-text2">{{ q ? `No notes match “${q}”` : 'No notes yet' }}</div>
-        <div class="text-[.86em]">Type /note to start one.</div>
+        <div class="font-semibold text-text2">{{ q ? `No notes match “${q}”` : showArchived ? 'No archived notes' : 'No notes yet' }}</div>
+        <div class="text-[.86em]">{{ showArchived ? 'Swipe a note left, or use its menu, to archive it.' : 'Type /note to start one.' }}</div>
       </div>
       <div v-for="sec in sections" :key="sec.key" class="mb-[18px] flex flex-col gap-2">
         <div v-if="sec.label" class="px-1 text-[.8em] font-[650] text-text2">{{ sec.label }}</div>
@@ -184,9 +196,8 @@ const onKey = (e: KeyboardEvent, id: string) => {
         </div>
 
         <div v-else class="flex flex-col overflow-hidden rounded-r2 border border-line bg-glass-strong">
+          <SwipeRow v-for="c in sec.items" :key="c.key" v-bind="swipes(c.key)" :disabled="sel.active">
           <div
-            v-for="c in sec.items"
-            :key="c.key"
             role="button"
             tabindex="0"
             class="n-row flex min-w-0 cursor-pointer select-none items-center gap-3 border-b border-sep py-[11px] pl-3.5 pr-3 hover:bg-hover"
@@ -220,6 +231,7 @@ const onKey = (e: KeyboardEvent, id: string) => {
               <span class="ms text-[18px]">more_horiz</span>
             </button>
           </div>
+          </SwipeRow>
         </div>
       </div>
     </ScrollArea>
@@ -229,6 +241,9 @@ const onKey = (e: KeyboardEvent, id: string) => {
       <div v-if="sel.active" role="toolbar" aria-label="Selected notes" class="sel-bar glass-strong">
         <button class="sel-act" :disabled="!sel.count" @click="sel.pin()">
           <span class="ms">push_pin</span>{{ sel.allPinned ? 'Unpin' : 'Pin' }}
+        </button>
+        <button class="sel-act" :disabled="!sel.count" @click="sel.archive(!showArchived)">
+          <span class="ms">{{ showArchived ? 'unarchive' : 'archive' }}</span>{{ showArchived ? 'Unarchive' : 'Archive' }}
         </button>
         <button class="sel-act danger" :disabled="!sel.count" @click="sel.remove()"><span class="ms">delete</span>Delete{{ sel.count ? ' ' + sel.count : '' }}</button>
       </div>
