@@ -16,6 +16,7 @@ export type DialogName =
   | 'project' | 'projPick'
   // integrations
   | 'agents' | 'agF' | 'gh' | 'ghDel' | 'ghRen' | 'ghNew' | 'keys' | 'reauth' | 'kEdit' | 'kDel' | 'kImp' | 'trade'
+  | 'mKeys' | 'mClient' | 'mKey' | 'mConfirm' | 'mReveal'
   // shell
   | 'theme' | 'settings' | 'search'
   // bubbles

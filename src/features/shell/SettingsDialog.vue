@@ -149,6 +149,7 @@ const groups = computed<Group[]>(() => {
               sub: !useAureon().github ? 'Checked when you open GitHub' : useAureon().github!.configured ? `@${useAureon().github!.login || 'GitHub'} · via Aureon` : 'Not configured on the server',
               btn: 'Open', act: () => act.openGithub(),
             },
+        { key: 'mk', kind: 'btn', label: 'Music API keys', sub: mock ? 'Mock adapter · sample keys' : 'Apps that use Aureon Music · issue, revoke, regenerate', btn: 'Manage', act: () => act.openMusicKeys() },
         ...(mock ? [] : [legacyRow.value]),
       ],
     },

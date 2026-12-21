@@ -46,6 +46,8 @@ export interface AppActions {
   openAgents(): void
   openGithub(): void
   openKeys(): void
+  /** Music API clients and keys (Aureon Music) */
+  openMusicKeys(): void
   openTrade(): void
   // bubbles
   openVoice(mode?: 'expanded' | 'mini', listen?: boolean): void
@@ -89,6 +91,7 @@ function defaults(): AppActions {
     openAgents: o('agents'),
     openGithub: o('gh'),
     openKeys: o('keys'),
+    openMusicKeys: o('mKeys'),
     openTrade: o('trade'),
     openVoice: (mode = 'expanded', listen = true) => ui.open('voice', { mode, listen }),
     openAi: (taskId) => ui.open('ai', { taskId }),
