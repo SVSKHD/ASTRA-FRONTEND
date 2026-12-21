@@ -43,6 +43,11 @@ server" and never fakes it.
 - **Nothing changes without approval.** A response, opening the popover, Dismiss and closing never
   touch the text. Accept applies exactly one suggestion, after re-checking that its paragraph is
   unchanged; Undo reverts only that change. Never apply a suggestion automatically.
+- **`/autocorrect` is the one bulk approval.** Typed by the person (then Enter, Tab or space) in a
+  field of a task or note, it removes the command and applies every spelling, grammar,
+  punctuation and capitalization fix (never clarity or rewrites) in all fields of that one record,
+  each re-checked against the text it was found in; one Undo reverts them all. Only while the
+  assistant is on. Nothing else may apply suggestions in bulk.
 - **Explicit opt-in per editor** with `v-writing="{ id }"` (unique id per field). Never on passwords,
   keys, auth codes, search, URLs, emails, numbers, dates and times, trading or code editors (the
   directive refuses those types and anything inside `data-no-writing`).

@@ -17,6 +17,8 @@ export interface EditorAdapter {
    * existing save, sync and undo/redo behave as if the person typed it). False when it can't.
    */
   replace(start: number, end: number, text: string): boolean
+  /** focus the editor with a collapsed caret at this offset */
+  place(at: number): void
   /** draw (or clear) the underlines; purely visual, never saved */
   decorate(list: Suggestion[]): void
   /** keep decorations aligned after layout or scroll changes */

@@ -103,6 +103,13 @@ and native undo work unchanged. `WritingPopover.vue` (Accept / Dismiss) and `Wri
 composition, only changed paragraphs near the caret, shared and cached (300 entries), latest
 wins, cancelled on unmount and sign-out, 8 automatic checks a minute with backoff on 429/5xx.
 
+`/autocorrect` (near misses like `/autocorrcet` too, or `/correct`) followed by Enter, Tab or a
+space, in any field of a task or note: the engine removes the command, checks every paragraph of
+every field of that record (ids sharing `kind:id:`) for spelling, grammar, punctuation and
+capitalization, applies the fixes last-to-first per field where the paragraph is unchanged, and
+toasts "Corrected N mistakes" with one Undo for all. The key listener runs in the capture phase so
+a field's own Enter (create the task, new list item) doesn't also run.
+
 ## GitHub branches
 
 The Branches pane of the GitHub dialog (`features/integrations/BranchesPane.vue`) shows how many
@@ -113,7 +120,8 @@ and behind the default branch it is. `BranchTree.vue` draws it: the default bran
 first-level branches alternate sides (newest forks highest), sub-branches climb off their parent's
 limb; it animates growing in and sways slightly (off for reduced motion).
 
-- **Delete** is gated by Aureon (202, approval in the inbox). The app marks the branch "Waiting
+- **Delete** is gated by Aureon (202, approval in the inbox). From the tree (tap a leaf) or the
+  list (each row's delete button opens the confirmation under that row; `BranchCard.vue`). The app marks the branch "Waiting
   for approval" (remembered on the device until Aureon stops listing it or the request expires) and
   never shows it as deleted before then. Default and protected branches, and read-only access,
   can't delete.

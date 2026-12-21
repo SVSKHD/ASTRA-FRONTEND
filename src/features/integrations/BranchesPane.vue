@@ -7,29 +7,26 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import SegPills from './SegPills.vue'
 import BranchTree from './BranchTree.vue'
+import BranchCard from './BranchCard.vue'
 import { useBranches, TREE_MAX } from './branchStore'
 import { githubService } from '@/services/github'
-import { useActions } from '@/features/actions'
-import { copyText } from '@/lib/clipboard'
-import { useUi } from '@/stores/ui'
 import { PERM_RANK } from '@/data/seed'
 import type { Repo } from '@/types'
 
 const props = defineProps<{ repo: Repo }>()
-const ui = useUi()
-const act = useActions()
 const B = useBranches()
 
 const view = ref<'tree' | 'list'>('tree')
 const q = ref('')
 const sel = ref<string | null>(null)
-const confirm = ref<string | null>(null)
+/** the branch whose delete button was pressed in the list */
+const asking = ref<string | null>(null)
 
 watch(
   () => props.repo.id,
   () => {
     sel.value = null
-    confirm.value = null
+    asking.value = null
     q.value = ''
     void B.load(props.repo)
   },
@@ -65,24 +62,21 @@ function rel(name: string) {
   return [a, b].filter(Boolean).join(' · ') || `From ${props.repo.branch}`
 }
 const picked = computed(() => (sel.value ? list.value.find((b) => b.name === sel.value) ?? null : null))
-const why = computed(() => {
-  const b = picked.value
-  if (!b) return ''
+/** why a branch can't be deleted ('' when it can) */
+function whyOf(b: { name: string; protected: boolean }) {
   if (b.name === props.repo.branch) return 'The default branch can’t be deleted'
   if (b.protected) return 'Protected: remove its protection on GitHub first'
   if (!canWrite.value) return 'You have read access'
   return ''
-})
+}
+/** the list's delete button: open that branch with its delete confirmation */
+function ask(name: string) {
+  sel.value = name
+  asking.value = name
+}
 function choose(name: string) {
   sel.value = sel.value === name ? null : name
-  confirm.value = null
-}
-function openOnGithub(name: string) {
-  if (props.repo.url) window.open(`${props.repo.url}/tree/${encodeURIComponent(name).replace(/%2F/g, '/')}`, '_blank', 'noopener')
-}
-async function del(name: string) {
-  confirm.value = null
-  await B.requestDelete(props.repo, name)
+  asking.value = null
 }
 </script>
 
@@ -121,8 +115,8 @@ async function del(name: string) {
         <input v-model="q" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" aria-label="Find a branch" placeholder="Find a branch" class="min-w-0 flex-1 border-0 bg-transparent text-[.9em]" />
       </label>
       <ul class="m-0 flex list-none flex-col p-0">
-        <li v-for="b in rows" :key="b.name">
-          <button class="br-row" :class="{ on: sel === b.name }" :aria-pressed="sel === b.name" @click="choose(b.name)">
+        <li v-for="b in rows" :key="b.name" class="br-li" :class="{ on: sel === b.name }">
+          <button class="br-row" :aria-pressed="sel === b.name" @click="choose(b.name)">
             <span class="ms text-[18px]" :class="b.name === repo.branch ? 'text-accent' : 'text-text3'">{{ b.name === repo.branch ? 'star' : 'call_split' }}</span>
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="flex min-w-0 items-center gap-1.5">
@@ -134,50 +128,58 @@ async function del(name: string) {
             </span>
             <code class="flex-none font-mono text-[.74em] text-text3">{{ b.sha ? b.sha.slice(0, 7) : '' }}</code>
           </button>
+          <button
+            v-if="!whyOf(b) && !pend[b.name]"
+            class="br-icon br-del"
+            :aria-label="'Delete ' + b.name"
+            data-tip="Delete"
+            @click="ask(b.name)"
+          >
+            <span class="ms text-[19px]">delete</span>
+          </button>
+          <Transition name="br-card">
+            <BranchCard v-if="sel === b.name" :repo="repo" :branch="b" :rel="rel(b.name)" :why="whyOf(b)" :pending="!!pend[b.name]" :ask="asking === b.name" class="br-inline" @close="sel = null" />
+          </Transition>
         </li>
         <li v-if="!rows.length && !st?.loading" class="py-8 text-center text-[.86em] text-text3">No branches match</li>
       </ul>
     </template>
 
-    <!-- the chosen branch -->
+    <!-- the chosen branch (tree view; the list shows it under its row) -->
     <Transition name="br-card">
-      <section v-if="picked" class="br-card" :aria-label="'Branch ' + picked.name">
-        <div class="flex items-start gap-2">
-          <span class="ms mt-px text-[20px] text-accent">{{ picked.name === repo.branch ? 'star' : 'call_split' }}</span>
-          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span class="break-all font-[650]">{{ picked.name }}</span>
-            <span class="text-[.78em] text-text3">
-              {{ rel(picked.name) }}<template v-if="picked.sha"> · <code class="font-mono">{{ picked.sha.slice(0, 7) }}</code></template><template v-if="picked.protected"> · protected</template>
-            </span>
-          </div>
-          <button class="br-icon" aria-label="Close branch details" @click="sel = null"><span class="ms text-[18px]">close</span></button>
-        </div>
-        <div v-if="pend[picked.name]" class="flex flex-wrap items-center gap-2 rounded-r3 px-3 py-2 text-[.82em]" style="background: color-mix(in srgb, var(--warn) 13%, transparent)">
-          <span class="ms text-[17px] text-warn">hourglass_top</span>
-          <span class="flex-1">Delete is waiting for your approval. The branch stays until you approve it.</span>
-          <button class="br-btn" @click="act.openInbox()">Open approvals</button>
-        </div>
-        <div v-else-if="confirm === picked.name" class="flex flex-col gap-2 rounded-r3 px-3 py-2.5 text-[.84em]" style="background: color-mix(in srgb, var(--bad) 10%, transparent)">
-          <span>Delete <b class="break-all">{{ picked.name }}</b>? Aureon will ask you to approve it in the inbox first; commits only on this branch are lost after that.</span>
-          <div class="flex justify-end gap-2">
-            <button class="br-btn" @click="confirm = null">Cancel</button>
-            <button class="br-btn danger" :disabled="B.deleting === picked.name" @click="del(picked.name)">{{ B.deleting === picked.name ? 'Sending…' : 'Send for approval' }}</button>
-          </div>
-        </div>
-        <div v-else class="flex flex-wrap gap-2">
-          <button class="br-btn" @click="copyText(picked.name), ui.toast('Copied ' + picked.name, 'content_copy')"><span class="ms text-[16px]">content_copy</span>Copy name</button>
-          <button v-if="repo.url" class="br-btn" @click="openOnGithub(picked.name)"><span class="ms text-[16px]">open_in_new</span>Open on GitHub</button>
-          <button class="br-btn danger" :disabled="!!why" :data-tip="why || undefined" :aria-describedby="why ? 'br-why' : undefined" @click="confirm = picked.name">
-            <span class="ms text-[16px]">delete</span>Delete
-          </button>
-          <span v-if="why" id="br-why" class="w-full text-[.76em] text-text3">{{ why }}</span>
-        </div>
-      </section>
+      <BranchCard v-if="picked && view === 'tree'" :key="picked.name" :repo="repo" :branch="picked" :rel="rel(picked.name)" :why="whyOf(picked)" :pending="!!pend[picked.name]" @close="sel = null" />
     </Transition>
   </div>
 </template>
 
 <style scoped>
+.br-li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 1px solid var(--sep);
+}
+.br-li.on {
+  background: var(--accent-soft);
+}
+.br-li > .br-row {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  border-bottom: 0;
+}
+.br-del {
+  margin-right: 4px;
+  color: var(--bad);
+  opacity: 0.75;
+}
+.br-del:hover {
+  opacity: 1;
+}
+.br-inline {
+  width: calc(100% - 16px);
+  margin: 0 8px 10px;
+}
 .br-icon {
   display: grid;
   width: 34px;
@@ -211,11 +213,8 @@ async function del(name: string) {
   font-size: 0.9em;
   cursor: pointer;
 }
-.br-row.on {
-  background: var(--accent-soft);
-}
 @media (hover: hover) {
-  .br-row:not(.on):hover {
+  .br-li:not(.on) .br-row:hover {
     background: var(--hover);
   }
 }
@@ -229,36 +228,6 @@ async function del(name: string) {
 .br-chip.warn {
   background: color-mix(in srgb, var(--warn) 16%, transparent);
   color: var(--warn);
-}
-.br-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--sep);
-  border-radius: var(--r2);
-  background: var(--fill);
-}
-.br-btn {
-  display: inline-flex;
-  height: 34px;
-  align-items: center;
-  gap: 5px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 17px;
-  background: var(--glass-strong, var(--fill));
-  color: var(--text);
-  font-size: 0.84em;
-  font-weight: 600;
-  cursor: pointer;
-}
-.br-btn.danger {
-  color: var(--bad);
-}
-.br-btn:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 .br-card-enter-active {
   transition:
