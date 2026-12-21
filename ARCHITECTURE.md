@@ -60,6 +60,7 @@ npm run type-check && npm test
 | `spring.ts` | damped spring integrator; retargeting keeps position and velocity (interruptible) |
 | `press.ts` | one delegated pointer listener set: press compression (`scale`), cancel on move/scroll, spring release; never on inputs, sliders or canvases (charts keep their gestures) |
 | `transitions.ts` | directional screen transitions via WAAPI on persistent panes (transform/opacity only) |
+| `longPress.ts` | touch long-press (420 ms, cancelled by moving) into selection; swallows the click that ends it; mouse uses ⌘/Ctrl/Shift-click instead |
 | `history.ts` | Back / edge swipe closes the top dialog (one same-URL history entry per dialog) |
 | `features/calendar/monthDrag.ts` | month view drag and drop: a mouse drags after a few pixels, a finger after a short hold (moving first is a scroll); a copy follows the pointer, the day under it lights up, the drop moves the task or event with Undo; Esc cancels |
 | `sheetDrag.ts` + `components/ui/SheetGrip.vue` | bottom sheets on phones, spring-driven: grip, header and (when scrolled to the top) the content follow the finger; the scrim fades with the pull; past the close point the grip bends into a chevron with a haptic tick; release speed carries into the spring (close at 30% or a flick, settle back, expand / return to its own height); pulling past full height stretches |
@@ -127,6 +128,16 @@ limb; it animates growing in and sways slightly (off for reduced motion).
   can't delete.
 - **Create** is hidden: Aureon has no create-branch endpoint (`githubService.canCreateBranch` is
   false in live mode). The pane says so to writers.
+
+## Multi-select (tasks, notes, branches)
+
+One pattern everywhere: a Select tool (or long-press on touch, ⌘/Ctrl-click on desktop, Shift-click
+for a range) enters select mode; a header gives Cancel / "N selected" / Select all; a floating glass
+bar holds the actions. Tasks: `features/todo/selection.ts`. Notes: `features/notes/selection.ts`
+(grid and list, Delete and Pin, one Undo; task links to deleted notes go with them; the grid/list
+choice is kept on the device). Branches: select mode in the List view of the Branches pane; only
+branches that can be deleted can be chosen, and "Send N for approval" makes one approval per
+branch (`requestDeleteMany`), reporting any Aureon refused.
 
 ## Build & deploy notice
 

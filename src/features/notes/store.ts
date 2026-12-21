@@ -5,7 +5,7 @@
  * Data changes go through useWorkspace() and are logged like the prototype.
  */
 import { defineStore } from 'pinia'
-import { ref, shallowRef } from 'vue'
+import { ref, shallowRef, watch } from 'vue'
 import { useWorkspace } from '@/stores/workspace'
 import { useUi } from '@/stores/ui'
 import { TODAY, fmtDate, fmtTime, hm, nowStamp, relDate } from '@/lib/date'
@@ -47,7 +47,24 @@ export const useNotes = defineStore('notes', () => {
 
   const q = ref('')
   const tag = ref<string | null>(null)
-  const layout = ref<NotesLayout>('grid')
+  // grid or list: a per-device choice, remembered here (not synced)
+  const LAYOUT_KEY = 'astra-notes-layout'
+  const layout = ref<NotesLayout>(
+    (() => {
+      try {
+        return localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'grid'
+      } catch {
+        return 'grid'
+      }
+    })(),
+  )
+  watch(layout, (v) => {
+    try {
+      localStorage.setItem(LAYOUT_KEY, v)
+    } catch {
+      /* storage blocked: the choice lasts for this visit */
+    }
+  })
   /** Markdown notes open in the visual (WYSIWYG) editor */
   const mdMode = ref<MdMode>('visual')
   const saving = ref(false)

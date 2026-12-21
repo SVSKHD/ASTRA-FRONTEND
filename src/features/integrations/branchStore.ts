@@ -134,5 +134,42 @@ export const useBranches = defineStore('branches', () => {
     }
   }
 
-  return { byRepo, pending, deleting, isPending, load, cancel, requestDelete }
+  /**
+   * Ask Aureon to delete several branches. Each one is its own approval in the inbox; the result
+   * says how many were sent and which were refused (with the reason), never more than that.
+   */
+  const bulk = ref<{ done: number; total: number } | null>(null)
+  async function requestDeleteMany(r: Repo, names: string[]): Promise<{ sent: string[]; failed: { name: string; why: string }[] }> {
+    const todo = names.filter((n) => n !== r.branch && !isPending(r, n))
+    const sent: string[] = []
+    const failed: { name: string; why: string }[] = []
+    bulk.value = { done: 0, total: todo.length }
+    let i = 0
+    const worker = async () => {
+      while (i < todo.length) {
+        const name = todo[i++]
+        try {
+          const g = await githubService.deleteBranch(r, name)
+          ;(pending[r.id] ??= {})[name] = { approvalId: g.approvalId, expiresAt: g.expiresAt }
+          savePending()
+          sent.push(name)
+        } catch (e) {
+          failed.push({ name, why: refusal(e, 'Aureon didn’t accept the delete') })
+        }
+        bulk.value = { done: sent.length + failed.length, total: todo.length }
+      }
+    }
+    try {
+      await Promise.all(Array.from({ length: Math.min(2, todo.length) }, worker))
+    } finally {
+      bulk.value = null
+    }
+    const n = sent.length
+    if (n && !failed.length) ui.toast(`${n} delete${n === 1 ? ' is' : 's are'} waiting for your approval`, 'approval')
+    else if (n) ui.toast(`${n} sent for approval · ${failed.length} refused: ${failed[0].why}`, 'error')
+    else if (failed.length) ui.toast(failed.length === 1 ? failed[0].why : `None sent · ${failed[0].why}`, 'error')
+    return { sent, failed }
+  }
+
+  return { byRepo, pending, deleting, bulk, isPending, load, cancel, requestDelete, requestDeleteMany }
 })
