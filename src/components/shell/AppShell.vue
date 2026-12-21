@@ -32,6 +32,8 @@ import TodoToolbar from '@/features/todo/TodoToolbar.vue'
 import CalendarView from '@/features/calendar/CalendarView.vue'
 import CalendarToolbar from '@/features/calendar/CalendarToolbar.vue'
 import { useCalendar } from '@/features/calendar/store'
+import WritingButton from '@/features/writing-assistant/WritingButton.vue'
+import WritingPopover from '@/features/writing-assistant/WritingPopover.vue'
 import NotesView from '@/features/notes/NotesView.vue'
 import NotesToolbar from '@/features/notes/NotesToolbar.vue'
 import TimelineView from '@/features/timeline/TimelineView.vue'
@@ -234,6 +236,8 @@ onBeforeUnmount(() => {
         <AppToast />
         <DeployNotice />
         <AppMenu />
+        <WritingButton />
+        <WritingPopover />
         <SignInScreen v-if="auth.ph" />
         <AppTooltip />
       </div>

@@ -26,6 +26,19 @@ export interface WorkspaceSettings {
   mMerge: string
   mVoice: string
   mTask: string
+  /**
+   * Writing assistant (Aureon's writing endpoint, Claude through the gateway). Off until the
+   * person turns it on; automatic checks (text sent after a typing pause) are a separate opt-in.
+   */
+  writingOn: boolean
+  writingMode: 'manual' | 'auto' | string
+  writingSpell: boolean
+  writingGrammar: boolean
+  /** clearer sentences (clarity suggestions) */
+  writingSentences: boolean
+  writingStyle: 'neutral' | 'professional' | 'friendly' | 'concise' | string
+  /** typing pause before an automatic check, ms */
+  writingDelay: number
   /** trading */
   tradeUrl: string
   tradeSame: boolean
@@ -36,7 +49,9 @@ export const useSettings = defineStore('settings', () => {
   const s = reactive<WorkspaceSettings>({
     weekStart: 1, google: true, gov: true, hindu: true, pournami: true, sankata: true, banners: true, sound: false, badge: true, haptics: true,
     snooze: '10m', ai: 'http://ai.local:8700', aiOn: true, provider: 'aureon', mSpell: 'aureon-lite', mGrammar: 'aureon-lite',
-    mMerge: 'claude-sonnet', mVoice: 'aureon-voice', mTask: 'llama3.1-8b', tradeUrl: '/trading', tradeSame: true, voiceConn: 'simulated',
+    mMerge: 'claude-sonnet', mVoice: 'aureon-voice', mTask: 'llama3.1-8b',
+    writingOn: false, writingMode: 'manual', writingSpell: true, writingGrammar: true, writingSentences: false, writingStyle: 'neutral', writingDelay: 1500,
+    tradeUrl: '/trading', tradeSame: true, voiceConn: 'simulated',
   })
   function set<K extends keyof WorkspaceSettings>(k: K, v: WorkspaceSettings[K]) {
     s[k] = v
