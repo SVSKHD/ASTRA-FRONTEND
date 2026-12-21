@@ -36,6 +36,8 @@ import NotesView from '@/features/notes/NotesView.vue'
 import NotesToolbar from '@/features/notes/NotesToolbar.vue'
 import TimelineView from '@/features/timeline/TimelineView.vue'
 import TimelineToolbar from '@/features/timeline/TimelineToolbar.vue'
+import ChatView from '@/features/chat/ChatView.vue'
+import ChatToolbar from '@/features/chat/ChatToolbar.vue'
 
 const ui = useUi()
 // Settings → Haptic feedback
@@ -55,6 +57,7 @@ const VIEWS: Record<string, [Component, Component]> = {
   calendar: [CalendarView, CalendarToolbar],
   notes: [NotesView, NotesToolbar],
   timeline: [TimelineView, TimelineToolbar],
+  chat: [ChatView, ChatToolbar],
 }
 /** screens mount on first visit and then stay mounted */
 const seen = reactive(new Set<string>([ui.tab]))

@@ -24,13 +24,17 @@ export type DialogName =
   // v4
   | 'acct' | 'mail' | 'inbox' | 'sync' | 'orch' | 'syncLog'
 
-export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline'
+export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat'
 export const TABS: { id: TabId; i: string; l: string }[] = [
   { id: 'todo', i: 'checklist', l: 'Todo' },
   { id: 'calendar', i: 'calendar_month', l: 'Calendar' },
   { id: 'notes', i: 'sticky_note_2', l: 'Notes' },
   { id: 'timeline', i: 'timeline', l: 'Timeline' },
+  { id: 'chat', i: 'forum', l: 'Chat' },
 ]
+
+/** A tab id this build knows (stored ids from older or newer builds are not trusted). */
+export const isTabId = (x: unknown): x is TabId => typeof x === 'string' && TABS.some((t) => t.id === x)
 
 export interface MenuItem {
   icon?: string
@@ -62,7 +66,8 @@ const load = (k: string) => {
 }
 
 export const useUi = defineStore('ui', () => {
-  const tab = ref<TabId>((load('pw-tab') as TabId) || 'todo')
+  const stored = load('pw-tab')
+  const tab = ref<TabId>(isTabId(stored) ? stored : 'todo')
   /** previous tab, for the slide direction */
   const tabDir = ref(0)
   const selDate = ref(TODAY)
@@ -88,6 +93,7 @@ export const useUi = defineStore('ui', () => {
   )
 
   function setTab(t: TabId) {
+    if (!isTabId(t)) return
     const ord = TABS.map((x) => x.id)
     tabDir.value = ord.indexOf(t) > ord.indexOf(tab.value) ? 1 : -1
     tab.value = t

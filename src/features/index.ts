@@ -8,6 +8,7 @@ import { install as shell } from './shell'
 import { install as bubbles } from './bubbles'
 import { install as v4 } from './v4'
 import { install as timeline } from './timeline'
+import { install as chat } from './chat'
 
 export function installFeatures() {
   todo()
@@ -19,4 +20,5 @@ export function installFeatures() {
   bubbles()
   v4()
   timeline()
+  chat()
 }
