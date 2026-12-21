@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, aureon } from '@/api/client'
+import { ApiError, aureon as typed } from '@/api/client'
 import { __test, toWritingError } from './writingAssistant'
 
+// the same client object, without its deep path types (vi.spyOn can't infer through them)
+const aureon = typed as unknown as { GET: (...a: unknown[]) => Promise<unknown>; POST: (...a: unknown[]) => Promise<unknown> }
 const res = (status: number, headers: Record<string, string> = {}) => new Response(null, { status, headers })
 const req = { mode: 'check' as const, kinds: ['spelling' as const], action: null, style: 'neutral' as const, format: 'plain' as const, segments: [{ id: 's0', text: 'Please reveiw' }] }
 
