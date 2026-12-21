@@ -15,6 +15,17 @@ export interface GithubService {
   updateSettings(repo: Repo, body: Schemas['RepoSettingsUpdate']): Promise<void>
   /** Latest commits on "owner/name" (project timelines). [] in mock mode. */
   recentCommits(repo: string, n?: number): Promise<{ sha: string; msg: string; at: string; author: string; url: string | null }[]>
+  /** Every branch of a repository (name, head sha, protected). */
+  branches(repo: Repo): Promise<{ name: string; sha: string | null; protected: boolean }[]>
+  /** The last `n` commit shas on a branch, newest first (to see where it grew from). */
+  branchCommits(repo: Repo, branch: string, n?: number, signal?: AbortSignal): Promise<string[]>
+  /**
+   * Ask Aureon to delete a branch. Aureon gates it: the request waits in the approvals inbox and
+   * the branch is deleted only after it is approved there.
+   */
+  deleteBranch(repo: Repo, branch: string): Promise<{ approvalId: string; status: string; expiresAt: string }>
+  /** Aureon has no create-branch endpoint yet: false until its API offers one. */
+  readonly canCreateBranch: boolean
 }
 
 export type GhLivePane = 'activity' | 'files' | 'branches' | 'commits' | 'pulls' | 'issues' | 'actions' | 'settings'
@@ -76,6 +87,19 @@ export function toUiRepo(r: RepoOut): Repo {
 const path = (r: Repo) => ({ owner: r.owner || '', repo: r.name })
 
 const live: GithubService = {
+  // POST …/branches is not in Aureon's API (src/api/openapi.json); create stays hidden until it is
+  canCreateBranch: false,
+  async branches(r) {
+    return must(await aureon.GET('/api/v1/github/repositories/{owner}/{repo}/branches', { params: { path: path(r) } })).map((b) => ({ name: b.name, sha: b.sha, protected: b.protected }))
+  },
+  async branchCommits(r, branch, n = 50, signal) {
+    const out = must(await aureon.GET('/api/v1/github/repositories/{owner}/{repo}/commits', { params: { path: path(r), query: { sha: branch, per_page: n } }, signal }))
+    return out.map((c) => c.sha)
+  },
+  async deleteBranch(r, branch) {
+    const g = must(await aureon.DELETE('/api/v1/github/repositories/{owner}/{repo}/branches/{branch}', { params: { path: { ...path(r), branch } } }))
+    return { approvalId: g.approval_id, status: g.status, expiresAt: g.expires_at }
+  },
   async recentCommits(full, n = 20) {
     const [owner, repo] = full.split('/')
     const r = must(await aureon.GET('/api/v1/github/repositories/{owner}/{repo}/commits', { params: { path: { owner, repo }, query: { per_page: n } } }))
@@ -141,5 +165,29 @@ const live: GithubService = {
     return page.items.map(toUiRepo)
   },
 }
-const mock: GithubService = { connection: async () => null, check: async () => null, repositories: async () => null, pane: async () => [], updateSettings: async () => {}, recentCommits: async () => [] }
+/* ---------- mock adapter (development and tests only): a small sample history ---------- */
+const T = Array.from({ length: 40 }, (_, i) => 't' + String(i).padStart(2, '0') + 'c0ffee')
+const MOCK_BRANCHES = (def: string) => ({
+  [def]: { sha: T[0], protected: true, commits: T },
+  develop: { sha: 'd2', protected: false, commits: ['d2', 'd1', 'd0', ...T.slice(1)] },
+  'feat/glass-tokens': { sha: 'g4', protected: false, commits: ['g4', 'g3', 'g2', 'g1', 'g0', 'd2', 'd1', 'd0', ...T.slice(1)] },
+  'fix/retry-backoff': { sha: 'r1', protected: false, commits: ['r1', 'r0', ...T.slice(4)] },
+  'release/1.2': { sha: T[6], protected: true, commits: T.slice(6) },
+  'feat/sheet-grip': { sha: 's6', protected: false, commits: ['s6', 's5', 's4', 's3', 's2', 's1', 's0', ...T.slice(2)] },
+})
+const mock: GithubService = {
+  connection: async () => null, check: async () => null, repositories: async () => null, pane: async () => [], updateSettings: async () => {}, recentCommits: async () => [],
+  canCreateBranch: false,
+  async branches(r) {
+    await new Promise((res) => setTimeout(res, 200))
+    return Object.entries(MOCK_BRANCHES(r.branch)).map(([name, b]) => ({ name, sha: b.sha, protected: b.protected }))
+  },
+  async branchCommits(r, branch) {
+    return (MOCK_BRANCHES(r.branch) as Record<string, { commits: string[] }>)[branch]?.commits ?? []
+  },
+  async deleteBranch() {
+    await new Promise((res) => setTimeout(res, 200))
+    return { approvalId: 'mock-approval', status: 'pending', expiresAt: new Date(Date.now() + 3600_000).toISOString() }
+  },
+}
 export const githubService: GithubService = useMockAdapters() ? mock : live
