@@ -6,6 +6,7 @@ import { githubService, type PaneRow } from '@/services/github'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
 import SegPills from './SegPills.vue'
+import BranchesPane from './BranchesPane.vue'
 import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
 import { PERM_RANK } from '@/data/seed'
@@ -54,7 +55,7 @@ watch(
     const r = repo.value
     liveRows.value = null
     liveNote.value = ''
-    if (!r?.live) return
+    if (!r?.live || g.pane === 'branches') return
     const my = ++seq
     liveNote.value = 'Loading from GitHub via Aureon…'
     try {
@@ -72,7 +73,6 @@ const detRows = computed<PaneRow[]>(() => (!repo.value ? [] : repo.value.live ? 
 function openRow(x: PaneRow) {
   if (x.url) window.open(x.url, '_blank', 'noopener')
 }
-const canBranch = computed(() => g.pane === 'branches' && lv.value >= 1 && !repo.value?.archived)
 const perm = (r: Repo) => (r.perm === 'admin' ? 'Admin' : r.perm === 'write' ? 'Write' : 'Read only')
 const quick = computed(() => {
   const r = repo.value
@@ -251,15 +251,9 @@ const isMock = useMockAdapters()
             <span class="ms text-[17px] text-warn">lock</span>You have read access. Write and admin actions are unavailable.
           </div>
           <SegPills v-model="g.pane" :options="panes" label="Repository panes" track-class="flex-none overflow-x-auto [scrollbar-width:none]" btn-class="flex-none px-[11px] text-[.78em]" />
-          <button
-            v-if="canBranch"
-            class="flex h-8 cursor-pointer items-center gap-1.5 self-start rounded-2xl border-0 bg-accent px-3 text-[.82em] font-semibold text-on-accent"
-            @click="st.live ? st.unsupported('Creating branches') : ui.toast('Branch feat/new-branch created from ' + repo.branch, 'call_split')"
-          >
-            <span class="ms text-[17px]">add</span>New branch
-          </button>
-          <div v-if="liveNote" class="py-3 text-center text-[.84em] text-text2">{{ liveNote }}</div>
-          <div class="flex flex-col">
+          <BranchesPane v-if="g.pane === 'branches'" :repo="repo" />
+          <div v-else-if="liveNote" class="py-3 text-center text-[.84em] text-text2">{{ liveNote }}</div>
+          <div v-if="g.pane !== 'branches'" class="flex flex-col">
             <div
               v-for="(x, i) in detRows"
               :key="i"

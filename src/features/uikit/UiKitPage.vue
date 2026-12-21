@@ -16,6 +16,8 @@ import SegTabs from '@/features/v4/SegTabs.vue'
 import TodoRow, { type TodoRowModel } from '@/features/todo/TodoRow.vue'
 import TagCreate from '@/components/ui/TagCreate.vue'
 import ChecklistEditor from '@/features/todo/ChecklistEditor.vue'
+import BranchTree from '@/features/integrations/BranchTree.vue'
+import { buildBranchTree } from '@/features/integrations/branchTree'
 import type { TaskCheck } from '@/types'
 import { useWriting } from '@/features/writing-assistant/engine'
 import { copyText } from '@/lib/clipboard'
@@ -51,6 +53,17 @@ const kitChecks = ref<TaskCheck[]>([
   { id: 'k1', t: 'Draft the notes', d: true },
   { id: 'k2', t: 'Get a review', d: false },
 ])
+const kitTreeSel = ref<string | null>(null)
+const kitTree = (() => {
+  const D = Array.from({ length: 10 }, (_, i) => 'm' + i)
+  const H: Record<string, string[]> = {
+    main: D,
+    develop: ['v2', 'v1', ...D.slice(1)],
+    'feat/glass': ['g1', 'v2', 'v1', ...D.slice(1)],
+    'fix/retry': ['r1', ...D.slice(3)],
+  }
+  return buildBranchTree('main', Object.keys(H).map((n) => ({ name: n, sha: H[n][0], protected: n === 'main' })), H)
+})()
 const rowModel = (r: (typeof rows)[number]): TodoRowModel => ({
   key: r.id,
   isTask: true,
@@ -117,6 +130,7 @@ const ENTRIES: Entry[] = [
   { id: 'tagnew', title: 'TagCreate', what: 'The "New tag" chip in the task dialogs: tap, type, Enter creates the tag (cleaned by lib/tags.ts, same name in another case reuses the existing tag). The parent adds it to the workspace and applies it.', file: 'TagCreate.vue', usage: `<TagCreate :existing="ws.tags.map((g) => g.id)" @create="(name) => { ws.ensureTag(name); tags.push(name) }" />` },
   { id: 'writing', title: 'Writing assistant', what: 'Opt an editor in with v-writing (explicit, never global). Suggestions are underlined without touching the text (a mirror layer for inputs and textareas, the CSS Custom Highlight API for rich editors); tap one for the popover (WritingPopover) with Accept and Dismiss. Nothing changes until Accept; Undo reverts only that change. The button at the field corner checks now and offers rewrites. Needs Settings → Bubbles and AI → Writing assistant, and an Aureon server with the writing endpoint (docs/writing-assistant-api.md).', file: 'WritingPopover.vue', usage: `<textarea v-model="desc" v-writing="{ id: \`task:\${t.id}:desc\` }" />\n<input :value="n.title" v-writing="{ id: \`note:\${n.id}:title\` }" @input="setTitle" />\n<div contenteditable v-writing="{ id: \`note:\${n.id}:body\` }" />\n<!-- Markdown source keeps its syntax and code untouched -->\n<textarea v-writing="{ id: 'note:1:md', format: 'markdown' }" />` },
   { id: 'checklist', title: 'ChecklistEditor', what: 'A task\u2019s checklist: tick, edit in place, remove; Enter in the add field adds and stays there, Enter in an item adds one below, Backspace in an empty item removes it. Stored on the task as checklist: { id, t, d }[]; the row shows 2/5.', file: 'ChecklistEditor.vue', usage: `<ChecklistEditor :model-value="t.checklist || []" @update:model-value="(v) => ws.updTask(t.id, { checklist: v })" />` },
+  { id: 'branchtree', title: 'BranchTree', what: 'A repository\u2019s branches drawn as a growing tree: the default branch is the trunk, each branch a limb from where it forked (a branch made from another grows off that limb), with how far ahead and behind it is. Tap or Enter selects a leaf. buildBranchTree (branchTree.ts) works it out from each branch\u2019s recent commits; motion stops for reduced motion.', file: 'BranchTree.vue', usage: `<BranchTree :nodes="buildBranchTree(def, branches, commitsByBranch)" :selected="sel" :pending="pendingDeletes" @select="(n) => (sel = n)" />` },
   { id: 'scroll', title: 'ScrollArea', what: 'Scrolling body with soft edge fades and up / down arrows when there is more.', file: 'ScrollArea.vue', usage: `<ScrollArea content-class="flex flex-col gap-3 p-4">…long content…</ScrollArea>` },
   { id: 'dialogs', title: 'Dialogs', what: 'GlassDialog for full dialogs (a bottom sheet on phones), MiniDialog for small confirms. Register the name in stores/ui.ts and DialogHost; open with ui.open(name, props). Back / edge swipe closes the top one. On phones the sheet has a grip (SheetGrip + useSheetDrag in interaction/sheetDrag.ts): drag down to close, up to expand, tap to toggle; the header drags too. Custom sheets add the same two lines.', file: 'GlassDialog.vue', usage: `<GlassDialog name="sync" label="Connections" icon="cloud_sync" size="M">\n  …\n  <template #footer="{ close }"><button @click="close">Done</button></template>\n</GlassDialog>\n\n// open it\nui.open('sync')
 
@@ -260,6 +274,9 @@ const back = () => {
               <span class="text-[.78em] text-text3">{{ writing.on ? (writing.usable ? 'Press the button at the corner of the field, then Check.' : writing.cfg.reason || 'Connecting to Aureon…') : 'Turn on Settings → Bubbles and AI → Writing assistant to try it.' }}</span>
             </div>
 
+            <div v-else-if="e.id === 'branchtree'" class="max-w-[520px]">
+              <BranchTree :nodes="kitTree" :selected="kitTreeSel" :pending="{}" @select="(n: string) => (kitTreeSel = kitTreeSel === n ? null : n)" />
+            </div>
             <div v-else-if="e.id === 'checklist'" class="max-w-[420px]">
               <ChecklistEditor v-model="kitChecks" />
             </div>

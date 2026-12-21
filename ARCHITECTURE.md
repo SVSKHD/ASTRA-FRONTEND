@@ -103,6 +103,23 @@ and native undo work unchanged. `WritingPopover.vue` (Accept / Dismiss) and `Wri
 composition, only changed paragraphs near the caret, shared and cached (300 entries), latest
 wins, cancelled on unmount and sign-out, 8 automatic checks a minute with backoff on 429/5xx.
 
+## GitHub branches
+
+The Branches pane of the GitHub dialog (`features/integrations/BranchesPane.vue`) shows how many
+branches a repository has, a tree or a searchable list, and one branch's details. `branchStore.ts`
+reads Aureon's branch list, then the recent commits (50) of up to 40 branches, four at a time, and
+`branchTree.ts` works out where each branch forked, which branch it grew from, and how far ahead
+and behind the default branch it is. `BranchTree.vue` draws it: the default branch is the trunk,
+first-level branches alternate sides (newest forks highest), sub-branches climb off their parent's
+limb; it animates growing in and sways slightly (off for reduced motion).
+
+- **Delete** is gated by Aureon (202, approval in the inbox). The app marks the branch "Waiting
+  for approval" (remembered on the device until Aureon stops listing it or the request expires) and
+  never shows it as deleted before then. Default and protected branches, and read-only access,
+  can't delete.
+- **Create** is hidden: Aureon has no create-branch endpoint (`githubService.canCreateBranch` is
+  false in live mode). The pane says so to writers.
+
 ## Build & deploy notice
 
 `stores/deploys.ts` follows Aureon's deploy monitor (`/api/v1/github/actions/monitor`, `/deploys/{run}/progress|logs`). The DevOps SSE stream (`/api/v1/devops/stream`) only triggers a re-read; without it the store polls (4 s while active, 30 s idle, 5 min idle with the stream). A 403 hides it for non-admins. Success is shown only for outcome `completed` (health verified). `stores/version.ts` compares the bundle's `__BUILD__` with `/version.json` (emitted by `vite.config.ts`) and offers an update that flushes workspace sync first and reloads once.
