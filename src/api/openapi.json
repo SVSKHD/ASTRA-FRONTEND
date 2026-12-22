@@ -574,6 +574,243 @@
         "title": "AiAnalysisOut",
         "type": "object"
       },
+      "AiBreakdownOut": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_known_usd": {
+            "title": "Cost Known Usd",
+            "type": "string"
+          },
+          "cost_unknown_calls": {
+            "title": "Cost Unknown Calls",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "tokens_unknown_calls": {
+            "title": "Tokens Unknown Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "calls",
+          "input_tokens",
+          "output_tokens",
+          "tokens_unknown_calls",
+          "cost_known_usd",
+          "cost_unknown_calls"
+        ],
+        "title": "AiBreakdownOut",
+        "type": "object"
+      },
+      "AiCallOut": {
+        "properties": {
+          "agent": {
+            "title": "Agent",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "cache_read_tokens": {
+            "title": "Cache Read Tokens",
+            "type": "integer"
+          },
+          "cache_write_tokens": {
+            "title": "Cache Write Tokens",
+            "type": "integer"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "correlation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlation Id"
+          },
+          "cost_known": {
+            "title": "Cost Known",
+            "type": "boolean"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "necessity": {
+            "title": "Necessity",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "response_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Model"
+          },
+          "retry_count": {
+            "title": "Retry Count",
+            "type": "integer"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          },
+          "tokens_known": {
+            "title": "Tokens Known",
+            "type": "boolean"
+          },
+          "workflow_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Id"
+          },
+          "workflow_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Version"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "provider",
+          "model",
+          "response_model",
+          "agent",
+          "purpose",
+          "necessity",
+          "category",
+          "outcome",
+          "input_tokens",
+          "output_tokens",
+          "cache_read_tokens",
+          "cache_write_tokens",
+          "tokens_known",
+          "cost_usd",
+          "cost_known",
+          "latency_ms",
+          "retry_count",
+          "correlation_id",
+          "workflow_id",
+          "workflow_version",
+          "run_id",
+          "step_id",
+          "execution_id"
+        ],
+        "title": "AiCallOut",
+        "type": "object"
+      },
       "AiRuntimeOut": {
         "properties": {
           "configured": {
@@ -614,6 +851,44 @@
         "title": "AiRuntimeOut",
         "type": "object"
       },
+      "AiTotalsOut": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_known_usd": {
+            "title": "Cost Known Usd",
+            "type": "string"
+          },
+          "cost_unknown_calls": {
+            "title": "Cost Unknown Calls",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "tokens_unknown_calls": {
+            "title": "Tokens Unknown Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calls",
+          "input_tokens",
+          "output_tokens",
+          "tokens_unknown_calls",
+          "cost_known_usd",
+          "cost_unknown_calls"
+        ],
+        "title": "AiTotalsOut",
+        "type": "object"
+      },
       "AlertIn": {
         "properties": {
           "alert_key": {
@@ -638,6 +913,152 @@
           "payload"
         ],
         "title": "AlertIn",
+        "type": "object"
+      },
+      "AnalyticsOut": {
+        "properties": {
+          "ai_by_category": {
+            "items": {
+              "$ref": "#/components/schemas/AiBreakdownOut"
+            },
+            "title": "Ai By Category",
+            "type": "array"
+          },
+          "ai_by_purpose": {
+            "items": {
+              "$ref": "#/components/schemas/AiBreakdownOut"
+            },
+            "title": "Ai By Purpose",
+            "type": "array"
+          },
+          "ai_calls": {
+            "title": "Ai Calls",
+            "type": "integer"
+          },
+          "ai_cost_known_usd": {
+            "title": "Ai Cost Known Usd",
+            "type": "string"
+          },
+          "ai_cost_unknown_calls": {
+            "title": "Ai Cost Unknown Calls",
+            "type": "integer"
+          },
+          "ai_dependency_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Dependency Ratio"
+          },
+          "duration_p50_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration P50 Ms"
+          },
+          "duration_p95_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration P95 Ms"
+          },
+          "estimated_avoided_ai_calls": {
+            "$ref": "#/components/schemas/EstimateOut"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/FailureCountOut"
+            },
+            "title": "Failures",
+            "type": "array"
+          },
+          "plugins": {
+            "items": {
+              "$ref": "#/components/schemas/PluginUsageOut"
+            },
+            "title": "Plugins",
+            "type": "array"
+          },
+          "python_only_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Python Only Ratio"
+          },
+          "scope": {
+            "enum": [
+              "own",
+              "all"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TotalsOut"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "scope",
+          "since",
+          "until",
+          "totals",
+          "python_only_ratio",
+          "ai_dependency_ratio",
+          "plugins",
+          "ai_by_purpose",
+          "ai_by_category",
+          "ai_calls",
+          "ai_cost_known_usd",
+          "ai_cost_unknown_calls",
+          "estimated_avoided_ai_calls",
+          "failures",
+          "duration_p50_ms",
+          "duration_p95_ms"
+        ],
+        "title": "AnalyticsOut",
         "type": "object"
       },
       "AnalyzeIn": {
@@ -2248,6 +2669,11 @@
       },
       "BacktestRunOut": {
         "properties": {
+          "attempts": {
+            "default": 0,
+            "title": "Attempts",
+            "type": "integer"
+          },
           "costs": {
             "additionalProperties": true,
             "title": "Costs",
@@ -2289,6 +2715,18 @@
           "instrument_id": {
             "title": "Instrument Id",
             "type": "integer"
+          },
+          "lease_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Expires At"
           },
           "metrics": {
             "additionalProperties": true,
@@ -5252,6 +5690,24 @@
         "title": "DenyIn",
         "type": "object"
       },
+      "DependencyOut": {
+        "properties": {
+          "distribution": {
+            "title": "Distribution",
+            "type": "string"
+          },
+          "spec": {
+            "title": "Spec",
+            "type": "string"
+          }
+        },
+        "required": [
+          "distribution",
+          "spec"
+        ],
+        "title": "DependencyOut",
+        "type": "object"
+      },
       "DeployLogOut": {
         "properties": {
           "run_id": {
@@ -6206,6 +6662,80 @@
         "title": "DiagnosticsOut",
         "type": "object"
       },
+      "DiscoveryMatchOut": {
+        "properties": {
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "determinism": {
+            "title": "Determinism",
+            "type": "string"
+          },
+          "exact_capability": {
+            "title": "Exact Capability",
+            "type": "boolean"
+          },
+          "lifecycle": {
+            "title": "Lifecycle",
+            "type": "string"
+          },
+          "matched_properties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched Properties",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plugin_id": {
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "reuse_runs": {
+            "title": "Reuse Runs",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "side_effect": {
+            "title": "Side Effect",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plugin_id",
+          "version",
+          "name",
+          "category",
+          "capabilities",
+          "lifecycle",
+          "side_effect",
+          "determinism",
+          "exact_capability",
+          "score",
+          "matched_properties",
+          "reuse_runs"
+        ],
+        "title": "DiscoveryMatchOut",
+        "type": "object"
+      },
       "DispatchRequest": {
         "additionalProperties": false,
         "properties": {
@@ -6407,6 +6937,30 @@
         "title": "EmaPositionFilter",
         "type": "object"
       },
+      "EstimateOut": {
+        "properties": {
+          "label": {
+            "const": "estimate",
+            "default": "estimate",
+            "title": "Label",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value",
+          "method"
+        ],
+        "title": "EstimateOut",
+        "type": "object"
+      },
       "EventIn": {
         "properties": {
           "event": {
@@ -6590,6 +7144,346 @@
         "title": "EventOut",
         "type": "object"
       },
+      "ExecutionContractOut": {
+        "properties": {
+          "ai_usage": {
+            "title": "Ai Usage",
+            "type": "string"
+          },
+          "determinism": {
+            "title": "Determinism",
+            "type": "string"
+          },
+          "execution_mode": {
+            "title": "Execution Mode",
+            "type": "string"
+          },
+          "idempotent": {
+            "title": "Idempotent",
+            "type": "boolean"
+          },
+          "limits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Limits",
+            "type": "object"
+          },
+          "replaces_ai_purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Ai Purpose"
+          },
+          "retry_eligible": {
+            "title": "Retry Eligible",
+            "type": "boolean"
+          },
+          "side_effect": {
+            "title": "Side Effect",
+            "type": "string"
+          },
+          "timeout_seconds": {
+            "title": "Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "determinism",
+          "idempotent",
+          "retry_eligible",
+          "side_effect",
+          "execution_mode",
+          "timeout_seconds",
+          "limits",
+          "ai_usage",
+          "replaces_ai_purpose"
+        ],
+        "title": "ExecutionContractOut",
+        "type": "object"
+      },
+      "ExecutionDetailOut": {
+        "properties": {
+          "ai_calls": {
+            "title": "Ai Calls",
+            "type": "integer"
+          },
+          "ai_usage_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Ai Usage Ids",
+            "type": "array"
+          },
+          "artifact_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Artifact Refs",
+            "type": "array"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "config": {
+            "additionalProperties": true,
+            "title": "Config",
+            "type": "object"
+          },
+          "correlation_id": {
+            "format": "uuid",
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "input_digest": {
+            "title": "Input Digest",
+            "type": "string"
+          },
+          "input_preview": {
+            "additionalProperties": true,
+            "title": "Input Preview",
+            "type": "object"
+          },
+          "input_refs": {
+            "additionalProperties": true,
+            "title": "Input Refs",
+            "type": "object"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output"
+          },
+          "output_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Bytes"
+          },
+          "output_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Digest"
+          },
+          "output_truncated": {
+            "title": "Output Truncated",
+            "type": "boolean"
+          },
+          "plugin_id": {
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "plugin_version": {
+            "title": "Plugin Version",
+            "type": "string"
+          },
+          "python_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Python Only"
+          },
+          "resource": {
+            "additionalProperties": true,
+            "title": "Resource",
+            "type": "object"
+          },
+          "retry_eligible": {
+            "title": "Retry Eligible",
+            "type": "boolean"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "side_effects": {
+            "items": {},
+            "title": "Side Effects",
+            "type": "array"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          },
+          "workflow_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Id"
+          },
+          "workflow_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Version"
+          }
+        },
+        "required": [
+          "id",
+          "plugin_id",
+          "plugin_version",
+          "status",
+          "correlation_id",
+          "run_id",
+          "step_id",
+          "workflow_id",
+          "workflow_version",
+          "attempt",
+          "error_class",
+          "error_code",
+          "python_only",
+          "ai_calls",
+          "started_at",
+          "finished_at",
+          "duration_ms",
+          "idempotency_key",
+          "input_digest",
+          "input_refs",
+          "input_preview",
+          "config",
+          "output",
+          "output_digest",
+          "output_bytes",
+          "output_truncated",
+          "artifact_refs",
+          "side_effects",
+          "error_message",
+          "retry_eligible",
+          "resource",
+          "ai_usage_ids"
+        ],
+        "title": "ExecutionDetailOut",
+        "type": "object"
+      },
       "ExecutionMode": {
         "enum": [
           "OBSERVE",
@@ -6698,6 +7592,168 @@
           "source"
         ],
         "title": "ExecutionOut",
+        "type": "object"
+      },
+      "ExecutionSummaryOut": {
+        "properties": {
+          "ai_calls": {
+            "title": "Ai Calls",
+            "type": "integer"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "correlation_id": {
+            "format": "uuid",
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plugin_id": {
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "plugin_version": {
+            "title": "Plugin Version",
+            "type": "string"
+          },
+          "python_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Python Only"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          },
+          "workflow_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Id"
+          },
+          "workflow_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Version"
+          }
+        },
+        "required": [
+          "id",
+          "plugin_id",
+          "plugin_version",
+          "status",
+          "correlation_id",
+          "run_id",
+          "step_id",
+          "workflow_id",
+          "workflow_version",
+          "attempt",
+          "error_class",
+          "error_code",
+          "python_only",
+          "ai_calls",
+          "started_at",
+          "finished_at",
+          "duration_ms"
+        ],
+        "title": "ExecutionSummaryOut",
         "type": "object"
       },
       "ExpenseIn": {
@@ -7162,6 +8218,43 @@
           "source_quote"
         ],
         "title": "ExtractedTask",
+        "type": "object"
+      },
+      "FailureCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          }
+        },
+        "required": [
+          "error_class",
+          "error_code",
+          "count"
+        ],
+        "title": "FailureCountOut",
         "type": "object"
       },
       "FeedHealthOut": {
@@ -10295,6 +11388,80 @@
           "problems"
         ],
         "title": "LicenceOut",
+        "type": "object"
+      },
+      "Lifecycle": {
+        "enum": [
+          "draft",
+          "validated",
+          "approved",
+          "active",
+          "disabled",
+          "deprecated",
+          "revoked"
+        ],
+        "title": "Lifecycle",
+        "type": "string"
+      },
+      "LifecycleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "to": {
+            "$ref": "#/components/schemas/Lifecycle"
+          }
+        },
+        "required": [
+          "to",
+          "reason"
+        ],
+        "title": "LifecycleIn",
+        "type": "object"
+      },
+      "LifecycleStateOut": {
+        "properties": {
+          "changed_at": {
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "changed_by": {
+            "title": "Changed By",
+            "type": "string"
+          },
+          "executable": {
+            "title": "Executable",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "changed_at",
+          "changed_by",
+          "reason",
+          "executable"
+        ],
+        "title": "LifecycleStateOut",
         "type": "object"
       },
       "LinkCreate": {
@@ -14970,6 +16137,37 @@
         "title": "Page[AccountOut]",
         "type": "object"
       },
+      "Page_AiCallOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AiCallOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[AiCallOut]",
+        "type": "object"
+      },
       "Page_ArtifactOut_": {
         "properties": {
           "items": {
@@ -15280,6 +16478,37 @@
         "title": "Page[ExecutionOut]",
         "type": "object"
       },
+      "Page_ExecutionSummaryOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionSummaryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[ExecutionSummaryOut]",
+        "type": "object"
+      },
       "Page_ExpenseOut_": {
         "properties": {
           "items": {
@@ -15526,6 +16755,37 @@
           "offset"
         ],
         "title": "Page[OrderOut]",
+        "type": "object"
+      },
+      "Page_PluginOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PluginOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[PluginOut]",
         "type": "object"
       },
       "Page_PositionOut_": {
@@ -15776,6 +17036,37 @@
         "title": "Page[RunOut]",
         "type": "object"
       },
+      "Page_RunSummaryOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RunSummaryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[RunSummaryOut]",
+        "type": "object"
+      },
       "Page_ScreenerRunOut_": {
         "properties": {
           "items": {
@@ -15898,6 +17189,37 @@
           "offset"
         ],
         "title": "Page[TrackedOperationOut]",
+        "type": "object"
+      },
+      "Page_WorkflowOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__plugins__WorkflowOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[WorkflowOut]",
         "type": "object"
       },
       "PaperPositionOut": {
@@ -16090,6 +17412,428 @@
           "reconciliation"
         ],
         "title": "PaperSummaryOut",
+        "type": "object"
+      },
+      "PluginDetailOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "creation_method": {
+            "title": "Creation Method",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_active_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Active Version"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version_count": {
+            "title": "Version Count",
+            "type": "integer"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/PluginVersionBrief"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "category",
+          "capabilities",
+          "tags",
+          "author",
+          "creation_method",
+          "version_count",
+          "latest_active_version",
+          "created_at",
+          "updated_at",
+          "versions"
+        ],
+        "title": "PluginDetailOut",
+        "type": "object"
+      },
+      "PluginOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "creation_method": {
+            "title": "Creation Method",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_active_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Active Version"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version_count": {
+            "title": "Version Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "category",
+          "capabilities",
+          "tags",
+          "author",
+          "creation_method",
+          "version_count",
+          "latest_active_version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PluginOut",
+        "type": "object"
+      },
+      "PluginUsageOut": {
+        "properties": {
+          "distinct_runs": {
+            "title": "Distinct Runs",
+            "type": "integer"
+          },
+          "distinct_workflows": {
+            "title": "Distinct Workflows",
+            "type": "integer"
+          },
+          "executions": {
+            "title": "Executions",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "p50_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Ms"
+          },
+          "p95_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Ms"
+          },
+          "plugin_id": {
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "plugin_version": {
+            "title": "Plugin Version",
+            "type": "string"
+          },
+          "python_only": {
+            "title": "Python Only",
+            "type": "integer"
+          },
+          "replaces_ai_purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Ai Purpose"
+          },
+          "succeeded": {
+            "title": "Succeeded",
+            "type": "integer"
+          },
+          "success_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Rate"
+          }
+        },
+        "required": [
+          "plugin_id",
+          "plugin_version",
+          "executions",
+          "succeeded",
+          "failed",
+          "python_only",
+          "distinct_runs",
+          "distinct_workflows",
+          "success_rate",
+          "p50_ms",
+          "p95_ms",
+          "replaces_ai_purpose"
+        ],
+        "title": "PluginUsageOut",
+        "type": "object"
+      },
+      "PluginVersionBrief": {
+        "properties": {
+          "checksum": {
+            "title": "Checksum",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "determinism": {
+            "title": "Determinism",
+            "type": "string"
+          },
+          "execution_mode": {
+            "title": "Execution Mode",
+            "type": "string"
+          },
+          "lifecycle": {
+            "title": "Lifecycle",
+            "type": "string"
+          },
+          "side_effect": {
+            "title": "Side Effect",
+            "type": "string"
+          },
+          "trust": {
+            "title": "Trust",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "lifecycle",
+          "checksum",
+          "execution_mode",
+          "side_effect",
+          "determinism",
+          "trust",
+          "created_at"
+        ],
+        "title": "PluginVersionBrief",
+        "type": "object"
+      },
+      "PluginVersionDetailOut": {
+        "properties": {
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "compatible_workflow_versions": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowRefOut"
+            },
+            "title": "Compatible Workflow Versions",
+            "type": "array"
+          },
+          "config_schema": {
+            "additionalProperties": true,
+            "title": "Config Schema",
+            "type": "object"
+          },
+          "contract": {
+            "$ref": "#/components/schemas/ExecutionContractOut"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/DependencyOut"
+            },
+            "title": "Dependencies",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "input_schema": {
+            "additionalProperties": true,
+            "title": "Input Schema",
+            "type": "object"
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/LifecycleStateOut"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "Output Schema",
+            "type": "object"
+          },
+          "plugin_id": {
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceOut"
+          },
+          "security": {
+            "$ref": "#/components/schemas/SecurityOut"
+          },
+          "test_evidence": {
+            "additionalProperties": true,
+            "title": "Test Evidence",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plugin_id",
+          "version",
+          "name",
+          "description",
+          "category",
+          "capabilities",
+          "input_schema",
+          "output_schema",
+          "config_schema",
+          "contract",
+          "security",
+          "provenance",
+          "dependencies",
+          "lifecycle",
+          "test_evidence",
+          "compatible_workflow_versions",
+          "created_at"
+        ],
+        "title": "PluginVersionDetailOut",
         "type": "object"
       },
       "PoliciesPutIn": {
@@ -17296,6 +19040,61 @@
           "restrictions"
         ],
         "title": "ProtectionUpdate",
+        "type": "object"
+      },
+      "ProvenanceOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "checksum": {
+            "title": "Checksum",
+            "type": "string"
+          },
+          "creation_method": {
+            "title": "Creation Method",
+            "type": "string"
+          },
+          "source_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ref"
+          },
+          "test_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Test Refs",
+            "type": "array"
+          },
+          "wraps": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wraps"
+          }
+        },
+        "required": [
+          "creation_method",
+          "author",
+          "checksum",
+          "wraps",
+          "source_ref",
+          "test_refs"
+        ],
+        "title": "ProvenanceOut",
         "type": "object"
       },
       "ProviderModelOut": {
@@ -21775,6 +23574,346 @@
         "title": "RsiFilter",
         "type": "object"
       },
+      "RunDetailOut": {
+        "properties": {
+          "ai_calls": {
+            "items": {
+              "$ref": "#/components/schemas/AiCallOut"
+            },
+            "title": "Ai Calls",
+            "type": "array"
+          },
+          "ai_totals": {
+            "$ref": "#/components/schemas/AiTotalsOut"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/TraceEventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "executions": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionSummaryOut"
+            },
+            "title": "Executions",
+            "type": "array"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RunSummaryOut"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RunStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run",
+          "steps",
+          "events",
+          "executions",
+          "ai_calls",
+          "ai_totals"
+        ],
+        "title": "RunDetailOut",
+        "type": "object"
+      },
+      "RunStartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxProperties": 50,
+            "title": "Inputs",
+            "type": "object"
+          }
+        },
+        "title": "RunStartIn",
+        "type": "object"
+      },
+      "RunStartOut": {
+        "properties": {
+          "correlation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlation Id"
+          },
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          },
+          "workflow_version": {
+            "title": "Workflow Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "title",
+          "status",
+          "workflow_id",
+          "workflow_version",
+          "correlation_id",
+          "created",
+          "created_at"
+        ],
+        "title": "RunStartOut",
+        "type": "object"
+      },
+      "RunStepOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "agent_id": {
+            "title": "Agent Id",
+            "type": "string"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_attempts": {
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "output": {
+            "additionalProperties": true,
+            "title": "Output",
+            "type": "object"
+          },
+          "plugin_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plugin Id"
+          },
+          "plugin_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plugin Version"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ordinal",
+          "name",
+          "agent_id",
+          "action",
+          "plugin_id",
+          "plugin_version",
+          "status",
+          "attempt",
+          "max_attempts",
+          "error_code",
+          "output",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "RunStepOut",
+        "type": "object"
+      },
+      "RunSummaryOut": {
+        "properties": {
+          "ai_calls": {
+            "title": "Ai Calls",
+            "type": "integer"
+          },
+          "correlation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlation Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "executions": {
+            "title": "Executions",
+            "type": "integer"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "format": "uuid",
+            "title": "Owner User Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "workflow_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Id"
+          },
+          "workflow_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Version"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "owner_user_id",
+          "workflow_id",
+          "workflow_version",
+          "correlation_id",
+          "steps",
+          "executions",
+          "ai_calls",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "RunSummaryOut",
+        "type": "object"
+      },
       "ScheduledJobOut": {
         "properties": {
           "agent_id": {
@@ -22567,6 +24706,50 @@
           }
         },
         "title": "SecuredPatch",
+        "type": "object"
+      },
+      "SecurityOut": {
+        "properties": {
+          "approval_required": {
+            "title": "Approval Required",
+            "type": "boolean"
+          },
+          "filesystem": {
+            "title": "Filesystem",
+            "type": "string"
+          },
+          "network": {
+            "title": "Network",
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "secret_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Secret Refs",
+            "type": "array"
+          },
+          "trust": {
+            "title": "Trust",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permissions",
+          "network",
+          "filesystem",
+          "secret_refs",
+          "approval_required",
+          "trust"
+        ],
+        "title": "SecurityOut",
         "type": "object"
       },
       "Segment": {
@@ -24870,6 +27053,249 @@
         "title": "TombstoneOut",
         "type": "object"
       },
+      "TotalsOut": {
+        "properties": {
+          "ai_assisted": {
+            "title": "Ai Assisted",
+            "type": "integer"
+          },
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Status",
+            "type": "object"
+          },
+          "executions": {
+            "title": "Executions",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "python_only": {
+            "title": "Python Only",
+            "type": "integer"
+          },
+          "ran": {
+            "title": "Ran",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "executions",
+          "ran",
+          "python_only",
+          "ai_assisted",
+          "failed",
+          "by_status"
+        ],
+        "title": "TotalsOut",
+        "type": "object"
+      },
+      "TraceEventOut": {
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "correlation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlation Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "title": "Detail",
+            "type": "object"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "event_uuid": {
+            "format": "uuid",
+            "title": "Event Uuid",
+            "type": "string"
+          },
+          "execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "parent_event_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Event Uuid"
+          },
+          "plugin_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plugin Id"
+          },
+          "plugin_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plugin Version"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "event_uuid",
+          "parent_event_uuid",
+          "task_id",
+          "step_id",
+          "event",
+          "actor",
+          "correlation_id",
+          "execution_id",
+          "plugin_id",
+          "plugin_version",
+          "status",
+          "duration_ms",
+          "detail",
+          "created_at"
+        ],
+        "title": "TraceEventOut",
+        "type": "object"
+      },
+      "TraceOut": {
+        "properties": {
+          "ai_calls": {
+            "items": {
+              "$ref": "#/components/schemas/AiCallOut"
+            },
+            "title": "Ai Calls",
+            "type": "array"
+          },
+          "ai_totals": {
+            "$ref": "#/components/schemas/AiTotalsOut"
+          },
+          "correlation_id": {
+            "format": "uuid",
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/TraceEventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "executions": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionSummaryOut"
+            },
+            "title": "Executions",
+            "type": "array"
+          },
+          "parent_links_complete": {
+            "title": "Parent Links Complete",
+            "type": "boolean"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunSummaryOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "correlation_id",
+          "runs",
+          "events",
+          "executions",
+          "ai_calls",
+          "ai_totals",
+          "parent_links_complete"
+        ],
+        "title": "TraceOut",
+        "type": "object"
+      },
       "TrackImportIn": {
         "additionalProperties": false,
         "description": "Admin-managed import: a file an administrator placed in DATA_ROOT/music/inbox, or an\nhttps URL on a host in MUSIC_IMPORT_HOSTS. Exactly one of the two.",
@@ -26757,64 +29183,264 @@
         "title": "WebhookAck",
         "type": "object"
       },
-      "WorkflowOut": {
+      "WorkflowDefinition": {
+        "additionalProperties": false,
         "properties": {
-          "dispatch_allowed": {
-            "title": "Dispatch Allowed",
-            "type": "boolean"
-          },
-          "file": {
-            "title": "File",
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
             "type": "string"
-          },
-          "html_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Html Url"
           },
           "id": {
+            "maxLength": 100,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,4}$",
             "title": "Id",
-            "type": "integer"
-          },
-          "name": {
-            "title": "Name",
             "type": "string"
           },
-          "path": {
-            "title": "Path",
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowStep"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
             "type": "string"
-          },
-          "production": {
-            "title": "Production",
-            "type": "boolean"
-          },
-          "state": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "State"
           }
         },
         "required": [
           "id",
-          "name",
-          "path",
-          "file",
-          "dispatch_allowed",
-          "production"
+          "title",
+          "steps"
         ],
-        "title": "WorkflowOut",
+        "title": "WorkflowDefinition",
+        "type": "object"
+      },
+      "WorkflowDetailOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Version"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_count": {
+            "title": "Version Count",
+            "type": "integer"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowVersionBrief"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "created_by",
+          "created_at",
+          "version_count",
+          "latest_version",
+          "versions"
+        ],
+        "title": "WorkflowDetailOut",
+        "type": "object"
+      },
+      "WorkflowRefOut": {
+        "properties": {
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_id",
+          "version"
+        ],
+        "title": "WorkflowRefOut",
+        "type": "object"
+      },
+      "WorkflowStep": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "additionalProperties": true,
+            "title": "Config",
+            "type": "object"
+          },
+          "input_refs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 32,
+            "title": "Input Refs",
+            "type": "object"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "title": "Inputs",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "max_attempts": {
+            "default": 1,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "plugin": {
+            "maxLength": 140,
+            "minLength": 3,
+            "title": "Plugin",
+            "type": "string"
+          },
+          "retry_backoff_seconds": {
+            "default": 5,
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Retry Backoff Seconds",
+            "type": "integer"
+          },
+          "timeout_seconds": {
+            "anyOf": [
+              {
+                "maximum": 900.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout Seconds"
+          }
+        },
+        "required": [
+          "key",
+          "plugin"
+        ],
+        "title": "WorkflowStep",
+        "type": "object"
+      },
+      "WorkflowVersionBrief": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "sha256",
+          "steps",
+          "created_by",
+          "created_at"
+        ],
+        "title": "WorkflowVersionBrief",
+        "type": "object"
+      },
+      "WorkflowVersionOut": {
+        "properties": {
+          "created": {
+            "default": false,
+            "title": "Created",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/WorkflowDefinition"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_id",
+          "version",
+          "sha256",
+          "created_by",
+          "created_at",
+          "definition"
+        ],
+        "title": "WorkflowVersionOut",
         "type": "object"
       },
       "WorkspaceIn": {
@@ -29997,6 +32623,66 @@
         "title": "RunOut",
         "type": "object"
       },
+      "app__schemas__github_actions__WorkflowOut": {
+        "properties": {
+          "dispatch_allowed": {
+            "title": "Dispatch Allowed",
+            "type": "boolean"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "html_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html Url"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "production": {
+            "title": "Production",
+            "type": "boolean"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "path",
+          "file",
+          "dispatch_allowed",
+          "production"
+        ],
+        "title": "WorkflowOut",
+        "type": "object"
+      },
       "app__schemas__github_ops__DiffOut": {
         "properties": {
           "bytes_returned": {
@@ -30487,6 +33173,57 @@
           "expires_at"
         ],
         "title": "JobOut",
+        "type": "object"
+      },
+      "app__schemas__plugins__WorkflowOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Version"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_count": {
+            "title": "Version Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "created_by",
+          "created_at",
+          "version_count",
+          "latest_version"
+        ],
+        "title": "WorkflowOut",
         "type": "object"
       },
       "app__schemas__reviews__ReviewOut": {
@@ -49492,7 +52229,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/WorkflowOut"
+                    "$ref": "#/components/schemas/app__schemas__github_actions__WorkflowOut"
                   },
                   "title": "Response List Workflows Api V1 Github Repositories  Owner   Repo  Actions Workflows Get",
                   "type": "array"
@@ -56502,6 +59239,772 @@
         }
       }
     },
+    "/api/v1/observatory/ai-calls": {
+      "get": {
+        "description": "AI calls with their attribution. Users see calls attributed to their own runs or\nexecutions; admins see every call (including chat and devops).",
+        "operationId": "list_ai_calls_api_v1_observatory_ai_calls_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Purpose"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider"
+            }
+          },
+          {
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Run Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "execution_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Execution Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "correlation_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Correlation Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AiCallOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Ai Calls",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "at",
+            "provider",
+            "model",
+            "response_model",
+            "agent"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List ai calls",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/observatory/analytics": {
+      "get": {
+        "description": "Python-only vs AI-assisted executions, reuse, AI calls by purpose, cost (known +\nunknown count), failures and durations, all computed from durable rows.",
+        "operationId": "analytics_api_v1_observatory_analytics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workflow_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workflow Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analytics",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Analytics",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/observatory/executions": {
+      "get": {
+        "operationId": "list_executions_api_v1_observatory_executions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plugin_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plugin Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Run Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "python_only",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Python Only"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ExecutionSummaryOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Executions",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "plugin_id",
+            "plugin_version",
+            "status",
+            "correlation_id",
+            "run_id"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List executions",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/observatory/executions/{execution_id}": {
+      "get": {
+        "operationId": "get_execution_api_v1_observatory_executions__execution_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "execution_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Execution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Execution",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": "id",
+          "kind": "detail",
+          "label": "Get execution",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/observatory/runs": {
+      "get": {
+        "description": "Orch tasks (workflow runs and ad-hoc tasks), newest first. `all=true` for admins.",
+        "operationId": "list_runs_api_v1_observatory_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workflow_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workflow Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "all",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "All",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RunSummaryOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Runs",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "title",
+            "status",
+            "owner_user_id",
+            "workflow_id",
+            "workflow_version"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List runs",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "title"
+        }
+      }
+    },
+    "/api/v1/observatory/runs/{run_id}": {
+      "get": {
+        "description": "A run with its steps, every trace event, its plugin executions and AI calls.",
+        "operationId": "get_run_api_v1_observatory_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Run",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Get run",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/observatory/traces/{correlation_id}": {
+      "get": {
+        "description": "Everything recorded under one correlation id, in order, with parent links.",
+        "operationId": "get_trace_api_v1_observatory_traces__correlation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "correlation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Correlation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Trace",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Get trace",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
     "/api/v1/orchestrator/agents": {
       "get": {
         "description": "Every registered agent with its health and 24-hour run counts. Read-only.",
@@ -58123,6 +61626,678 @@
             "admin"
           ],
           "title_field": null
+        }
+      }
+    },
+    "/api/v1/plugins": {
+      "get": {
+        "description": "Plugins with at least one version matching the filters, by id.",
+        "operationId": "list_plugins_api_v1_plugins_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "capability",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capability"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lifecycle",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Lifecycle"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lifecycle"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PluginOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Plugins",
+        "tags": [
+          "plugins"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "name",
+            "description",
+            "category",
+            "capabilities",
+            "tags"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "puzzle",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List plugins",
+          "module": "plugins",
+          "order": 60,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/plugins/discover": {
+      "get": {
+        "description": "Deterministic discovery (no AI): see app/plugins/discovery.py for the rules.",
+        "operationId": "discover_plugins_api_v1_plugins_discover_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "capability",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capability"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "description": "a plugin ref id@x.y.z",
+            "in": "query",
+            "name": "accepts_schema_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 140,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "a plugin ref id@x.y.z",
+              "title": "Accepts Schema Of"
+            }
+          },
+          {
+            "description": "scopes available; defaults to the caller's role",
+            "in": "query",
+            "name": "permission",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 16,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "scopes available; defaults to the caller's role",
+              "title": "Permission"
+            }
+          },
+          {
+            "in": "query",
+            "name": "side_effect",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Side Effect"
+            }
+          },
+          {
+            "in": "query",
+            "name": "determinism",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Determinism"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DiscoveryMatchOut"
+                  },
+                  "title": "Response Discover Plugins Api V1 Plugins Discover Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Discover Plugins",
+        "tags": [
+          "plugins"
+        ],
+        "x-ui": {
+          "columns": [
+            "plugin_id",
+            "version",
+            "name",
+            "category",
+            "capabilities",
+            "lifecycle"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "puzzle",
+          "id_field": "name",
+          "kind": "list",
+          "label": "Discover plugins",
+          "module": "plugins",
+          "order": 60,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/plugins/usage": {
+      "get": {
+        "description": "Per-version executions, reuse and durations from plugins.executions (own rows; admin:\neveryone's).",
+        "operationId": "plugin_usage_api_v1_plugins_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plugin_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plugin Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PluginUsageOut"
+                  },
+                  "title": "Response Plugin Usage Api V1 Plugins Usage Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plugin Usage",
+        "tags": [
+          "plugins"
+        ],
+        "x-ui": {
+          "columns": [
+            "plugin_id",
+            "plugin_version",
+            "executions",
+            "succeeded",
+            "failed",
+            "python_only"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "puzzle",
+          "id_field": null,
+          "kind": "list",
+          "label": "Plugin usage",
+          "module": "plugins",
+          "order": 60,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/plugins/{plugin_id}": {
+      "get": {
+        "operationId": "get_plugin_api_v1_plugins__plugin_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin_id",
+            "required": true,
+            "schema": {
+              "title": "Plugin Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluginDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Plugin",
+        "tags": [
+          "plugins"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "puzzle",
+          "id_field": "id",
+          "kind": "detail",
+          "label": "Get plugin",
+          "module": "plugins",
+          "order": 60,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/plugins/{plugin_id}/versions": {
+      "get": {
+        "operationId": "list_plugin_versions_api_v1_plugins__plugin_id__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin_id",
+            "required": true,
+            "schema": {
+              "title": "Plugin Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PluginVersionBrief"
+                  },
+                  "title": "Response List Plugin Versions Api V1 Plugins  Plugin Id  Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Plugin Versions",
+        "tags": [
+          "plugins"
+        ],
+        "x-ui": {
+          "columns": [
+            "version",
+            "lifecycle",
+            "checksum",
+            "execution_mode",
+            "side_effect",
+            "determinism"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "puzzle",
+          "id_field": null,
+          "kind": "list",
+          "label": "List plugin versions",
+          "module": "plugins",
+          "order": 60,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/plugins/{plugin_id}/versions/{version}": {
+      "get": {
+        "description": "One immutable version: schemas, contract, security, provenance, test evidence,\nlifecycle and the workflow versions that pin it. Revoked versions stay readable.",
+        "operationId": "get_plugin_version_api_v1_plugins__plugin_id__versions__version__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin_id",
+            "required": true,
+            "schema": {
+              "title": "Plugin Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluginVersionDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Plugin Version",
+        "tags": [
+          "plugins"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "puzzle",
+          "id_field": "name",
+          "kind": "detail",
+          "label": "Get plugin version",
+          "module": "plugins",
+          "order": 60,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/plugins/{plugin_id}/versions/{version}/lifecycle": {
+      "post": {
+        "description": "Move a version along the lifecycle (draft -> validated -> approved -> active ...;\nrevoked is terminal). Audited.",
+        "operationId": "transition_plugin_version_api_v1_plugins__plugin_id__versions__version__lifecycle_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin_id",
+            "required": true,
+            "schema": {
+              "title": "Plugin Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifecycleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluginVersionDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Transition Plugin Version",
+        "tags": [
+          "plugins"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "approval",
+          "group": "platform",
+          "icon": "puzzle",
+          "id_field": "name",
+          "kind": "form",
+          "label": "Change lifecycle",
+          "module": "plugins",
+          "order": 60,
+          "roles": [
+            "admin"
+          ],
+          "title_field": "name"
         }
       }
     },
@@ -60283,6 +64458,433 @@
             "admin"
           ],
           "title_field": null
+        }
+      }
+    },
+    "/api/v1/workflows": {
+      "get": {
+        "operationId": "list_workflows_api_v1_workflows_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_WorkflowOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Workflows",
+        "tags": [
+          "workflows"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "title",
+            "description",
+            "created_by",
+            "created_at",
+            "version_count"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "workflow",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List workflows",
+          "module": "workflows",
+          "order": 61,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "title"
+        }
+      }
+    },
+    "/api/v1/workflows/{workflow_id}": {
+      "get": {
+        "operationId": "get_workflow_api_v1_workflows__workflow_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Workflow",
+        "tags": [
+          "workflows"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "workflow",
+          "id_field": "id",
+          "kind": "detail",
+          "label": "Get workflow",
+          "module": "workflows",
+          "order": 61,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "title"
+        }
+      }
+    },
+    "/api/v1/workflows/{workflow_id}/versions": {
+      "get": {
+        "operationId": "list_workflow_versions_api_v1_workflows__workflow_id__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowVersionBrief"
+                  },
+                  "title": "Response List Workflow Versions Api V1 Workflows  Workflow Id  Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Workflow Versions",
+        "tags": [
+          "workflows"
+        ],
+        "x-ui": {
+          "columns": [
+            "version",
+            "sha256",
+            "steps",
+            "created_by",
+            "created_at"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "workflow",
+          "id_field": null,
+          "kind": "list",
+          "label": "List workflow versions",
+          "module": "workflows",
+          "order": 61,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      },
+      "post": {
+        "description": "Publish an immutable version (201). An identical definition returns the existing\nversion (200). Every plugin must be pinned exactly and active.",
+        "operationId": "create_workflow_version_api_v1_workflows__workflow_id__versions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowDefinition"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Workflow Version",
+        "tags": [
+          "workflows"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "platform",
+          "icon": "workflow",
+          "id_field": null,
+          "kind": "form",
+          "label": "Publish workflow version",
+          "module": "workflows",
+          "order": 61,
+          "roles": [
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/workflows/{workflow_id}/versions/{version}": {
+      "get": {
+        "operationId": "get_workflow_version_api_v1_workflows__workflow_id__versions__version__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Workflow Version",
+        "tags": [
+          "workflows"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "workflow",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Get workflow version",
+          "module": "workflows",
+          "order": 61,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/workflows/{workflow_id}/versions/{version}/runs": {
+      "post": {
+        "description": "Start a run owned by the caller (201); the same key and body returns it again (200).",
+        "operationId": "start_workflow_run_api_v1_workflows__workflow_id__versions__version__runs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunStartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Workflow Run",
+        "tags": [
+          "workflows"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "platform",
+          "icon": "workflow",
+          "id_field": null,
+          "kind": "form",
+          "label": "Run workflow",
+          "module": "workflows",
+          "order": 61,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "title"
         }
       }
     }

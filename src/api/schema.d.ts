@@ -5262,6 +5262,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/observatory/ai-calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ai Calls
+         * @description AI calls with their attribution. Users see calls attributed to their own runs or
+         *     executions; admins see every call (including chat and devops).
+         */
+        get: operations["list_ai_calls_api_v1_observatory_ai_calls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observatory/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Analytics
+         * @description Python-only vs AI-assisted executions, reuse, AI calls by purpose, cost (known +
+         *     unknown count), failures and durations, all computed from durable rows.
+         */
+        get: operations["analytics_api_v1_observatory_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observatory/executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Executions */
+        get: operations["list_executions_api_v1_observatory_executions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observatory/executions/{execution_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Execution */
+        get: operations["get_execution_api_v1_observatory_executions__execution_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observatory/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Runs
+         * @description Orch tasks (workflow runs and ad-hoc tasks), newest first. `all=true` for admins.
+         */
+        get: operations["list_runs_api_v1_observatory_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observatory/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Run
+         * @description A run with its steps, every trace event, its plugin executions and AI calls.
+         */
+        get: operations["get_run_api_v1_observatory_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observatory/traces/{correlation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Trace
+         * @description Everything recorded under one correlation id, in order, with parent links.
+         */
+        get: operations["get_trace_api_v1_observatory_traces__correlation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orchestrator/agents": {
         parameters: {
             query?: never;
@@ -5744,6 +5880,143 @@ export interface paths {
         get: operations["whoami_api_v1_orchestrator_whoami_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Plugins
+         * @description Plugins with at least one version matching the filters, by id.
+         */
+        get: operations["list_plugins_api_v1_plugins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Discover Plugins
+         * @description Deterministic discovery (no AI): see app/plugins/discovery.py for the rules.
+         */
+        get: operations["discover_plugins_api_v1_plugins_discover_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plugin Usage
+         * @description Per-version executions, reuse and durations from plugins.executions (own rows; admin:
+         *     everyone's).
+         */
+        get: operations["plugin_usage_api_v1_plugins_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/{plugin_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plugin */
+        get: operations["get_plugin_api_v1_plugins__plugin_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/{plugin_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plugin Versions */
+        get: operations["list_plugin_versions_api_v1_plugins__plugin_id__versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/{plugin_id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Plugin Version
+         * @description One immutable version: schemas, contract, security, provenance, test evidence,
+         *     lifecycle and the workflow versions that pin it. Revoked versions stay readable.
+         */
+        get: operations["get_plugin_version_api_v1_plugins__plugin_id__versions__version__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plugins/{plugin_id}/versions/{version}/lifecycle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transition Plugin Version
+         * @description Move a version along the lifecycle (draft -> validated -> approved -> active ...;
+         *     revoked is terminal). Audited.
+         */
+        post: operations["transition_plugin_version_api_v1_plugins__plugin_id__versions__version__lifecycle_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6334,6 +6607,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Workflows */
+        get: operations["list_workflows_api_v1_workflows_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{workflow_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workflow */
+        get: operations["get_workflow_api_v1_workflows__workflow_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{workflow_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Workflow Versions */
+        get: operations["list_workflow_versions_api_v1_workflows__workflow_id__versions_get"];
+        put?: never;
+        /**
+         * Create Workflow Version
+         * @description Publish an immutable version (201). An identical definition returns the existing
+         *     version (200). Every plugin must be pinned exactly and active.
+         */
+        post: operations["create_workflow_version_api_v1_workflows__workflow_id__versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{workflow_id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workflow Version */
+        get: operations["get_workflow_version_api_v1_workflows__workflow_id__versions__version__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{workflow_id}/versions/{version}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Workflow Run
+         * @description Start a run owned by the caller (201); the same key and body returns it again (200).
+         */
+        post: operations["start_workflow_run_api_v1_workflows__workflow_id__versions__version__runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6532,6 +6898,79 @@ export interface components {
             /** Summary */
             summary: string;
         };
+        /** AiBreakdownOut */
+        AiBreakdownOut: {
+            /** Calls */
+            calls: number;
+            /** Cost Known Usd */
+            cost_known_usd: string;
+            /** Cost Unknown Calls */
+            cost_unknown_calls: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Key */
+            key: string;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Tokens Unknown Calls */
+            tokens_unknown_calls: number;
+        };
+        /** AiCallOut */
+        AiCallOut: {
+            /** Agent */
+            agent: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Cache Read Tokens */
+            cache_read_tokens: number;
+            /** Cache Write Tokens */
+            cache_write_tokens: number;
+            /** Category */
+            category: string;
+            /** Correlation Id */
+            correlation_id: string | null;
+            /** Cost Known */
+            cost_known: boolean;
+            /** Cost Usd */
+            cost_usd: string | null;
+            /** Execution Id */
+            execution_id: string | null;
+            /** Id */
+            id: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Model */
+            model: string;
+            /** Necessity */
+            necessity: string;
+            /** Outcome */
+            outcome: string;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Provider */
+            provider: string;
+            /** Purpose */
+            purpose: string;
+            /** Response Model */
+            response_model: string | null;
+            /** Retry Count */
+            retry_count: number;
+            /** Run Id */
+            run_id: string | null;
+            /** Step Id */
+            step_id: string | null;
+            /** Tokens Known */
+            tokens_known: boolean;
+            /** Workflow Id */
+            workflow_id: string | null;
+            /** Workflow Version */
+            workflow_version: number | null;
+        };
         /** AiRuntimeOut */
         AiRuntimeOut: {
             /** Configured */
@@ -6545,6 +6984,21 @@ export interface components {
             /** Model Router */
             model_router: string;
         };
+        /** AiTotalsOut */
+        AiTotalsOut: {
+            /** Calls */
+            calls: number;
+            /** Cost Known Usd */
+            cost_known_usd: string;
+            /** Cost Unknown Calls */
+            cost_unknown_calls: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Tokens Unknown Calls */
+            tokens_unknown_calls: number;
+        };
         /** AlertIn */
         AlertIn: {
             /** Alert Key */
@@ -6553,6 +7007,42 @@ export interface components {
             kind: string;
             /** Payload */
             payload: string;
+        };
+        /** AnalyticsOut */
+        AnalyticsOut: {
+            /** Ai By Category */
+            ai_by_category: components["schemas"]["AiBreakdownOut"][];
+            /** Ai By Purpose */
+            ai_by_purpose: components["schemas"]["AiBreakdownOut"][];
+            /** Ai Calls */
+            ai_calls: number;
+            /** Ai Cost Known Usd */
+            ai_cost_known_usd: string;
+            /** Ai Cost Unknown Calls */
+            ai_cost_unknown_calls: number;
+            /** Ai Dependency Ratio */
+            ai_dependency_ratio: number | null;
+            /** Duration P50 Ms */
+            duration_p50_ms: number | null;
+            /** Duration P95 Ms */
+            duration_p95_ms: number | null;
+            estimated_avoided_ai_calls: components["schemas"]["EstimateOut"];
+            /** Failures */
+            failures: components["schemas"]["FailureCountOut"][];
+            /** Plugins */
+            plugins: components["schemas"]["PluginUsageOut"][];
+            /** Python Only Ratio */
+            python_only_ratio: number | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "own" | "all";
+            /** Since */
+            since: string | null;
+            totals: components["schemas"]["TotalsOut"];
+            /** Until */
+            until: string | null;
         };
         /** AnalyzeIn */
         AnalyzeIn: {
@@ -7134,6 +7624,11 @@ export interface components {
         };
         /** BacktestRunOut */
         BacktestRunOut: {
+            /**
+             * Attempts
+             * @default 0
+             */
+            attempts: number;
             /** Costs */
             costs: {
                 [key: string]: unknown;
@@ -7154,6 +7649,8 @@ export interface components {
             id: string;
             /** Instrument Id */
             instrument_id: number;
+            /** Lease Expires At */
+            lease_expires_at?: string | null;
             /** Metrics */
             metrics: {
                 [key: string]: unknown;
@@ -8135,6 +8632,13 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** DependencyOut */
+        DependencyOut: {
+            /** Distribution */
+            distribution: string;
+            /** Spec */
+            spec: string;
+        };
         /** DeployLogOut */
         DeployLogOut: {
             /** Run Id */
@@ -8391,6 +8895,33 @@ export interface components {
             /** Unknown Rows */
             unknown_rows: string[];
         };
+        /** DiscoveryMatchOut */
+        DiscoveryMatchOut: {
+            /** Capabilities */
+            capabilities: string[];
+            /** Category */
+            category: string;
+            /** Determinism */
+            determinism: string;
+            /** Exact Capability */
+            exact_capability: boolean;
+            /** Lifecycle */
+            lifecycle: string;
+            /** Matched Properties */
+            matched_properties: string[];
+            /** Name */
+            name: string;
+            /** Plugin Id */
+            plugin_id: string;
+            /** Reuse Runs */
+            reuse_runs: number;
+            /** Score */
+            score: number;
+            /** Side Effect */
+            side_effect: string;
+            /** Version */
+            version: string;
+        };
         /** DispatchRequest */
         DispatchRequest: {
             /** Inputs */
@@ -8479,6 +9010,19 @@ export interface components {
              */
             type: "ema_position";
         };
+        /** EstimateOut */
+        EstimateOut: {
+            /**
+             * Label
+             * @default estimate
+             * @constant
+             */
+            label: "estimate";
+            /** Method */
+            method: string;
+            /** Value */
+            value: number;
+        };
         /** EventIn */
         EventIn: {
             /** Event */
@@ -8538,6 +9082,115 @@ export interface components {
             /** Url */
             url: string | null;
         };
+        /** ExecutionContractOut */
+        ExecutionContractOut: {
+            /** Ai Usage */
+            ai_usage: string;
+            /** Determinism */
+            determinism: string;
+            /** Execution Mode */
+            execution_mode: string;
+            /** Idempotent */
+            idempotent: boolean;
+            /** Limits */
+            limits: {
+                [key: string]: number;
+            };
+            /** Replaces Ai Purpose */
+            replaces_ai_purpose: string | null;
+            /** Retry Eligible */
+            retry_eligible: boolean;
+            /** Side Effect */
+            side_effect: string;
+            /** Timeout Seconds */
+            timeout_seconds: number;
+        };
+        /** ExecutionDetailOut */
+        ExecutionDetailOut: {
+            /** Ai Calls */
+            ai_calls: number;
+            /** Ai Usage Ids */
+            ai_usage_ids: number[];
+            /** Artifact Refs */
+            artifact_refs: string[];
+            /** Attempt */
+            attempt: number;
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /**
+             * Correlation Id
+             * Format: uuid
+             */
+            correlation_id: string;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Error Class */
+            error_class: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Error Message */
+            error_message: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Input Digest */
+            input_digest: string;
+            /** Input Preview */
+            input_preview: {
+                [key: string]: unknown;
+            };
+            /** Input Refs */
+            input_refs: {
+                [key: string]: unknown;
+            };
+            /** Output */
+            output: {
+                [key: string]: unknown;
+            } | null;
+            /** Output Bytes */
+            output_bytes: number | null;
+            /** Output Digest */
+            output_digest: string | null;
+            /** Output Truncated */
+            output_truncated: boolean;
+            /** Plugin Id */
+            plugin_id: string;
+            /** Plugin Version */
+            plugin_version: string;
+            /** Python Only */
+            python_only: boolean | null;
+            /** Resource */
+            resource: {
+                [key: string]: unknown;
+            };
+            /** Retry Eligible */
+            retry_eligible: boolean;
+            /** Run Id */
+            run_id: string | null;
+            /** Side Effects */
+            side_effects: unknown[];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Step Id */
+            step_id: string | null;
+            /** Workflow Id */
+            workflow_id: string | null;
+            /** Workflow Version */
+            workflow_version: number | null;
+        };
         /**
          * ExecutionMode
          * @enum {string}
@@ -8585,6 +9238,52 @@ export interface components {
              * @enum {string}
              */
             source: "broker" | "simulated" | "calculated";
+        };
+        /** ExecutionSummaryOut */
+        ExecutionSummaryOut: {
+            /** Ai Calls */
+            ai_calls: number;
+            /** Attempt */
+            attempt: number;
+            /**
+             * Correlation Id
+             * Format: uuid
+             */
+            correlation_id: string;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Error Class */
+            error_class: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Plugin Id */
+            plugin_id: string;
+            /** Plugin Version */
+            plugin_version: string;
+            /** Python Only */
+            python_only: boolean | null;
+            /** Run Id */
+            run_id: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Step Id */
+            step_id: string | null;
+            /** Workflow Id */
+            workflow_id: string | null;
+            /** Workflow Version */
+            workflow_version: number | null;
         };
         /** ExpenseIn */
         ExpenseIn: {
@@ -8737,6 +9436,15 @@ export interface components {
             time: string | null;
             /** Title */
             title: string;
+        };
+        /** FailureCountOut */
+        FailureCountOut: {
+            /** Count */
+            count: number;
+            /** Error Class */
+            error_class: string | null;
+            /** Error Code */
+            error_code: string | null;
         };
         /** FeedHealthOut */
         FeedHealthOut: {
@@ -9747,6 +10455,33 @@ export interface components {
             status: string;
             /** Url */
             url: string | null;
+        };
+        /**
+         * Lifecycle
+         * @enum {string}
+         */
+        Lifecycle: "draft" | "validated" | "approved" | "active" | "disabled" | "deprecated" | "revoked";
+        /** LifecycleIn */
+        LifecycleIn: {
+            /** Reason */
+            reason: string;
+            to: components["schemas"]["Lifecycle"];
+        };
+        /** LifecycleStateOut */
+        LifecycleStateOut: {
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+            /** Changed By */
+            changed_by: string;
+            /** Executable */
+            executable: boolean;
+            /** Reason */
+            reason: string | null;
+            /** State */
+            state: string;
         };
         /** LinkCreate */
         LinkCreate: {
@@ -11279,6 +12014,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[AiCallOut] */
+        Page_AiCallOut_: {
+            /** Items */
+            items: components["schemas"]["AiCallOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[ArtifactOut] */
         Page_ArtifactOut_: {
             /** Items */
@@ -11389,6 +12135,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[ExecutionSummaryOut] */
+        Page_ExecutionSummaryOut_: {
+            /** Items */
+            items: components["schemas"]["ExecutionSummaryOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[ExpenseOut] */
         Page_ExpenseOut_: {
             /** Items */
@@ -11470,6 +12227,17 @@ export interface components {
         Page_OrderOut_: {
             /** Items */
             items: components["schemas"]["OrderOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[PluginOut] */
+        Page_PluginOut_: {
+            /** Items */
+            items: components["schemas"]["PluginOut"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -11565,6 +12333,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[RunSummaryOut] */
+        Page_RunSummaryOut_: {
+            /** Items */
+            items: components["schemas"]["RunSummaryOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[ScreenerRunOut] */
         Page_ScreenerRunOut_: {
             /** Items */
@@ -11602,6 +12381,17 @@ export interface components {
         Page_TrackedOperationOut_: {
             /** Items */
             items: components["schemas"]["TrackedOperationOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[WorkflowOut] */
+        Page_WorkflowOut_: {
+            /** Items */
+            items: components["schemas"]["app__schemas__plugins__WorkflowOut"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -11677,6 +12467,167 @@ export interface components {
             starting_capital: string;
             /** Unrealized Pnl */
             unrealized_pnl: string;
+        };
+        /** PluginDetailOut */
+        PluginDetailOut: {
+            /** Author */
+            author: string;
+            /** Capabilities */
+            capabilities: string[];
+            /** Category */
+            category: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Creation Method */
+            creation_method: string;
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /** Latest Active Version */
+            latest_active_version: string | null;
+            /** Name */
+            name: string;
+            /** Tags */
+            tags: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version Count */
+            version_count: number;
+            /** Versions */
+            versions: components["schemas"]["PluginVersionBrief"][];
+        };
+        /** PluginOut */
+        PluginOut: {
+            /** Author */
+            author: string;
+            /** Capabilities */
+            capabilities: string[];
+            /** Category */
+            category: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Creation Method */
+            creation_method: string;
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /** Latest Active Version */
+            latest_active_version: string | null;
+            /** Name */
+            name: string;
+            /** Tags */
+            tags: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version Count */
+            version_count: number;
+        };
+        /** PluginUsageOut */
+        PluginUsageOut: {
+            /** Distinct Runs */
+            distinct_runs: number;
+            /** Distinct Workflows */
+            distinct_workflows: number;
+            /** Executions */
+            executions: number;
+            /** Failed */
+            failed: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Plugin Id */
+            plugin_id: string;
+            /** Plugin Version */
+            plugin_version: string;
+            /** Python Only */
+            python_only: number;
+            /** Replaces Ai Purpose */
+            replaces_ai_purpose: string | null;
+            /** Succeeded */
+            succeeded: number;
+            /** Success Rate */
+            success_rate: number | null;
+        };
+        /** PluginVersionBrief */
+        PluginVersionBrief: {
+            /** Checksum */
+            checksum: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Determinism */
+            determinism: string;
+            /** Execution Mode */
+            execution_mode: string;
+            /** Lifecycle */
+            lifecycle: string;
+            /** Side Effect */
+            side_effect: string;
+            /** Trust */
+            trust: string;
+            /** Version */
+            version: string;
+        };
+        /** PluginVersionDetailOut */
+        PluginVersionDetailOut: {
+            /** Capabilities */
+            capabilities: string[];
+            /** Category */
+            category: string;
+            /** Compatible Workflow Versions */
+            compatible_workflow_versions: components["schemas"]["WorkflowRefOut"][];
+            /** Config Schema */
+            config_schema: {
+                [key: string]: unknown;
+            };
+            contract: components["schemas"]["ExecutionContractOut"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dependencies */
+            dependencies: components["schemas"]["DependencyOut"][];
+            /** Description */
+            description: string;
+            /** Input Schema */
+            input_schema: {
+                [key: string]: unknown;
+            };
+            lifecycle: components["schemas"]["LifecycleStateOut"];
+            /** Name */
+            name: string;
+            /** Output Schema */
+            output_schema: {
+                [key: string]: unknown;
+            };
+            /** Plugin Id */
+            plugin_id: string;
+            provenance: components["schemas"]["ProvenanceOut"];
+            security: components["schemas"]["SecurityOut"];
+            /** Test Evidence */
+            test_evidence: {
+                [key: string]: unknown;
+            };
+            /** Version */
+            version: string;
         };
         /** PoliciesPutIn */
         PoliciesPutIn: {
@@ -12028,6 +12979,21 @@ export interface components {
             restrictions: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** ProvenanceOut */
+        ProvenanceOut: {
+            /** Author */
+            author: string;
+            /** Checksum */
+            checksum: string;
+            /** Creation Method */
+            creation_method: string;
+            /** Source Ref */
+            source_ref: string | null;
+            /** Test Refs */
+            test_refs: string[];
+            /** Wraps */
+            wraps: string | null;
         };
         /** ProviderModelOut */
         ProviderModelOut: {
@@ -13337,6 +14303,125 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** RunDetailOut */
+        RunDetailOut: {
+            /** Ai Calls */
+            ai_calls: components["schemas"]["AiCallOut"][];
+            ai_totals: components["schemas"]["AiTotalsOut"];
+            /** Events */
+            events: components["schemas"]["TraceEventOut"][];
+            /** Executions */
+            executions: components["schemas"]["ExecutionSummaryOut"][];
+            run: components["schemas"]["RunSummaryOut"];
+            /** Steps */
+            steps: components["schemas"]["RunStepOut"][];
+        };
+        /** RunStartIn */
+        RunStartIn: {
+            /** Inputs */
+            inputs?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        /** RunStartOut */
+        RunStartOut: {
+            /** Correlation Id */
+            correlation_id: string | null;
+            /** Created */
+            created: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Workflow Id */
+            workflow_id: string;
+            /** Workflow Version */
+            workflow_version: number;
+        };
+        /** RunStepOut */
+        RunStepOut: {
+            /** Action */
+            action: string;
+            /** Agent Id */
+            agent_id: string;
+            /** Attempt */
+            attempt: number;
+            /** Error Code */
+            error_code: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Max Attempts */
+            max_attempts: number;
+            /** Name */
+            name: string;
+            /** Ordinal */
+            ordinal: number;
+            /** Output */
+            output: {
+                [key: string]: unknown;
+            };
+            /** Plugin Id */
+            plugin_id: string | null;
+            /** Plugin Version */
+            plugin_version: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Status */
+            status: string;
+        };
+        /** RunSummaryOut */
+        RunSummaryOut: {
+            /** Ai Calls */
+            ai_calls: number;
+            /** Correlation Id */
+            correlation_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Executions */
+            executions: number;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Owner User Id
+             * Format: uuid
+             */
+            owner_user_id: string;
+            /** Status */
+            status: string;
+            /** Steps */
+            steps: number;
+            /** Title */
+            title: string;
+            /** Workflow Id */
+            workflow_id: string | null;
+            /** Workflow Version */
+            workflow_version: number | null;
+        };
         /** ScheduledJobOut */
         ScheduledJobOut: {
             /** Agent Id */
@@ -13623,6 +14708,21 @@ export interface components {
             date?: string | null;
             /** Note */
             note?: string | null;
+        };
+        /** SecurityOut */
+        SecurityOut: {
+            /** Approval Required */
+            approval_required: boolean;
+            /** Filesystem */
+            filesystem: string;
+            /** Network */
+            network: string;
+            /** Permissions */
+            permissions: string[];
+            /** Secret Refs */
+            secret_refs: string[];
+            /** Trust */
+            trust: string;
         };
         /** Segment */
         Segment: {
@@ -14401,6 +15501,86 @@ export interface components {
             /** Ref */
             ref: string;
         };
+        /** TotalsOut */
+        TotalsOut: {
+            /** Ai Assisted */
+            ai_assisted: number;
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** Executions */
+            executions: number;
+            /** Failed */
+            failed: number;
+            /** Python Only */
+            python_only: number;
+            /** Ran */
+            ran: number;
+        };
+        /** TraceEventOut */
+        TraceEventOut: {
+            /** Actor */
+            actor: string;
+            /** Correlation Id */
+            correlation_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Event */
+            event: string;
+            /**
+             * Event Uuid
+             * Format: uuid
+             */
+            event_uuid: string;
+            /** Execution Id */
+            execution_id: string | null;
+            /** Id */
+            id: number;
+            /** Parent Event Uuid */
+            parent_event_uuid: string | null;
+            /** Plugin Id */
+            plugin_id: string | null;
+            /** Plugin Version */
+            plugin_version: string | null;
+            /** Status */
+            status: string | null;
+            /** Step Id */
+            step_id: string | null;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+        };
+        /** TraceOut */
+        TraceOut: {
+            /** Ai Calls */
+            ai_calls: components["schemas"]["AiCallOut"][];
+            ai_totals: components["schemas"]["AiTotalsOut"];
+            /**
+             * Correlation Id
+             * Format: uuid
+             */
+            correlation_id: string;
+            /** Events */
+            events: components["schemas"]["TraceEventOut"][];
+            /** Executions */
+            executions: components["schemas"]["ExecutionSummaryOut"][];
+            /** Parent Links Complete */
+            parent_links_complete: boolean;
+            /** Runs */
+            runs: components["schemas"]["RunSummaryOut"][];
+        };
         /**
          * TrackImportIn
          * @description Admin-managed import: a file an administrator placed in DATA_ROOT/music/inbox, or an
@@ -14961,24 +16141,117 @@ export interface components {
              */
             status: "accepted" | "duplicate" | "ignored";
         };
-        /** WorkflowOut */
-        WorkflowOut: {
-            /** Dispatch Allowed */
-            dispatch_allowed: boolean;
-            /** File */
-            file: string;
-            /** Html Url */
-            html_url?: string | null;
+        /** WorkflowDefinition */
+        WorkflowDefinition: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
             /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Path */
-            path: string;
-            /** Production */
-            production: boolean;
-            /** State */
-            state?: string | null;
+            id: string;
+            /** Steps */
+            steps: components["schemas"]["WorkflowStep"][];
+            /** Title */
+            title: string;
+        };
+        /** WorkflowDetailOut */
+        WorkflowDetailOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /** Latest Version */
+            latest_version: number | null;
+            /** Title */
+            title: string;
+            /** Version Count */
+            version_count: number;
+            /** Versions */
+            versions: components["schemas"]["WorkflowVersionBrief"][];
+        };
+        /** WorkflowRefOut */
+        WorkflowRefOut: {
+            /** Version */
+            version: number;
+            /** Workflow Id */
+            workflow_id: string;
+        };
+        /** WorkflowStep */
+        WorkflowStep: {
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            };
+            /** Input Refs */
+            input_refs?: {
+                [key: string]: string;
+            };
+            /** Inputs */
+            inputs?: {
+                [key: string]: unknown;
+            };
+            /** Key */
+            key: string;
+            /**
+             * Max Attempts
+             * @default 1
+             */
+            max_attempts: number;
+            /** Plugin */
+            plugin: string;
+            /**
+             * Retry Backoff Seconds
+             * @default 5
+             */
+            retry_backoff_seconds: number;
+            /** Timeout Seconds */
+            timeout_seconds?: number | null;
+        };
+        /** WorkflowVersionBrief */
+        WorkflowVersionBrief: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Sha256 */
+            sha256: string;
+            /** Steps */
+            steps: number;
+            /** Version */
+            version: number;
+        };
+        /** WorkflowVersionOut */
+        WorkflowVersionOut: {
+            /**
+             * Created
+             * @default false
+             */
+            created: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            definition: components["schemas"]["WorkflowDefinition"];
+            /** Sha256 */
+            sha256: string;
+            /** Version */
+            version: number;
+            /** Workflow Id */
+            workflow_id: string;
         };
         /**
          * WorkspaceIn
@@ -16068,6 +17341,25 @@ export interface components {
             /** Workflow Id */
             workflow_id?: number | null;
         };
+        /** WorkflowOut */
+        app__schemas__github_actions__WorkflowOut: {
+            /** Dispatch Allowed */
+            dispatch_allowed: boolean;
+            /** File */
+            file: string;
+            /** Html Url */
+            html_url?: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Path */
+            path: string;
+            /** Production */
+            production: boolean;
+            /** State */
+            state?: string | null;
+        };
         /** DiffOut */
         app__schemas__github_ops__DiffOut: {
             /** Bytes Returned */
@@ -16233,6 +17525,26 @@ export interface components {
             status: string;
             /** Track Id */
             track_id: string | null;
+        };
+        /** WorkflowOut */
+        app__schemas__plugins__WorkflowOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /** Latest Version */
+            latest_version: number | null;
+            /** Title */
+            title: string;
+            /** Version Count */
+            version_count: number;
         };
         /** ReviewOut */
         app__schemas__reviews__ReviewOut: {
@@ -24300,7 +25612,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WorkflowOut"][];
+                    "application/json": components["schemas"]["app__schemas__github_actions__WorkflowOut"][];
                 };
             };
             /** @description Validation Error */
@@ -27365,6 +28677,243 @@ export interface operations {
             };
         };
     };
+    list_ai_calls_api_v1_observatory_ai_calls_get: {
+        parameters: {
+            query?: {
+                purpose?: string | null;
+                category?: string | null;
+                provider?: string | null;
+                run_id?: string | null;
+                execution_id?: string | null;
+                correlation_id?: string | null;
+                since?: string | null;
+                until?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AiCallOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analytics_api_v1_observatory_analytics_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                until?: string | null;
+                workflow_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_executions_api_v1_observatory_executions_get: {
+        parameters: {
+            query?: {
+                plugin_id?: string | null;
+                status?: string | null;
+                run_id?: string | null;
+                python_only?: boolean | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ExecutionSummaryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_execution_api_v1_observatory_executions__execution_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_api_v1_observatory_runs_get: {
+        parameters: {
+            query?: {
+                workflow_id?: string | null;
+                status?: string | null;
+                all?: boolean;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RunSummaryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_observatory_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trace_api_v1_observatory_traces__correlation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                correlation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_agents_api_v1_orchestrator_agents_get: {
         parameters: {
             query?: never;
@@ -28227,6 +29776,242 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plugins_api_v1_plugins_get: {
+        parameters: {
+            query?: {
+                capability?: string | null;
+                category?: string | null;
+                lifecycle?: components["schemas"]["Lifecycle"] | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PluginOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discover_plugins_api_v1_plugins_discover_get: {
+        parameters: {
+            query?: {
+                capability?: string | null;
+                category?: string | null;
+                /** @description a plugin ref id@x.y.z */
+                accepts_schema_of?: string | null;
+                /** @description scopes available; defaults to the caller's role */
+                permission?: string[] | null;
+                side_effect?: string | null;
+                determinism?: string | null;
+                include_inactive?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryMatchOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plugin_usage_api_v1_plugins_usage_get: {
+        parameters: {
+            query?: {
+                plugin_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginUsageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plugin_api_v1_plugins__plugin_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plugin_versions_api_v1_plugins__plugin_id__versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginVersionBrief"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plugin_version_api_v1_plugins__plugin_id__versions__version__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginVersionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transition_plugin_version_api_v1_plugins__plugin_id__versions__version__lifecycle_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LifecycleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginVersionDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -29287,6 +31072,205 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    list_workflows_api_v1_workflows_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_WorkflowOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workflow_api_v1_workflows__workflow_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_workflow_versions_api_v1_workflows__workflow_id__versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowVersionBrief"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_workflow_version_api_v1_workflows__workflow_id__versions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowDefinition"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workflow_version_api_v1_workflows__workflow_id__versions__version__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_workflow_run_api_v1_workflows__workflow_id__versions__version__runs_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workflow_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
