@@ -1,6 +1,8 @@
 <script setup lang="ts">
 /**
- * /ui — the app's own components, live, with how to use them and their source.
+ * /uikit — Spasta's design system: themes, tokens, type, every form element and shared
+ * component, live, with usage, source and a component map of where each one is used.
+ * Check it before building anything: reuse what exists (CLAUDE.md).
  *
  * Rendered inside the app frame, so every preview uses the active theme, glass and fonts.
  * The examples use made-up labels; nothing here reads or changes your workspace.
@@ -24,6 +26,8 @@ import MenuSelect from '@/components/ui/MenuSelect.vue'
 import CheckBox from '@/components/ui/CheckBox.vue'
 import SandboxFrame from '@/components/ui/SandboxFrame.vue'
 import { sandboxDoc } from '@/features/artifacts/registry'
+import COMPONENT_MAP from 'virtual:component-map'
+import { THEMES } from '@/theme/themes'
 import { buildBranchTree } from '@/features/integrations/branchTree'
 import type { TaskCheck } from '@/types'
 import { useWriting } from '@/features/writing-assistant/engine'
@@ -136,14 +140,20 @@ function readTokens() {
 onMounted(readTokens)
 const themeName = computed(() => theme.theme.id)
 
+type Group = 'Foundations' | 'Forms' | 'Components' | 'Patterns' | 'Reference'
 interface Entry {
   id: string
   title: string
   what: string
   usage: string
   file?: string
+  group?: Group
+  /** names in the component map shown as "Where it's used" */
+  map?: string[]
 }
 const ENTRIES: Entry[] = [
+  { id: 'themes', title: 'Themes', what: 'Every theme Spasta ships. A theme sets the background, glass, text and accent; components never pick colours themselves, so everything here and in the app follows the theme. Tap one to use it (it is your real theme setting, synced like the Theme dialog).', usage: `// the active theme's tokens are CSS variables on the app root\nconst theme = useTheme()\ntheme.patch({ id: 'midnight' })\n// presets: theme/themes.ts (THEMES), engine: theme/engine.ts` },
+  { id: 'type', title: 'Type', what: 'One family (the theme\u2019s), a few sizes in em so dialogs and rows scale together. Headings 650\u2013680 weight, body 400\u2013550, secondary text --text2, hints --text3. Material Symbols Rounded for icons (.ms), sized with text-[Npx].', usage: `<h1 class="text-[1.3em] font-[650]">Title</h1>\n<p class="text-[.88em] text-text2">Secondary</p>\n<span class="text-[.76em] text-text3">Hint</span>\n<span class="ms text-[20px]">search</span>` },
   { id: 'tokens', title: 'Tokens', what: 'Every colour, radius and surface comes from CSS variables the theme engine sets (theme/engine.ts). Never hard-code a colour.', usage: `<div class="bg-glass-strong text-text rounded-r1 border border-sep">…</div>\n<span style="color: var(--text3)">muted</span>\n\n<!-- radius: rounded-r1 (panels) · rounded-r2 (cards) · rounded-r3 (controls) -->` },
   { id: 'glass', title: 'Glass surfaces', what: 'Clear liquid glass for chrome. .glass for panels, .glass-strong for dialogs and floating bars. Glass inside glass never blurs twice.', usage: `<main class="glass rounded-r1">…</main>\n<div class="glass-strong rounded-r2">…</div>` },
   { id: 'buttons', title: 'Buttons', what: 'Class recipes, not a component: one primary pill per area, quiet fill pills for the rest, round icon buttons in headers.', usage: `<!-- primary -->\n<button class="h-9 rounded-[18px] border-0 bg-accent px-4 font-[650] text-on-accent">Save</button>\n<!-- secondary -->\n<button class="h-9 rounded-[18px] border-0 bg-fill px-4 font-[550] text-text">Cancel</button>\n<!-- icon -->\n<button aria-label="Close" class="grid h-[34px] w-[34px] place-items-center rounded-full border-0 bg-fill text-text2">\n  <span class="ms text-[20px]">close</span>\n</button>` },
@@ -171,8 +181,54 @@ const drag = useSheetDrag({ panel, enabled: () => ui.mobile, expandable: () => t
   <SheetGrip v-if="ui.mobile" :drag="drag" expandable />
   <header class="touch-none" v-on="drag.head">…</header>` },
   { id: 'feedback', title: 'Toast · menu', what: 'ui.toast(message, icon, undo?) for results (with Undo for anything destructive); ui.openMenu(event, items) for row and toolbar menus.', usage: `ui.toast('Task deleted', 'delete', () => restore())\nui.openMenu(e, [\n  { icon: 'open_in_full', label: 'Open details', run: open },\n  { sep: true },\n  { icon: 'delete', label: 'Delete', danger: true, run: remove },\n])` },
+  { id: 'fields', title: 'Fields', what: 'Text, multi-line, search, date and time inputs. Forms use .field (42px, filled, accent border on focus) with a .label above; textareas add height: auto. Search is the filled pill with an icon. On touch, inputs are 16px so iOS never zooms. Labels are real <label>s.', usage: `<label class="flex flex-col gap-1.5">\n  <span class="label">Title</span>\n  <input v-model="title" class="field" autocomplete="off" />\n</label>\n<textarea v-model="desc" rows="3" class="field !h-auto py-2.5" />\n<label class="flex h-10 items-center gap-2 rounded-xl bg-fill px-3">\n  <span class="ms text-[19px] text-text3">search</span>\n  <input v-model="q" type="search" class="min-w-0 flex-1 border-0 bg-transparent" />\n</label>` },
+  { id: 'keyboard', title: 'Keyboard', what: 'Every row of tabs takes the keyboard (v-roving, interaction/roving.ts): Tab enters the row on the selected item, \u2190 \u2192 (\u2191 \u2193) move and select, Home / End jump to the ends. The main tabs also open with Alt+1\u2026Alt+5 from anywhere (not while a dialog is open). New tab rows add v-roving to their container; SegmentedControl, SegPills and SegTabs already have it.', file: 'roving.ts', usage: `<div v-roving role="tablist" aria-label="View">\n  <button v-for="t in tabs" role="tab" :aria-selected="t.k === sel" @click="sel = t.k">{{ t.l }}</button>\n</div>` },
   { id: 'interaction', title: 'Touch, motion and the browser', what: 'Press feedback, springs and transitions are app-wide (interaction/). The browser never fills app fields (autofill.ts) and copies happen inside the tap (lib/clipboard.ts). See CLAUDE.md.', file: 'autofill.ts', usage: `// press feedback: automatic on buttons, role=tab/switch, .pressable\n// copy a value that is still loading, on iPhone too\ncopyText(fetchValue())\n// a field that may be autofilled (login only)\n<input autocomplete="current-password" />` },
+  { id: 'map', title: 'Component map', what: 'Where every shared component, global style class, directive and UI call is used, read from the source when the app is built (component-map.ts), so it is always current. Before building something new, search here: if it exists, reuse it; if a screen still uses a one-off, move it onto the shared piece.', usage: `// in code: import map from 'virtual:component-map'\n// each item: { name, kind, file, uses: [{ file, n }] }` },
 ]
+const GROUP: Record<string, Group> = {
+  themes: 'Foundations', tokens: 'Foundations', type: 'Foundations', glass: 'Foundations',
+  buttons: 'Forms', fields: 'Forms', menuselect: 'Forms', checkbox: 'Forms', segmented: 'Forms', segpills: 'Forms', switch: 'Forms', tagnew: 'Forms', writing: 'Forms',
+  liquid: 'Components', row: 'Components', checklist: 'Components', branchtree: 'Components', swiperow: 'Components', aibubble: 'Components', providerlogo: 'Components', sandbox: 'Components', scroll: 'Components',
+  dialogs: 'Patterns', feedback: 'Patterns', keyboard: 'Patterns', interaction: 'Patterns',
+  map: 'Reference',
+}
+const MAPS: Record<string, string[]> = {
+  glass: ['.glass', '.glass-strong'], buttons: ['.btn', '.btn-primary', '.btn-quiet', '.btn-danger', '.icon-btn'], fields: ['.field', '.label'],
+  menuselect: ['MenuSelect'], checkbox: ['CheckBox'], segmented: ['SegmentedControl'], segpills: ['SegPills', 'SegTabs'], switch: ['SwitchToggle'], tagnew: ['TagCreate'],
+  writing: ['v-writing', 'WritingPopover'], liquid: ['LiquidIndicator'], row: ['TodoRow'], checklist: ['ChecklistEditor'], branchtree: ['BranchTree'], swiperow: ['SwipeRow'],
+  aibubble: ['AIActivityBubble'], providerlogo: ['ProviderLogo'], sandbox: ['SandboxFrame'], scroll: ['ScrollArea'], dialogs: ['GlassDialog', 'MiniDialog', 'SheetGrip', 'ui.open (dialogs)'],
+  feedback: ['ui.toast', 'ui.openMenu'], keyboard: ['v-roving'], interaction: ['copyText'],
+}
+for (const e of ENTRIES) {
+  e.group = GROUP[e.id] ?? 'Components'
+  e.map = MAPS[e.id]
+}
+const GROUPS: Group[] = ['Foundations', 'Forms', 'Components', 'Patterns', 'Reference']
+const ORDERED = computed(() => GROUPS.flatMap((g) => ENTRIES.filter((e) => e.group === g)))
+
+/* ── component map ── */
+const mapBy = new Map(COMPONENT_MAP.map((m) => [m.name, m]))
+const usesOf = (names?: string[]) => (names ?? []).map((n) => mapBy.get(n)).filter((m): m is (typeof COMPONENT_MAP)[number] => !!m)
+const showUses = reactive<Record<string, boolean>>({})
+const mapQ = ref('')
+const mapKind = ref<'all' | 'component' | 'class' | 'directive' | 'api'>('all')
+const mapOpen = reactive<Record<string, boolean>>({})
+const mapRows = computed(() => {
+  const q = mapQ.value.trim().toLowerCase()
+  return COMPONENT_MAP.filter((m) => (mapKind.value === 'all' || m.kind === mapKind.value) && (!q || m.name.toLowerCase().includes(q) || m.uses.some((u) => u.file.toLowerCase().includes(q))))
+})
+const KIND_L = { component: 'Component', class: 'Class', directive: 'Directive', api: 'UI call' } as const
+
+/* ── themes ── */
+const THEME_LIST = Object.entries(THEMES).map(([id, t]) => ({ id, name: t.name, dark: t.dark, bg: t.bg, wall: t.wall && t.wall !== 'none' ? t.wall : '', glass: `rgba(${t.g}, ${t.a ?? 0.55})`, text: `rgb(${t.t})`, acc: t.acc, on: t.on ?? '#fff' }))
+function useTheme_(id: string) {
+  theme.patch({ id })
+  ui.toast(`Theme: ${THEMES[id]?.name ?? id}`, 'palette')
+  setTimeout(readTokens, 60)
+}
+/* ── fields demo ── */
+const fDemo = reactive({ title: 'Quarterly review', desc: '', q: '', date: '', time: '' })
 
 const open = reactive<Record<string, string | null>>({})
 const loading = reactive<Record<string, boolean>>({})
@@ -204,27 +260,112 @@ const back = () => {
         <span class="ms text-[20px]">arrow_back</span>
       </button>
       <div class="flex min-w-0 flex-1 flex-col">
-        <h1 class="m-0 text-[1.3em] font-[650]">Components</h1>
-        <span class="truncate text-[.8em] text-text3">Live in the {{ themeName }} theme · examples only, nothing here touches your workspace</span>
+        <h1 class="m-0 text-[1.3em] font-[650]">Spasta design system</h1>
+        <span class="truncate text-[.8em] text-text3">Check here before building · live in the {{ themeName }} theme · examples only, nothing here touches your workspace</span>
       </div>
-      <button class="h-[34px] flex-none rounded-[17px] border-0 bg-fill px-3.5 text-[.84em] font-[550] text-text" @click="ui.open('theme')">Change theme</button>
+      <button class="btn btn-quiet flex-none" @click="ui.open('theme')"><span class="ms text-[18px]">palette</span><span class="max-sm:hidden">Theme settings</span></button>
     </header>
 
     <div class="flex min-h-0 flex-1 gap-4">
-      <nav aria-label="Sections" class="glass hidden w-[200px] flex-none flex-col gap-0.5 self-start rounded-r1 p-2 md:flex">
-        <a v-for="e in ENTRIES" :key="e.id" :href="'#' + e.id" class="rounded-lg px-3 py-2 text-[.86em] text-text2 no-underline hover:bg-hover hover:text-text">{{ e.title }}</a>
+      <nav aria-label="Sections" class="glass hidden max-h-full w-[210px] flex-none flex-col gap-0.5 self-start overflow-y-auto rounded-r1 p-2 [scrollbar-width:none] md:flex">
+        <template v-for="g in GROUPS" :key="g">
+          <span class="px-3 pb-1 pt-2.5 text-[.72em] font-semibold text-text3">{{ g }}</span>
+          <a v-for="e in ORDERED.filter((x) => x.group === g)" :key="e.id" :href="'#' + e.id" class="rounded-lg px-3 py-1.5 text-[.86em] text-text2 no-underline hover:bg-hover hover:text-text">{{ e.title }}</a>
+        </template>
       </nav>
 
       <ScrollArea class="glass min-w-0 flex-1 rounded-r1" content-class="flex flex-col gap-4 p-4 md:p-6">
-        <section v-for="e in ENTRIES" :id="e.id" :key="e.id" class="flex scroll-mt-4 flex-col gap-3 border-b border-sep pb-6 last:border-0">
+        <section v-for="e in ORDERED" :id="e.id" :key="e.id" class="flex scroll-mt-4 flex-col gap-3 border-b border-sep pb-6 last:border-0">
           <div class="flex flex-col gap-1">
+            <span class="text-[.72em] font-semibold text-text3">{{ e.group }}</span>
             <h2 class="m-0 text-[1.08em] font-[650]">{{ e.title }}</h2>
             <p class="m-0 max-w-[720px] text-[.88em] leading-relaxed text-text2">{{ e.what }}</p>
           </div>
 
           <!-- live preview -->
           <div class="preview rounded-r2 border border-sep p-4">
-            <div v-if="e.id === 'tokens'" class="flex flex-col gap-4">
+            <div v-if="e.id === 'themes'" class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2.5">
+              <button
+                v-for="t in THEME_LIST"
+                :key="t.id"
+                class="theme-card"
+                :aria-pressed="theme.theme.id === t.id"
+                :aria-label="`Use the ${t.name} theme`"
+                :style="{ background: t.wall ? `${t.wall}, ${t.bg}` : t.bg, color: t.text }"
+                @click="useTheme_(t.id)"
+              >
+                <span class="tc-glass" :style="{ background: t.glass }">
+                  <span class="text-[.86em] font-[650]">{{ t.name }}</span>
+                  <span class="text-[.7em] opacity-70">{{ t.dark ? 'Dark' : 'Light' }}</span>
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span class="tc-acc" :style="{ background: t.acc, color: t.on }"><span class="ms text-[14px]">check</span></span>
+                  <span class="h-3 w-8 rounded-full" :style="{ background: t.text, opacity: 0.6 }" />
+                  <span class="flex-1" />
+                  <span v-if="theme.theme.id === t.id" class="text-[.7em] font-[650]">In use</span>
+                </span>
+              </button>
+            </div>
+            <div v-else-if="e.id === 'type'" class="flex flex-col gap-2">
+              <span class="text-[1.55em] font-[680] leading-tight">Page title · 1.55em 680</span>
+              <span class="text-[1.08em] font-[650]">Section heading · 1.08em 650</span>
+              <span class="text-[1em]">Body text · 1em 400 · the theme’s own font</span>
+              <span class="text-[.88em] text-text2">Secondary text · .88em --text2</span>
+              <span class="label">Label · .78em 600 (.label)</span>
+              <span class="text-[.76em] text-text3">Hint · .76em --text3</span>
+              <span class="flex items-center gap-3 text-text2"><span class="ms text-[20px]">search</span><span class="ms text-[20px]">add_task</span><span class="ms ms-fill text-[20px]">favorite</span><span class="font-mono text-[.8em]">.ms text-[20px] · .ms-fill</span></span>
+            </div>
+            <div v-else-if="e.id === 'fields'" class="grid max-w-[560px] gap-3 sm:grid-cols-2">
+              <label class="flex flex-col gap-1.5 sm:col-span-2">
+                <span class="label">Title</span>
+                <input v-model="fDemo.title" class="field" autocomplete="off" />
+              </label>
+              <label class="flex flex-col gap-1.5 sm:col-span-2">
+                <span class="label">Description</span>
+                <textarea v-model="fDemo.desc" rows="3" class="field !h-auto py-2.5 leading-normal" placeholder="Optional" />
+              </label>
+              <label class="flex min-w-0 flex-col gap-1.5">
+                <span class="label">Day</span>
+                <input v-model="fDemo.date" type="date" class="field" />
+              </label>
+              <label class="flex min-w-0 flex-col gap-1.5">
+                <span class="label">Time</span>
+                <input v-model="fDemo.time" type="time" class="field" />
+              </label>
+              <label class="flex h-10 items-center gap-2 rounded-xl bg-fill px-3 sm:col-span-2">
+                <span class="ms text-[19px] text-text3">search</span>
+                <input v-model="fDemo.q" type="search" aria-label="Search (example)" placeholder="Search" autocomplete="off" class="min-w-0 flex-1 border-0 bg-transparent" />
+              </label>
+            </div>
+            <div v-else-if="e.id === 'keyboard'" class="flex flex-col gap-3">
+              <SegmentedControl v-model="seg" label="Keyboard demo" :options="[{ k: 'day', l: 'Day' }, { k: 'week', l: 'Week' }, { k: 'month', l: 'Month' }]" />
+              <span class="text-[.84em] text-text2">Click a segment (or Tab to it), then use <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd>. Main tabs: <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>5</kbd>.</span>
+            </div>
+            <div v-else-if="e.id === 'map'" class="flex flex-col gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="flex h-10 min-w-[200px] flex-1 items-center gap-2 rounded-xl bg-fill px-3">
+                  <span class="ms text-[19px] text-text3">search</span>
+                  <input v-model="mapQ" type="search" aria-label="Search the component map" placeholder="Component, class or file" autocomplete="off" class="min-w-0 flex-1 border-0 bg-transparent" />
+                </label>
+                <SegmentedControl v-model="mapKind" label="Kind" small :options="[{ k: 'all', l: 'All' }, { k: 'component', l: 'Components' }, { k: 'class', l: 'Classes' }, { k: 'directive', l: 'Directives' }, { k: 'api', l: 'UI calls' }]" />
+              </div>
+              <ul class="m-0 flex list-none flex-col p-0" aria-label="Component map">
+                <li v-for="m in mapRows" :key="m.name" class="border-b border-sep last:border-0">
+                  <button class="map-row" :aria-expanded="!!mapOpen[m.name]" @click="mapOpen[m.name] = !mapOpen[m.name]">
+                    <span class="min-w-0 flex-1 truncate font-mono text-[.86em] text-text">{{ m.name }}</span>
+                    <span class="chip cursor-default !h-6 !text-[.74em]">{{ KIND_L[m.kind] }}</span>
+                    <span class="w-[88px] text-right text-[.8em]" :class="m.uses.length ? 'text-text2' : 'text-warn'">{{ m.uses.length ? m.uses.length + (m.uses.length === 1 ? ' file' : ' files') : 'unused' }}</span>
+                    <span class="ms text-[18px] text-text3">{{ mapOpen[m.name] ? 'expand_less' : 'expand_more' }}</span>
+                  </button>
+                  <div v-if="mapOpen[m.name]" class="flex flex-col gap-0.5 pb-3 pl-2">
+                    <span v-if="m.file" class="font-mono text-[.74em] text-text3">defined in src/{{ m.file }}</span>
+                    <span v-for="u in m.uses" :key="u.file" class="font-mono text-[.78em] text-text2">src/{{ u.file }}<span class="text-text3"> × {{ u.n }}</span></span>
+                    <span v-if="!m.uses.length" class="text-[.8em] text-text3">Not used by any screen yet.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div v-else-if="e.id === 'tokens'" class="flex flex-col gap-4">
               <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
                 <button v-for="t in TOKENS" :key="t" class="flex items-center gap-2.5 rounded-xl border border-sep bg-transparent p-2 text-left" :data-tip="'Copy var(' + t + ')'" @click="copy(`var(${t})`, t)">
                   <span class="h-8 w-8 flex-none rounded-lg border border-sep" :style="{ background: `var(${t})` }" />
@@ -330,10 +471,10 @@ const back = () => {
                 <span class="text-[.85em] text-text3">{{ kitBubble.taps ? `Opened ${kitBubble.taps}×` : 'Tap the bubble' }}</span>
               </div>
               <div class="flex flex-wrap gap-1.5">
-                <button v-for="pv in ['anthropic', 'google', 'openai']" :key="pv" class="kchip" :aria-pressed="kitBubble.provider === pv" @click="kitBubble.provider = pv"><ProviderLogo :provider="pv" :size="14" />{{ { anthropic: 'Claude', google: 'Gemini', openai: 'GPT' }[pv] }}</button>
+                <button v-for="pv in ['anthropic', 'google', 'openai']" :key="pv" class="chip" :aria-pressed="kitBubble.provider === pv" @click="kitBubble.provider = pv"><ProviderLogo :provider="pv" :size="14" />{{ { anthropic: 'Claude', google: 'Gemini', openai: 'GPT' }[pv] }}</button>
               </div>
               <div class="flex flex-wrap gap-1.5">
-                <button v-for="st in BUBBLE_STATES" :key="st" class="kchip" :aria-pressed="kitBubble.state === st" @click="kitBubble.state = st">{{ st }}</button>
+                <button v-for="st in BUBBLE_STATES" :key="st" class="chip" :aria-pressed="kitBubble.state === st" @click="kitBubble.state = st">{{ st }}</button>
               </div>
             </div>
             <div v-else-if="e.id === 'providerlogo'" class="flex flex-wrap items-center gap-4">
@@ -375,6 +516,20 @@ const back = () => {
             <div v-else-if="e.id === 'interaction'" class="flex flex-wrap items-center gap-3 text-[.86em] text-text2">
               <button class="pressable h-12 rounded-r2 border border-sep bg-fill px-5 font-[550] text-text">Press and hold me</button>
               <span>Presses compress and spring back; moving your finger cancels.</span>
+            </div>
+          </div>
+
+          <!-- where it's used (component map) -->
+          <div v-if="usesOf(e.map).length" class="flex flex-col gap-1.5">
+            <button class="chip self-start" :aria-expanded="!!showUses[e.id]" @click="showUses[e.id] = !showUses[e.id]">
+              <span class="ms text-[15px]">account_tree</span>Where it’s used · {{ usesOf(e.map).reduce((n, m) => n + m.uses.length, 0) }} files<span class="ms text-[16px]">{{ showUses[e.id] ? 'expand_less' : 'expand_more' }}</span>
+            </button>
+            <div v-if="showUses[e.id]" class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+              <div v-for="m in usesOf(e.map)" :key="m.name" class="flex min-w-0 flex-col gap-0.5">
+                <span class="font-mono text-[.8em] font-[650] text-text">{{ m.name }}</span>
+                <span v-for="u in m.uses" :key="u.file" class="truncate font-mono text-[.74em] text-text2">src/{{ u.file }}<span class="text-text3"> × {{ u.n }}</span></span>
+                <span v-if="!m.uses.length" class="text-[.76em] text-warn">unused</span>
+              </div>
             </div>
           </div>
 
@@ -425,20 +580,63 @@ const back = () => {
 .uikit :deep(pre) {
   tab-size: 2;
 }
-.kchip {
-  display: inline-flex;
-  height: 28px;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--sep);
-  border-radius: 999px;
-  padding: 0 10px;
-  background: transparent;
-  color: var(--text2);
-  font-size: 0.8em;
+.chip[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
-.kchip[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--text);
+.theme-card {
+  display: flex;
+  min-height: 112px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--sep);
+  border-radius: var(--r2);
+  cursor: pointer;
+  text-align: left;
+}
+.theme-card[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tc-glass {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+}
+.tc-acc {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+}
+.map-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.map-row:hover {
+  background: var(--hover);
+}
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--sep);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--fill);
+  font: 600 0.86em ui-monospace, monospace;
 }
 </style>

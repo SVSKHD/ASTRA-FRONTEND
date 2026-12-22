@@ -72,8 +72,15 @@ Architecture in ARCHITECTURE.md, contract in `docs/ai-workspace-api.md`.
 
 ## UI
 
-- `/ui` (signed in) shows every shared component live with usage and source
-  (`features/uikit/UiKitPage.vue`). Add new shared components there.
+- **Before any UI work, open `/uikit`** (signed in; `/ui` redirects there): Spasta's design system
+  — themes, tokens, type, every form element and shared component, live, with usage, source and
+  the **component map** (where each component, global class, directive and UI call is used, built
+  from the source by `component-map.ts`). Reuse what exists; a new shared component goes into
+  `components/ui/` and onto that page (`features/uikit/UiKitPage.vue`) in the same change.
+  `component-map.test.ts` fails the build on a browser `<select>`, native checkbox / radio or
+  `window.prompt` / `confirm`.
+- **Keyboard:** every row of tabs takes `v-roving` (← → / Home / End, one tab stop); the main tabs
+  open with Alt+1…5.
 - Panel radius is `rounded-r1` (also `rounded-r2`, `rounded-r3`). Never `rounded-r`: that is
   Tailwind's "right side only, 4px" and squares the right corners.
 - Polish on top of the existing design; don't restyle it. Prototype-only text (hints for the

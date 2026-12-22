@@ -6,7 +6,7 @@ const model = defineModel<K>({ required: true })
 </script>
 
 <template>
-  <div role="radiogroup" :aria-label="label" class="flex gap-0.5 rounded-xl bg-fill p-0.5 has-liquid relative">
+  <div v-roving role="radiogroup" :aria-label="label" class="flex gap-0.5 rounded-xl bg-fill p-0.5 has-liquid relative">
     <LiquidIndicator />
     <button
       v-for="o in options"

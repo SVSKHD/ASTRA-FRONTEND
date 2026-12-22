@@ -52,8 +52,10 @@ const ui = useUi()
 // Settings → Haptic feedback
 const hapticsSetting = useSettings()
 watch(() => hapticsSetting.s.haptics !== false, setHaptics, { immediate: true })
-/** /ui: the component reference page (its own chunk, signed-in only) */
-const uiKit = (globalThis.location?.pathname || '').replace(/\/+$/, '') === '/ui'
+/** /uikit: the design system and component map (its own chunk, signed-in only); /ui is its old address */
+const kitPath = (globalThis.location?.pathname || '').replace(/\/+$/, '')
+if (kitPath === '/ui') history.replaceState(history.state, '', '/uikit' + location.search + location.hash)
+const uiKit = kitPath === '/ui' || kitPath === '/uikit'
 const UiKitPage = defineAsyncComponent(() => import('@/features/uikit/UiKitPage.vue'))
 const theme = useTheme()
 const auth = useAuth()
