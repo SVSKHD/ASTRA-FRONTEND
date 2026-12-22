@@ -1,8 +1,8 @@
 # AI chat, voice and artifact workspace: report (2026-12-22)
 
 Frontend: ASTRA-FRONTEND `dev02`, local commits on top of `e1f1c4d`, **not pushed, not deployed**.
-Backend: Aureon branch `claude/ai-workspace` on top of `main` @ `4a8cc28`, **not merged, not
-deployed**. Audit and plan: `docs/plans/ai-workspace.md`. Contract: `docs/ai-workspace-api.md`
+Backend: Aureon branch `claude/ai-workspace` on top of `main` @ `4a8cc28`, draft PR
+https://github.com/SVSKHD/Aureon_agents_Assembler/pull/85, **not merged, not deployed**. Audit and plan: `docs/plans/ai-workspace.md`. Contract: `docs/ai-workspace-api.md`
 (app side) and Aureon `docs/48-ai-workspace-api.md` (as implemented).
 
 ## 1. Status by phase
@@ -91,7 +91,10 @@ required for new Gemini / OpenAI chats) are handled in the app and listed in
   swipe 10, deletes 8, keyedit 13, grip 14, uikit 22, wysiwyg 20, all passing. `motion`:
   frame-pacing check reported 3 slow frames in headless Chromium while the machine was busy
   with the backend suite; the tab indicator code is unchanged.
-- Backend: Aureon's suite on the branch (see the PR for counts).
+- Backend (Aureon PR #85): `make test-db` 2466 passed, 2 skipped, 4 failed. Two of the failures are
+  the known `test_prod_hardening` uid issue, and two also fail on unmodified `main`. `make lint`
+  and `make typecheck` are clean, and the 0039 upgrade / downgrade / upgrade round trip works.
+  The nginx changes were not checked with `nginx -t` (no binary here).
 
 ## 5. Performance
 
