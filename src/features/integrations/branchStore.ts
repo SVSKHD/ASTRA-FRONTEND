@@ -3,8 +3,9 @@
  * from each branch's recent commits (read a few at a time, cancelled when another repository is
  * opened), and deletes waiting for approval.
  *
- * Deleting is gated by Aureon: the request waits in the approvals inbox and nothing is deleted
- * until it is approved there. Until the branch is really gone it shows "Waiting for approval";
+ * Deleting is gated by Aureon (an approval that needs the password). The person confirms once with
+ * the password and the app requests and approves in one step (deleteNow); a request left open
+ * (approved elsewhere, an older version of the app) still shows and can be approved or withdrawn. Until the branch is really gone it shows "Waiting for approval";
  * that marker is kept on this device (no secrets, just repo + branch + approval id) and cleared
  * once Aureon's list no longer has the branch or the approval has expired.
  */
@@ -306,6 +307,87 @@ export const useBranches = defineStore('branches', () => {
     return { sent, failed }
   }
 
+  /* ---------- delete in one step: request + approve with the password the person just typed ---------- */
+  /**
+   * Aureon gates every branch delete behind an approval that needs the password. The person
+   * confirms once, with the password: the app files the request and approves it in the same
+   * action (Aureon allows approving your own request), so the branch is deleted right away.
+   * A refused password withdraws the request it just filed; nothing is left waiting.
+   */
+  async function deleteOne(r: Repo, name: string, password: string): Promise<ApprovalOutcome> {
+    const g = await githubService.deleteBranch(r, name)
+    // nothing is recorded while it is being confirmed: the branch only gets a marker when the
+    // outcome needs one (not deleted, or another admin must approve)
+    const mark = (x: PendingDelete) => {
+      ;(pending[r.id] ??= {})[name] = x
+      savePending()
+    }
+    try {
+      const out = await approvalsService.approve(g.approvalId, { password })
+      const base = { approvalId: g.approvalId, expiresAt: g.expiresAt }
+      if (out.status === 'failed' || out.status === 'invalidated') mark({ ...base, state: out.status, reason: out.reason })
+      else if (out.status === 'pending') mark(base)
+      else if (pending[r.id]?.[name]) {
+        // an older open request for this branch is moot now
+        delete pending[r.id][name]
+        if (!Object.keys(pending[r.id]).length) delete pending[r.id]
+        savePending()
+      }
+      return out
+    } catch (e) {
+      // not approved (wrong password, not an admin…): take the request back
+      await approvalsService.deny(g.approvalId, 'Not confirmed').catch(() => {})
+      throw e
+    }
+  }
+  /** Delete one branch now. Resolves with what happened; a refused password throws for the form. */
+  async function deleteNow(r: Repo, name: string, password: string): Promise<ApprovalOutcome> {
+    if (name === r.branch) throw new Error('The default branch can’t be deleted.')
+    deleting.value = name
+    try {
+      const out = await deleteOne(r, name, password)
+      void load(r, true)
+      if (out.status === 'executed') ui.toast(`Deleted ${name}`, 'delete')
+      else if (out.status === 'pending') ui.toast(`${name} needs another admin’s approval · ${out.reason}`, 'verified')
+      else ui.toast(`${name} wasn’t deleted · ${out.reason}`, 'error')
+      return out
+    } finally {
+      deleting.value = null
+    }
+  }
+  /** Delete several branches now with one password (stops at a refused password). */
+  async function deleteManyNow(r: Repo, names: string[], password: string): Promise<{ done: string[]; notDone: { name: string; why: string }[] }> {
+    const todo = names.filter((n) => n !== r.branch)
+    const done: string[] = []
+    const notDone: { name: string; why: string }[] = []
+    bulk.value = { done: 0, total: todo.length }
+    try {
+      for (const name of todo) {
+        try {
+          const out = await deleteOne(r, name, password)
+          if (out.status === 'executed') done.push(name)
+          else notDone.push({ name, why: out.reason })
+        } catch (e) {
+          const why = refusal(e, 'Aureon didn’t accept the delete')
+          // a refused password stops the run: no repeated failed attempts (Aureon locks after a few)
+          if ((e as { code?: string }).code?.startsWith('reauth') || (e as { code?: string }).code === 'too_many_reauth_failures') {
+            if (!done.length) throw e
+            notDone.push(...todo.slice(todo.indexOf(name)).map((n) => ({ name: n, why })))
+            break
+          }
+          notDone.push({ name, why })
+        }
+        bulk.value = { done: done.length + notDone.length, total: todo.length }
+      }
+    } finally {
+      bulk.value = null
+      void load(r, true)
+    }
+    if (!notDone.length) ui.toast(`Deleted ${done.length} branch${done.length === 1 ? '' : 'es'}`, 'delete')
+    else ui.toast(`Deleted ${done.length} · ${notDone.length} not deleted: ${notDone[0].why}`, 'error')
+    return { done, notDone }
+  }
+
   /* ---------- archive: hidden in this app, still on GitHub (synced setting) ---------- */
   const settings = useSettings()
   const archivedOf = (r: Repo): string[] => settings.s.ghArchived?.[r.id] ?? []
@@ -327,5 +409,5 @@ export const useBranches = defineStore('branches', () => {
     ui.toast(`${name} is back in the list`, 'unarchive', () => setArchived(r, name, true))
   }
 
-  return { archivedOf, archive, unarchive, byRepo, pending, deleting, approving, bulk, isPending, load, cancel, requestDelete, requestDeleteMany, checkPending, settleApproval, approveDelete, approveAll, withdraw }
+  return { deleteNow, deleteManyNow, archivedOf, archive, unarchive, byRepo, pending, deleting, approving, bulk, isPending, load, cancel, requestDelete, requestDeleteMany, checkPending, settleApproval, approveDelete, approveAll, withdraw }
 })

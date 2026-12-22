@@ -72,7 +72,7 @@ const delay = (s: number) => (still.value ? undefined : { animationDelay: s + 's
         <g
           role="button"
           tabindex="0"
-          :aria-label="`${l.name}${byName.get(l.name)?.protected ? ', protected' : ''}${pending[l.name] ? ', delete waiting for approval' : ''}. ${counts(byName.get(l.name))}`"
+          :aria-label="`${l.name}${byName.get(l.name)?.protected ? ', protected' : ''}${pending[l.name] ? ', delete request open' : ''}. ${counts(byName.get(l.name))}`"
           :aria-pressed="selected === l.name"
           class="bt-leaf"
           @click="emit('select', l.name)"
@@ -84,7 +84,7 @@ const delay = (s: number) => (still.value ? undefined : { animationDelay: s + 's
           <text v-if="byName.get(l.name)?.protected" :x="l.tip.x" :y="l.tip.y + 3.6" class="bt-lock pop" text-anchor="middle" :style="delay(0.95 + l.order * 0.09)">lock</text>
           <text :x="l.label.x" :y="l.label.y" :text-anchor="l.anchor" class="bt-name pop" :style="delay(1 + l.order * 0.09)">{{ short(l.name) }}</text>
           <text :x="l.label.x" :y="l.label.y + 14" :text-anchor="l.anchor" class="bt-sub pop" :style="delay(1.05 + l.order * 0.09)">
-            {{ pending[l.name] ? 'Waiting for approval' : counts(byName.get(l.name)) }}
+            {{ pending[l.name] ? 'Delete request open' : counts(byName.get(l.name)) }}
           </text>
         </g>
       </g>

@@ -125,19 +125,22 @@ limb; it animates growing in and sways slightly (off for reduced motion).
   (GitHub refused it): `status: failed` with the reason in `result`. `approvalsService.approve`
   returns the outcome (`executed` / `pending` / `failed` / `invalidated`) and every caller reports
   it; only `executed` is done. The inbox no longer says "Approved" before Aureon answers.
-- **Delete** can be approved right in the pane (the branch card, or "Approve all" for every open
-  request), with the password in its own form (`ApproveForm.vue`; Aureon re-verifies it, nothing
-  is kept). Each request is tracked: waiting, or why it didn't happen (failed with GitHub's reason,
-  the branch changed, denied, expired), checked against `GET /api/v1/approvals/{id}` whenever the
-  pane opens, never dropped silently. Withdraw denies an open request.
+- **Delete is one step.** Aureon gates every branch delete behind an approval that needs the
+  password (server policy; the app can't skip it). The confirmation asks for the password and
+  `deleteNow` / `deleteManyNow` file the request and approve it in the same action (Aureon allows
+  approving your own request), so the branch is gone right away; one password for a multi-select.
+  A refused password withdraws the request it just filed. The outcome is always shown: deleted, or
+  why not (GitHub's reason, the branch changed). A request left open some other way (approved in
+  the inbox, an older version) is checked against `GET /api/v1/approvals/{id}` when the pane opens
+  and can be deleted with the password or withdrawn. Password form: `ApproveForm.vue` (its own
+  form, nothing kept).
 - **Archive** (swipe left on a phone) hides a branch in this app only; it stays on GitHub. Kept in
   the synced setting `ghArchived`, out of the list and the tree (`withoutNodes` re-attaches its
   sub-branches), with an Archived view to bring it back.
-- **Delete** is gated by Aureon (202, approval in the inbox). From the tree (tap a leaf) or the
-  list (each row's delete button opens the confirmation under that row; `BranchCard.vue`). The app marks the branch "Waiting
-  for approval" (remembered on the device until Aureon stops listing it or the request expires) and
-  never shows it as deleted before then. Default and protected branches, and read-only access,
-  can't delete.
+- **Where:** the tree (tap a leaf), the list (each row's delete button, or swipe right on a phone,
+  opens the confirmation under that row; `BranchCard.vue`), or select several and Delete N. A branch is shown as deleted only
+  once Aureon no longer lists it. Default and protected branches, and read-only access, can't
+  delete.
 - **Create** is hidden: Aureon has no create-branch endpoint (`githubService.canCreateBranch` is
   false in live mode). The pane says so to writers.
 
@@ -150,8 +153,8 @@ bar holds the actions. Tasks: `features/todo/selection.ts`. Notes: `features/not
 grid/list choice is kept on the device). Phones: swipe a row (`components/ui/SwipeRow.vue`) left to
 archive, right to delete; notes and branches. Archived notes (`archived: true`, synced) live in
 the Archived view (filter menu). Branches: select mode in the List view of the Branches pane; only
-branches that can be deleted can be chosen, and "Send N for approval" makes one approval per
-branch (`requestDeleteMany`), reporting any Aureon refused.
+branches that can be deleted can be chosen, and Delete N asks once for the password and deletes
+them all (`deleteManyNow`), reporting any that weren't deleted and why.
 
 ## Build & deploy notice
 

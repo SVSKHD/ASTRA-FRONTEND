@@ -129,12 +129,12 @@ function pickAll() {
   chosen.value = allChosen.value ? [] : [...selectable.value]
   confirmMany.value = false
 }
-async function sendMany() {
-  const names = chosen.value.slice()
-  const { failed } = await B.requestDeleteMany(props.repo, names)
-  // the refused ones stay chosen, so they can be retried; the rest are now waiting
-  if (failed.length) {
-    chosen.value = failed.map((f) => f.name)
+/** delete the chosen branches now: one password for all of them */
+async function deleteMany(password: string) {
+  const { notDone } = await B.deleteManyNow(props.repo, chosen.value.slice(), password)
+  // the ones not deleted stay chosen (each also says why on its row); the rest are gone
+  if (notDone.length) {
+    chosen.value = notDone.map((f) => f.name).filter((n) => selectable.value.includes(n))
     confirmMany.value = false
   } else stopPicking()
 }
@@ -161,18 +161,18 @@ function choose(name: string) {
     </div>
 
     <p v-if="canWrite && !githubService.canCreateBranch" class="m-0 flex items-start gap-1.5 text-[.76em] leading-snug text-text3">
-      <span class="ms text-[15px]">info</span>Creating branches needs an Aureon update (it has no create-branch endpoint yet). Deleting works and asks for approval.
+      <span class="ms text-[15px]">info</span>Creating branches needs an Aureon update (it has no create-branch endpoint yet). Deleting asks for your password.
     </p>
     <div v-if="waitingN && canWrite" class="br-wait">
       <span class="flex items-start gap-2 text-[.84em]">
         <span class="ms text-[18px] text-warn">hourglass_top</span>
         <span class="flex-1">
-          <b>{{ waitingN }} delete{{ waitingN === 1 ? '' : 's' }} waiting for your approval.</b>
-          Nothing is deleted until approved; approve {{ waitingN === 1 ? 'it' : 'them' }} here with your password.
+          <b>{{ waitingN }} delete request{{ waitingN === 1 ? ' is' : 's are' }} still open.</b>
+          Enter your password to delete {{ waitingN === 1 ? 'it' : 'them' }} now, or withdraw from the branch.
         </span>
       </span>
       <div v-if="B.bulk" class="text-[.82em] text-text2" aria-live="polite">Deleting {{ B.bulk.done }} of {{ B.bulk.total }}…</div>
-      <ApproveForm v-else :label="waitingN === 1 ? 'Approve & delete' : `Approve all ${waitingN}`" :busy="!!B.approving" :run="(p) => B.approveAll(repo, p)" />
+      <ApproveForm v-else :label="waitingN === 1 ? 'Delete' : `Delete all ${waitingN}`" :busy="!!B.approving" :run="(p) => B.approveAll(repo, p)" />
     </div>
     <div v-if="st?.error" role="alert" class="rounded-r3 px-3 py-2 text-[.84em] text-bad" style="background: color-mix(in srgb, var(--bad) 10%, transparent)">{{ st.error }}</div>
 
@@ -205,7 +205,7 @@ function choose(name: string) {
             role="checkbox"
             :aria-checked="chosen.includes(b.name)"
             :aria-disabled="!selectable.includes(b.name)"
-            :data-tip="whyOf(b) || (pend[b.name] ? 'Already waiting for approval' : undefined)"
+            :data-tip="whyOf(b) || (pend[b.name] ? 'A delete request is already open' : undefined)"
             @click="togglePick(b.name)"
           >
             <span class="br-check" :class="{ on: chosen.includes(b.name) }" aria-hidden="true"><span class="ms">check</span></span>
@@ -213,7 +213,7 @@ function choose(name: string) {
               <span class="flex min-w-0 items-center gap-1.5">
                 <span class="truncate font-[550]">{{ b.name }}</span>
                 <span v-if="b.protected" class="ms flex-none text-[14px] text-text3" aria-label="Protected">lock</span>
-                <span v-if="pend[b.name]" class="br-chip warn">Waiting for approval</span>
+                <span v-if="pend[b.name]" class="br-chip warn">Request open</span>
                 <span v-else-if="reqs[b.name]" class="br-chip bad">Not deleted</span>
               </span>
               <span class="truncate text-[.78em] text-text3">{{ whyOf(b) || rel(b.name) }}</span>
@@ -227,7 +227,7 @@ function choose(name: string) {
               <span class="flex min-w-0 items-center gap-1.5">
                 <span class="truncate font-[550]">{{ b.name }}</span>
                 <span v-if="b.protected" class="ms flex-none text-[14px] text-text3" aria-label="Protected">lock</span>
-                <span v-if="pend[b.name]" class="br-chip warn">Waiting for approval</span>
+                <span v-if="pend[b.name]" class="br-chip warn">Request open</span>
                 <span v-else-if="reqs[b.name]" class="br-chip bad">Not deleted</span>
                 <span v-if="archived.has(b.name)" class="br-chip">Archived</span>
               </span>
@@ -260,12 +260,12 @@ function choose(name: string) {
         <div v-if="picking && chosen.length" class="br-bulk glass-strong" role="toolbar" aria-label="Selected branches">
           <template v-if="B.bulk">
             <span class="ms br-spin text-[18px] text-text2">progress_activity</span>
-            <span class="flex-1 text-[.86em]">Sending {{ B.bulk.done }} of {{ B.bulk.total }} for approval…</span>
+            <span class="flex-1 text-[.86em]">Deleting {{ B.bulk.done }} of {{ B.bulk.total }}…</span>
           </template>
           <template v-else-if="confirmMany">
-            <span class="flex-1 text-[.84em] leading-snug">Delete {{ chosen.length }} branch{{ chosen.length === 1 ? '' : 'es' }}? Each waits for your approval in the inbox.</span>
+            <span class="flex-1 text-[.84em] leading-snug">Delete {{ chosen.length }} branch{{ chosen.length === 1 ? '' : 'es' }} from GitHub? Enter your password to confirm.</span>
             <button class="br-pill" @click="confirmMany = false">Back</button>
-            <button class="br-pill danger" @click="sendMany()">Send {{ chosen.length }} for approval</button>
+            <ApproveForm class="w-full" :label="`Delete ${chosen.length}`" :run="deleteMany" />
           </template>
           <template v-else>
             <span class="flex-1 truncate text-[.84em] text-text2">{{ chosen.join(', ') }}</span>
@@ -350,6 +350,7 @@ function choose(name: string) {
   transform: scale(1.06);
 }
 .br-bulk {
+  flex-wrap: wrap;
   /* same material as the todo list's bar: an opaque base under the glass keeps it readable */
   backdrop-filter: var(--glass-filter) !important;
   -webkit-backdrop-filter: var(--glass-filter) !important;

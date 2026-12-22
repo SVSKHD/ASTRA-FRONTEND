@@ -46,9 +46,10 @@ onMounted(() =>
 function openOnGithub() {
   if (props.repo.url) window.open(`${props.repo.url}/tree/${encodeURIComponent(props.branch.name).replace(/%2F/g, '/')}`, '_blank', 'noopener')
 }
-async function del() {
-  confirm.value = false
-  await B.requestDelete(props.repo, props.branch.name)
+/** clear the old outcome and confirm again (one step, with the password) */
+async function retry() {
+  await B.withdraw(props.repo, props.branch.name)
+  confirm.value = true
 }
 </script>
 
@@ -67,9 +68,9 @@ async function del() {
     <div v-if="waiting" class="flex flex-col gap-2 rounded-r3 px-3 py-2.5 text-[.82em]" style="background: color-mix(in srgb, var(--warn) 13%, transparent)">
       <span class="flex items-start gap-2">
         <span class="ms text-[17px] text-warn">hourglass_top</span>
-        <span class="flex-1">Waiting for your approval. Approve here to delete it now; nothing happens until you do.</span>
+        <span class="flex-1">A delete request is open. Enter your password to delete it now, or withdraw it.</span>
       </span>
-      <ApproveForm label="Approve & delete" :busy="B.approving === branch.name" :run="(p) => B.approveDelete(repo, branch.name, p)" />
+      <ApproveForm label="Delete" :busy="B.approving === branch.name" :run="(p) => B.approveDelete(repo, branch.name, p)" />
       <div class="flex flex-wrap justify-end gap-2">
         <button class="br-btn" @click="B.withdraw(repo, branch.name)">Withdraw request</button>
         <button class="br-btn" @click="act.openInbox()">Open approvals</button>
@@ -82,14 +83,14 @@ async function del() {
       </span>
       <div class="flex flex-wrap justify-end gap-2">
         <button class="br-btn" @click="B.withdraw(repo, branch.name)">Dismiss</button>
-        <button v-if="!why" class="br-btn danger" :disabled="B.deleting === branch.name" @click="del">{{ B.deleting === branch.name ? 'Sending…' : 'Ask again' }}</button>
+        <button v-if="!why" class="br-btn danger" @click="retry">Try again</button>
       </div>
     </div>
     <div v-else-if="confirm" class="flex flex-col gap-2 rounded-r3 px-3 py-2.5 text-[.84em]" style="background: color-mix(in srgb, var(--bad) 10%, transparent)">
-      <span>Delete <b class="break-all">{{ branch.name }}</b>? Aureon asks you to approve it first (here or in the inbox); commits only on this branch are lost after that.</span>
-      <div class="flex justify-end gap-2">
+      <span>Delete <b class="break-all">{{ branch.name }}</b> from GitHub? Commits only on this branch are lost. Enter your password to confirm.</span>
+      <ApproveForm label="Delete" :busy="B.deleting === branch.name" :run="(p) => B.deleteNow(repo, branch.name, p)" />
+      <div class="flex justify-end">
         <button class="br-btn" @click="confirm = false">Cancel</button>
-        <button class="br-btn danger" :disabled="B.deleting === branch.name" @click="del">{{ B.deleting === branch.name ? 'Sending…' : 'Send for approval' }}</button>
       </div>
     </div>
     <div v-else class="flex flex-wrap gap-2">
