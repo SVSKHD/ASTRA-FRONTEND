@@ -226,7 +226,8 @@ onBeforeUnmount(() => {
           <!-- kept mounted (state, shortcuts); `contents` leaves the column layout as it was -->
           <div v-show="!calFull" class="contents">
             <VoiceMini />
-            <CommandBar />
+            <!-- the Chat tab has its own composer: one text box at the bottom, not two -->
+            <div v-show="ui.tab !== 'chat'" class="contents"><CommandBar /></div>
             <TabBar />
           </div>
         </div>

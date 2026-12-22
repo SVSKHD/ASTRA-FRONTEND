@@ -44,6 +44,11 @@ export interface WorkspaceSettings {
    * repo id → branch names. Synced with the other settings, so every device agrees.
    */
   ghArchived: Record<string, string[]>
+  /**
+   * Project vocabulary: names and technical terms speech correction and extraction must keep
+   * exactly (synced, so every device uses the same list).
+   */
+  aiVocabulary: string[]
   /** trading */
   tradeUrl: string
   tradeSame: boolean
@@ -57,6 +62,7 @@ export const useSettings = defineStore('settings', () => {
     mMerge: 'claude-sonnet', mVoice: 'aureon-voice', mTask: 'llama3.1-8b',
     writingOn: false, writingMode: 'manual', writingSpell: true, writingGrammar: true, writingSentences: false, writingStyle: 'neutral', writingDelay: 1500,
     ghArchived: {},
+    aiVocabulary: ['Astra', 'Aureon', 'Aquakart', 'Spasta', 'Kratos', 'Jenkins', 'GitHub', 'cTrader', 'MT5', 'XAUUSD'],
     tradeUrl: '/trading', tradeSame: true, voiceConn: 'simulated',
   })
   function set<K extends keyof WorkspaceSettings>(k: K, v: WorkspaceSettings[K]) {

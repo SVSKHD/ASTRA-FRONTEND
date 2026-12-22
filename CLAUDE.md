@@ -57,6 +57,19 @@ server" and never fakes it.
   checked, never other records, ids or metadata. Do not log the text.
 - Offsets: the server speaks Unicode code points, the app UTF-16; convert, then re-check `original`.
 
+## AI workspace (Chat tab)
+
+Architecture in ARCHITECTURE.md, contract in `docs/ai-workspace-api.md`.
+
+- Only Aureon talks to AI providers; keys never reach the browser. Offer only providers and models
+  Aureon reports as configured; never simulate one that isn't.
+- Activity shows real stream events only. Never fabricate reasoning, progress or results.
+- Corrections, translations and extractions are proposals: the person reviews and accepts. Keep
+  the original; flag changed names, numbers and dates (`guardChanges`); never invent deadlines.
+- Generated web content runs only in `SandboxFrame` (no `allow-same-origin`, no network).
+  Never execute generated backend code.
+- A missing Aureon route shows "needs a server update" for that action; never fake success.
+
 ## UI
 
 - `/ui` (signed in) shows every shared component live with usage and source

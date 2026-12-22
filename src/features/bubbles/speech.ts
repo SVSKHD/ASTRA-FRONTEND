@@ -37,19 +37,24 @@ const ERR: Record<string, string> = {
   'audio-capture': 'No microphone was found. Type instead.',
 }
 
-/** Listen once; partial transcripts while speaking, the final one at the end. */
+/**
+ * Listen; partial transcripts while speaking, the final one at the end. `continuous` keeps
+ * listening across pauses (dictation) until stop(); the browser's own end-on-silence restarts.
+ */
 export function startRecognition(
   lang: VoiceLang | string,
   on: { partial: (t: string) => void; final: (t: string) => void; error: (msg: string) => void },
+  opts: { continuous?: boolean } = {},
 ): Recognizer | null {
   const C = ctor()
   if (!C) return null
   const r = new C()
   r.lang = LANG[lang] || 'en-IN'
   r.interimResults = true
-  r.continuous = false
+  r.continuous = !!opts.continuous
   let text = ''
   let failed = false
+  let stopped = false
   r.onresult = (e) => {
     let interim = ''
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -61,17 +66,40 @@ export function startRecognition(
   }
   r.onerror = (e) => {
     if (e.error === 'aborted') return
+    // dictation: a silent stretch isn't an error
+    if (e.error === 'no-speech' && opts.continuous && !stopped) return
     failed = true
     on.error(ERR[e.error] || 'Speech recognition stopped. Type instead.')
   }
-  r.onend = () => !failed && on.final(text)
+  r.onend = () => {
+    if (failed) return
+    // dictation: the browser ends a session on silence; keep listening until told to stop
+    if (opts.continuous && !stopped) {
+      text = text && !/\s$/.test(text) ? text + ' ' : text
+      try {
+        return r.start()
+      } catch {
+        /* fall through to final */
+      }
+    }
+    on.final(text)
+  }
   try {
     r.start()
   } catch {
     on.error('Speech recognition couldn’t start. Type instead.')
     return null
   }
-  return { stop: () => r.stop(), abort: () => r.abort() }
+  return {
+    stop: () => {
+      stopped = true
+      r.stop()
+    },
+    abort: () => {
+      stopped = true
+      r.abort()
+    },
+  }
 }
 
 /** Read a reply aloud; calls done when finished (or at once if the browser can't speak). */

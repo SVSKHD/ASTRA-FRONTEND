@@ -2,8 +2,8 @@ import { provideActions } from '@/features/actions'
 
 /**
  * Registers this feature's actions (see AppActions).
- * The Chat tab is a workspace foundation only: no composer, model picker, conversations or
- * messaging yet. Those arrive with their own requirements; nothing here talks to a model.
+ * AI Chat: conversations with Claude (and other configured providers) through Aureon, Compare,
+ * voice, task/note extraction and artifacts (docs/ai-workspace-api.md, docs/plans/ai-workspace.md).
  */
 export function install() {
   provideActions({})

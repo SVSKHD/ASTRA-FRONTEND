@@ -18,6 +18,10 @@ import TagCreate from '@/components/ui/TagCreate.vue'
 import ChecklistEditor from '@/features/todo/ChecklistEditor.vue'
 import BranchTree from '@/features/integrations/BranchTree.vue'
 import SwipeRow from '@/components/ui/SwipeRow.vue'
+import AIActivityBubble, { type BubbleState } from '@/components/ui/AIActivityBubble.vue'
+import ProviderLogo from '@/components/ui/ProviderLogo.vue'
+import SandboxFrame from '@/components/ui/SandboxFrame.vue'
+import { sandboxDoc } from '@/features/artifacts/registry'
 import { buildBranchTree } from '@/features/integrations/branchTree'
 import type { TaskCheck } from '@/types'
 import { useWriting } from '@/features/writing-assistant/engine'
@@ -56,6 +60,15 @@ const kitChecks = ref<TaskCheck[]>([
 ])
 const kitSwipe = ref('Swipe this row (touch): left archives, right deletes')
 const kitTreeSel = ref<string | null>(null)
+const BUBBLE_STATES: BubbleState[] = ['idle', 'listening', 'transcribing', 'understanding', 'thinking', 'searching', 'tools', 'artifact', 'streaming', 'completed', 'failed', 'cancelled']
+const kitBubble = reactive({ provider: 'anthropic', state: 'thinking' as BubbleState, taps: 0 })
+const kitSandbox = sandboxDoc(
+  '<button id="b" style="font:inherit;padding:6px 12px">Count: 0</button><p id="p" style="font:13px system-ui;opacity:.7"></p>' +
+    '<script>let n=0;b.onclick=()=>b.textContent="Count: "+(++n);' +
+    'let c="cookies blocked";try{document.cookie="x=1";if(document.cookie)c="cookies open"}catch(e){}' +
+    'let s="storage blocked";try{localStorage.length;s="storage open"}catch(e){}' +
+    'p.textContent=c+" · "+s</' + 'script>',
+)
 const kitTree = (() => {
   const D = Array.from({ length: 10 }, (_, i) => 'm' + i)
   const H: Record<string, string[]> = {
@@ -134,6 +147,9 @@ const ENTRIES: Entry[] = [
   { id: 'checklist', title: 'ChecklistEditor', what: 'A task\u2019s checklist: tick, edit in place, remove; Enter in the add field adds and stays there, Enter in an item adds one below, Backspace in an empty item removes it. Stored on the task as checklist: { id, t, d }[]; the row shows 2/5.', file: 'ChecklistEditor.vue', usage: `<ChecklistEditor :model-value="t.checklist || []" @update:model-value="(v) => ws.updTask(t.id, { checklist: v })" />` },
   { id: 'branchtree', title: 'BranchTree', what: 'A repository\u2019s branches drawn as a growing tree: the default branch is the trunk, each branch a limb from where it forked (a branch made from another grows off that limb), with how far ahead and behind it is. Tap or Enter selects a leaf. buildBranchTree (branchTree.ts) works it out from each branch\u2019s recent commits; motion stops for reduced motion.', file: 'BranchTree.vue', usage: `<BranchTree :nodes="buildBranchTree(def, branches, commitsByBranch)" :selected="sel" :pending="pendingDeletes" @select="(n) => (sel = n)" />` },
   { id: 'swiperow', title: 'SwipeRow', what: 'Swipe a row sideways on touch to run an action (the todo rows\u2019 gesture, for any list): left when the finger moves left, right when it moves right. A haptic tick past the threshold; a flick commits too; away slides the row out first. A mouse never swipes, the screen edge stays with the back swipe, vertical moves scroll. Used by the notes list (left archive, right delete) and the branch list (left archive, right delete \u2192 confirmation).', file: 'SwipeRow.vue', usage: `<SwipeRow\n  :left="{ icon: 'archive', label: 'Archive', color: 'color-mix(in oklch, var(--accent) 62%, black)', away: true, run: archive }"\n  :right="{ icon: 'delete', label: 'Delete', color: 'var(--bad)', away: true, run: remove }"\n  :disabled="selecting"\n>\n  <div class="row">…</div>\n</SwipeRow>` },
+  { id: 'aibubble', title: 'AIActivityBubble', what: 'What an AI is doing right now, in the provider\u2019s colours (Claude copper, Gemini multicolour, GPT monochrome). States come only from real stream events (sent, tool, text, done, error, stop); it never invents reasoning. Click opens the panel of those events. Fixed size (no layout shift), pauses off screen and in background tabs, still for reduced motion.', file: 'AIActivityBubble.vue', usage: `<AIActivityBubble :provider="p.provider" :state="p.activity" :label="modelName" :elapsed="'3.2 s'" @open="showActivity = true" />\n\n// states: idle listening transcribing understanding thinking searching\n//         tools artifact streaming completed failed cancelled` },
+  { id: 'providerlogo', title: 'ProviderLogo', what: 'Small original marks for each AI provider (not the vendors\u2019 logos), with an accessible name. Unknown providers get a neutral ring.', file: 'ProviderLogo.vue', usage: `<ProviderLogo provider="anthropic" :size="20" />\n<ProviderLogo provider="google" label="Gemini 2.5 Pro" />` },
+  { id: 'sandbox', title: 'SandboxFrame', what: 'Runs generated web content (artifacts) in public/sandbox.html inside sandbox="allow-scripts" without allow-same-origin: an opaque origin with no Astra cookies, storage, credentials or parent page, and a CSP with no network. The document arrives by postMessage. If the server does not serve /sandbox.html with its own headers yet, it says so instead of showing a blank frame.', file: 'SandboxFrame.vue', usage: `<SandboxFrame :doc="sandboxDoc(html, { full: true })" title="Counter app preview" />` },
   { id: 'scroll', title: 'ScrollArea', what: 'Scrolling body with soft edge fades and up / down arrows when there is more.', file: 'ScrollArea.vue', usage: `<ScrollArea content-class="flex flex-col gap-3 p-4">…long content…</ScrollArea>` },
   { id: 'dialogs', title: 'Dialogs', what: 'GlassDialog for full dialogs (a bottom sheet on phones), MiniDialog for small confirms. Register the name in stores/ui.ts and DialogHost; open with ui.open(name, props). Back / edge swipe closes the top one. On phones the sheet has a grip (SheetGrip + useSheetDrag in interaction/sheetDrag.ts): drag down to close, up to expand, tap to toggle; the header drags too. Custom sheets add the same two lines.', file: 'GlassDialog.vue', usage: `<GlassDialog name="sync" label="Connections" icon="cloud_sync" size="M">\n  …\n  <template #footer="{ close }"><button @click="close">Done</button></template>\n</GlassDialog>\n\n// open it\nui.open('sync')
 
@@ -285,6 +301,24 @@ const back = () => {
                 <div class="px-3.5 py-3 text-[.9em]">{{ kitSwipe }}</div>
               </SwipeRow>
             </div>
+            <div v-else-if="e.id === 'aibubble'" class="flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <AIActivityBubble :provider="kitBubble.provider" :state="kitBubble.state" label="Demo" @open="kitBubble.taps++" />
+                <span class="text-[.85em] text-text3">{{ kitBubble.taps ? `Opened ${kitBubble.taps}×` : 'Tap the bubble' }}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button v-for="pv in ['anthropic', 'google', 'openai']" :key="pv" class="kchip" :aria-pressed="kitBubble.provider === pv" @click="kitBubble.provider = pv"><ProviderLogo :provider="pv" :size="14" />{{ { anthropic: 'Claude', google: 'Gemini', openai: 'GPT' }[pv] }}</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button v-for="st in BUBBLE_STATES" :key="st" class="kchip" :aria-pressed="kitBubble.state === st" @click="kitBubble.state = st">{{ st }}</button>
+              </div>
+            </div>
+            <div v-else-if="e.id === 'providerlogo'" class="flex flex-wrap items-center gap-4">
+              <span v-for="pv in ['anthropic', 'google', 'openai', 'other']" :key="pv" class="flex items-center gap-2 text-[.88em]"><ProviderLogo :provider="pv" :size="24" />{{ pv }}</span>
+            </div>
+            <div v-else-if="e.id === 'sandbox'" class="h-[120px] max-w-[420px] overflow-hidden rounded-r2 border border-sep">
+              <SandboxFrame :doc="kitSandbox" title="Sandbox demo" />
+            </div>
             <div v-else-if="e.id === 'branchtree'" class="max-w-[520px]">
               <BranchTree :nodes="kitTree" :selected="kitTreeSel" :pending="{}" @select="(n: string) => (kitTreeSel = kitTreeSel === n ? null : n)" />
             </div>
@@ -367,5 +401,21 @@ const back = () => {
 }
 .uikit :deep(pre) {
   tab-size: 2;
+}
+.kchip {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--sep);
+  border-radius: 999px;
+  padding: 0 10px;
+  background: transparent;
+  color: var(--text2);
+  font-size: 0.8em;
+}
+.kchip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--text);
 }
 </style>
