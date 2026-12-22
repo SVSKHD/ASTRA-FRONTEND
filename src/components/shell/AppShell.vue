@@ -38,8 +38,15 @@ import NotesView from '@/features/notes/NotesView.vue'
 import NotesToolbar from '@/features/notes/NotesToolbar.vue'
 import TimelineView from '@/features/timeline/TimelineView.vue'
 import TimelineToolbar from '@/features/timeline/TimelineToolbar.vue'
-import ChatView from '@/features/chat/ChatView.vue'
-import ChatToolbar from '@/features/chat/ChatToolbar.vue'
+// Chat (AI workspace) is a separate chunk: nobody pays for it until it is opened, and it is
+// fetched while the browser is idle so the tab still opens instantly.
+const loadChatView = () => import('@/features/chat/ChatView.vue')
+const loadChatToolbar = () => import('@/features/chat/ChatToolbar.vue')
+const ChatView = defineAsyncComponent(loadChatView)
+const ChatToolbar = defineAsyncComponent(loadChatToolbar)
+const prefetchChat = () => void Promise.all([loadChatView(), loadChatToolbar()]).catch(() => {})
+if (typeof requestIdleCallback === 'function') requestIdleCallback(prefetchChat, { timeout: 4000 })
+else setTimeout(prefetchChat, 2500)
 
 const ui = useUi()
 // Settings → Haptic feedback
