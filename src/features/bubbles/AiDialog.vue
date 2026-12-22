@@ -44,6 +44,8 @@ const mood = computed<BubbleState>(() =>
 const tDiff = computed(() => wordDiff(task.value?.title || '', proposed.value.title))
 const dDiff = computed(() => wordDiff(task.value?.desc || '', proposed.value.desc || ''))
 const none = computed(() => !!an.value && !an.value.ch.length && !an.value.tags.length && !an.value.dups.length && !an.value.brk.length)
+/** Accept / Edit only mean something while there are changes to review */
+const reviewable = computed(() => !off.value && x.st === 'done' && !!an.value && (an.value.ch.length > 0 || an.value.tags.length > 0))
 const canUndo = computed(() => !!((task.value?.aiHist as unknown[] | undefined) || []).length)
 const model = computed(() => settings.s.mSpell + ' via ' + settings.s.provider)
 
@@ -124,7 +126,7 @@ function makeSubtasks() {
       <div v-else-if="x.st === 'analyzing'" class="px-2.5 py-10 text-center text-text2">Reading the title and description…</div>
       <template v-else-if="task && an">
         <div v-if="none" class="px-2.5 py-[30px] text-center text-text2">This task reads well. Nothing to suggest.</div>
-        <div v-if="!x.edit" class="flex flex-col gap-2">
+        <div v-else-if="!x.edit" class="flex flex-col gap-2">
           <span class="lbl">Title · original vs proposed</span>
           <div class="rounded-r3 bg-fill px-3 py-2.5 font-[550] leading-[1.6]">
             <span v-for="w in tDiff" :key="w.key" class="whitespace-pre-wrap rounded-[3px]" :style="{ background: w.bg, textDecoration: w.dec, color: w.c }">{{ w.t }}</span>
@@ -206,10 +208,13 @@ function makeSubtasks() {
 
     <div class="flex flex-none flex-wrap justify-end gap-2 border-t border-sep px-4 pb-4 pt-3">
       <button v-if="canUndo && task" class="mr-auto h-10 cursor-pointer rounded-[20px] border-0 bg-transparent px-3.5 text-text2" @click="undo(task.id)">Undo last accepted</button>
-      <button class="fbtn bg-fill font-[550] text-text" @click="reject">Keep original</button>
-      <button class="fbtn bg-fill font-[550] text-text" @click="toggleEdit">{{ x.edit ? 'Back to suggestions' : 'Edit the proposal' }}</button>
-      <button class="fbtn bg-fill font-[550] text-text" @click="accept(false)">Accept selected</button>
-      <button class="fbtn bg-accent font-[650] text-on-accent" @click="accept(true)">Accept all</button>
+      <template v-if="reviewable">
+        <button class="fbtn bg-fill font-[550] text-text" @click="reject">Keep original</button>
+        <button class="fbtn bg-fill font-[550] text-text" @click="toggleEdit">{{ x.edit ? 'Back to suggestions' : 'Edit the proposal' }}</button>
+        <button class="fbtn bg-fill font-[550] text-text" @click="accept(false)">Accept selected</button>
+        <button class="fbtn bg-accent font-[650] text-on-accent" @click="accept(true)">Accept all</button>
+      </template>
+      <button v-else class="fbtn bg-fill font-[550] text-text" @click="ui.close('ai')">Done</button>
     </div>
   </GlassDialog>
 </template>
