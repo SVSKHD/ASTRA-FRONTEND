@@ -47,7 +47,7 @@ export const useIntegrations = defineStore('integrations', () => {
   const now = ref(Date.now())
 
   // ── agents ──
-  const agSel = ref<string | undefined>('a1')
+  const agSel = ref<string | undefined>(undefined) // none: the dialog shows the first agent Aureon reports
   const agPane = ref<AgentPane>('activity')
   const agDetail = ref(false)
 
