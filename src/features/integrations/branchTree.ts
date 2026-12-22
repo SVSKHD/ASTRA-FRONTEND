@@ -208,3 +208,23 @@ export function layoutTree(nodes: BranchNode[], width: number): TreeLayout {
   })
   return { w, h, trunk, limbs }
 }
+
+/**
+ * The tree without some branches (archived in the app): a hidden branch's sub-branches move up to
+ * the nearest visible ancestor, so nothing is left floating.
+ */
+export function withoutNodes(nodes: BranchNode[], hide: Set<string>): BranchNode[] {
+  if (!hide.size) return nodes
+  const byName = new Map(nodes.map((n) => [n.name, n]))
+  const up = (p: string | null): string | null => {
+    let cur = p
+    while (cur && hide.has(cur)) cur = byName.get(cur)?.parent ?? null
+    return cur
+  }
+  const kept = nodes.filter((n) => n.isDefault || !hide.has(n.name)).map((n) => ({ ...n, parent: n.isDefault ? null : up(n.parent), children: [] as string[] }))
+  const out = new Map(kept.map((n) => [n.name, n]))
+  for (const n of kept) if (n.parent && out.has(n.parent)) out.get(n.parent)!.children.push(n.name)
+  const depth = (n: BranchNode, seen = 0): number => (n.isDefault || !n.parent || seen > 50 ? 0 : 1 + depth(out.get(n.parent) ?? n, seen + 1))
+  for (const n of kept) n.depth = n.isDefault ? 0 : depth(n)
+  return kept
+}

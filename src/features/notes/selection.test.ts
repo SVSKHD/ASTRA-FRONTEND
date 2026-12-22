@@ -70,4 +70,15 @@ describe('notes multi-select', () => {
     await Promise.resolve()
     expect(s.ids).toEqual(['b'])
   })
+  it('archives and brings back with one Undo; a swipe delete is one note with Undo', () => {
+    const { ws, ui, s } = setup()
+    s.archiveIds(['a', 'b'], true)
+    expect(ws.notes.filter((n) => n.archived).map((n) => n.id)).toEqual(['a', 'b'])
+    ;(ui.toastState?.undo as () => void)()
+    expect(ws.notes.some((n) => n.archived)).toBe(false)
+    s.removeIds(['c'])
+    expect(ws.notes.map((n) => n.id)).toEqual(['a', 'b', 'd'])
+    expect(ui.toastState?.msg).toBe('Deleted “Note c”')
+  })
+
 })

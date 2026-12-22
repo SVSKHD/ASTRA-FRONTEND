@@ -76,8 +76,8 @@ export function errorMessage(body: unknown, fallback = 'Something went wrong'): 
   if (typeof d === 'string') return { message: d }
   if (Array.isArray(d)) return { message: d.map((x) => (x as { msg?: string }).msg).filter(Boolean).join('; ') || fallback }
   if (d && typeof d === 'object') {
-    const o = d as { code?: string; detail?: string }
-    return { message: o.detail || (o.code ? o.code.replaceAll('_', ' ') : fallback), code: o.code }
+    const o = d as { code?: string; detail?: string; message?: string }
+    return { message: o.detail || o.message || (o.code ? o.code.replaceAll('_', ' ') : fallback), code: o.code }
   }
   return { message: fallback }
 }

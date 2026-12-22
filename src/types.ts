@@ -83,6 +83,8 @@ export interface Note {
   created: Stamp
   updated: Stamp
   versions?: NoteVersion[]
+  /** archived: out of the notes list, in the Archived view (kept, synced) */
+  archived?: boolean
   [k: string]: unknown
 }
 

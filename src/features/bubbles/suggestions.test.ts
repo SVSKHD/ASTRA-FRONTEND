@@ -31,3 +31,16 @@ describe('Bubbles suggestions', () => {
     expect(d.filter((x) => x.kind === 'a').map((x) => x.t)).toEqual(['the'])
   })
 })
+
+describe('voice: create-task requests are not answered with a task count', () => {
+  it('reads the title from the common ways of asking', async () => {
+    const { createTaskTitle } = await import('./store')
+    expect(createTaskTitle('Create a task to call the bank')).toBe('Call the bank')
+    expect(createTaskTitle('add task review PR 42.')).toBe('Review PR 42')
+    expect(createTaskTitle('please create a new task for the Jenkins deploy')).toBe('The Jenkins deploy')
+    expect(createTaskTitle('remind me to pay rent')).toBe('Pay rent')
+    expect(createTaskTitle('call the bank ani oka task add cheyyi')).toBe('Call the bank')
+    expect(createTaskTitle('how many tasks do I have today')).toBeNull()
+    expect(createTaskTitle('what tasks are open')).toBeNull()
+  })
+})

@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Astra artifact sandbox. Served with its own headers (nginx: location = /sandbox.html):
+     CSP "sandbox allow-scripts" (opaque origin: no cookies, storage or parent access),
+     no network (connect-src 'none'), no forms, frames, plugins or navigation.
+     This meta repeats the policy for servers without that location (dev). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Preview</title>
+</head>
+<body>
+<script>
+(function () {
+  // the app that opened this preview: only its messages are accepted
+  var expected = decodeURIComponent((location.hash.match(/origin=([^&]+)/) || [])[1] || '')
+  window.addEventListener('message', function (e) {
+    if (e.source !== window.parent) return
+    if (expected && e.origin !== expected) return
+    var d = e.data
+    if (!d || d.type !== 'astra-render' || typeof d.doc !== 'string') return
+    document.open()
+    document.write(d.doc)
+    document.close()
+  })
+  window.parent.postMessage({ type: 'astra-sandbox-ready' }, '*')
+})()
+</script>
+</body>
+</html>

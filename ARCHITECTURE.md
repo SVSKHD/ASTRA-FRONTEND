@@ -82,13 +82,32 @@ edited, links added, the project's start, and commits on linked repos (read thro
 GitHub endpoints, memory only). Tasks and notes join a project from the project sheet, from
 "Add to project…" in their menus, or by creating them there (`NewTaskInit.projectId`).
 
-## Chat tab
+## Chat tab (AI workspace)
 
-The fifth primary tab (Todo, Calendar, Notes, Timeline, Chat). `features/chat/` registers its
-view and toolbar in AppShell's `VIEWS` like the others, so it gets the same panes, transitions
-and kept state. It is a workspace foundation only: no composer, model picker, conversations or
-messaging yet, and it does not touch Bubbles' voice service. Stored tab ids are validated
-(`isTabId`): an unknown one falls back to Todo.
+The fifth primary tab. `features/chat/` talks to Aureon only (`services/aiChat.ts` for the SSE
+stream, `services/aiWorkspace.ts` for everything else; contract in `docs/ai-workspace-api.md`).
+Provider keys stay on Aureon; the browser only sees which providers and models Aureon reports.
+
+- **Panels.** A chat is one `Panel` (provider, model, conversation, stream, cancel, activity) in
+  `features/chat/store.ts`. Compare is two independent panels, each with tools off; one failing
+  never touches the other. Phones show one Compare panel at a time (A/B tabs); the word
+  comparison (`diff.ts`) replaces them while it is open.
+- **Feature detection.** A route Aureon doesn't serve yet (404 "Not Found" or 405) is recorded in
+  `missing` and the UI says "needs a server update" for that one action; nothing is simulated.
+- **Activity.** `components/ui/AIActivityBubble.vue` shows only states derived from real stream
+  events; `ActivityPanel.vue` lists those events. No reasoning is invented.
+- **Rendering.** `render.ts`: Markdown (notes' `md2html`), code, tables, KaTeX math (lazy chunk)
+  and artifact detection. Artifacts open in `ArtifactWorkspace.vue` (versions on Aureon, rollback,
+  edit, ask for a change through the chat). Renderers live in `features/artifacts/registry.ts`
+  (`registerRenderer`); web content runs only in `SandboxFrame` → `public/sandbox.html` inside
+  `sandbox="allow-scripts"` (opaque origin, CSP with no network). Mermaid is a lazy chunk inlined
+  into the sandbox only. Generated backend code is never run. Production nginx must serve
+  `/sandbox.html` with its own headers (see the API doc); until then the preview says so.
+- **Voice.** `features/audio/`: recorder (MediaRecorder + browser speech recognition, continuous),
+  Aureon transcription when configured, six correction modes with the original kept beside the
+  result; `guardChanges` flags any number, date, time or vocabulary term a correction changed.
+- **Tasks and notes.** `ExtractReview.vue`: suggestions from Aureon are an editable review; a day
+  is required (never invented), saving twice is a no-op (local idempotency keys).
 
 ## Writing assistant
 
@@ -121,11 +140,26 @@ and behind the default branch it is. `BranchTree.vue` draws it: the default bran
 first-level branches alternate sides (newest forks highest), sub-branches climb off their parent's
 limb; it animates growing in and sways slightly (off for reduced motion).
 
-- **Delete** is gated by Aureon (202, approval in the inbox). From the tree (tap a leaf) or the
-  list (each row's delete button opens the confirmation under that row; `BranchCard.vue`). The app marks the branch "Waiting
-  for approval" (remembered on the device until Aureon stops listing it or the request expires) and
-  never shows it as deleted before then. Default and protected branches, and read-only access,
-  can't delete.
+- **Approval outcomes.** Aureon answers an approve with 200 even when the action then failed
+  (GitHub refused it): `status: failed` with the reason in `result`. `approvalsService.approve`
+  returns the outcome (`executed` / `pending` / `failed` / `invalidated`) and every caller reports
+  it; only `executed` is done. The inbox no longer says "Approved" before Aureon answers.
+- **Delete is one step.** Aureon gates every branch delete behind an approval that needs the
+  password (server policy; the app can't skip it). The confirmation asks for the password and
+  `deleteNow` / `deleteManyNow` file the request and approve it in the same action (Aureon allows
+  approving your own request), so the branch is gone right away; one password for a multi-select.
+  A refused password withdraws the request it just filed. The outcome is always shown: deleted, or
+  why not (GitHub's reason, the branch changed). A request left open some other way (approved in
+  the inbox, an older version) is checked against `GET /api/v1/approvals/{id}` when the pane opens
+  and can be deleted with the password or withdrawn. Password form: `ApproveForm.vue` (its own
+  form, nothing kept).
+- **Archive** (swipe left on a phone) hides a branch in this app only; it stays on GitHub. Kept in
+  the synced setting `ghArchived`, out of the list and the tree (`withoutNodes` re-attaches its
+  sub-branches), with an Archived view to bring it back.
+- **Where:** the tree (tap a leaf), the list (each row's delete button, or swipe right on a phone,
+  opens the confirmation under that row; `BranchCard.vue`), or select several and Delete N. A branch is shown as deleted only
+  once Aureon no longer lists it. Default and protected branches, and read-only access, can't
+  delete.
 - **Create** is hidden: Aureon has no create-branch endpoint (`githubService.canCreateBranch` is
   false in live mode). The pane says so to writers.
 
@@ -134,10 +168,12 @@ limb; it animates growing in and sways slightly (off for reduced motion).
 One pattern everywhere: a Select tool (or long-press on touch, ⌘/Ctrl-click on desktop, Shift-click
 for a range) enters select mode; a header gives Cancel / "N selected" / Select all; a floating glass
 bar holds the actions. Tasks: `features/todo/selection.ts`. Notes: `features/notes/selection.ts`
-(grid and list, Delete and Pin, one Undo; task links to deleted notes go with them; the grid/list
-choice is kept on the device). Branches: select mode in the List view of the Branches pane; only
-branches that can be deleted can be chosen, and "Send N for approval" makes one approval per
-branch (`requestDeleteMany`), reporting any Aureon refused.
+(grid and list, Pin, Archive and Delete, one Undo; task links to deleted notes go with them; the
+grid/list choice is kept on the device). Phones: swipe a row (`components/ui/SwipeRow.vue`) left to
+archive, right to delete; notes and branches. Archived notes (`archived: true`, synced) live in
+the Archived view (filter menu). Branches: select mode in the List view of the Branches pane; only
+branches that can be deleted can be chosen, and Delete N asks once for the password and deletes
+them all (`deleteManyNow`), reporting any that weren't deleted and why.
 
 ## Build & deploy notice
 

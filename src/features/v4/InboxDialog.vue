@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBranches } from '@/features/integrations/branchStore'
 import { refusal } from '@/services/approvals'
 import { useAureon } from '@/stores/aureon'
 /**
@@ -69,9 +70,16 @@ function acceptFix(id: string) {
 
 function decideApproval(a: AureonApproval, password?: string) {
   v4.setApproval(a.id, 'approved')
-  ui.toast(password ? 'Approved · password re-verified by Aureon, not stored' : 'Approved · Aureon runs it and records the decision', 'verified')
+  ui.toast('Approving · Aureon is running it…', 'verified')
   approvalsService.approve(a.id, { password }).then(
-    () => void useAureon().loadApprovals().catch(() => {}),
+    (out) => {
+      // only "executed" is done; a failure after approval is reported, never shown as approved
+      if (out.status === 'executed') ui.toast(password ? 'Approved and done · password re-verified by Aureon, not stored' : 'Approved and done', 'verified')
+      else if (out.status === 'pending') ui.toast('Approval recorded · ' + out.reason, 'verified')
+      else ui.toast((out.status === 'failed' ? 'Approved, but it didn’t happen: ' : '') + out.reason, 'error')
+      useBranches().settleApproval(a.id, out)
+      void useAureon().loadApprovals().catch(() => {})
+    },
     (e) => {
       v4.setApproval(a.id, 'pending')
       const msg = refusal(e, 'Aureon didn’t accept that approval · nothing was changed')

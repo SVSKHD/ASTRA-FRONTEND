@@ -85,6 +85,21 @@ export function makeReminder(id: string, title: string, o: Partial<Reminder> = {
   }
 }
 
+/**
+ * "add a task to call the bank", "create task: review PR", "new task buy milk", "remind me to pay rent",
+ * "task add cheyyi call the bank" (Telugu-English) → the task title; null when it isn't a create request.
+ */
+export function createTaskTitle(text: string): string | null {
+  const s = text.trim().replace(/[.!?]+$/, '')
+  const m =
+    s.match(/^(?:please\s+)?(?:can you\s+)?(?:add|create|make|new|set up)\s+(?:a\s+|an\s+|one\s+)?(?:new\s+)?task\s*(?:to|for|called|named|:|-)?\s+(.+)$/i) ||
+    s.match(/^(?:please\s+)?remind me to\s+(.+)$/i) ||
+    s.match(/^(.+?)\s+(?:ani\s+)?(?:oka\s+)?task\s+(?:add|create)\s*(?:cheyyi|chey|cheyandi|cheyyandi)?$/i) ||
+    s.match(/^task\s+(?:add|create)\s+(?:cheyyi|chey|cheyandi|cheyyandi)\s+(.+)$/i)
+  const title = m?.[1]?.trim()
+  return title && title.length > 1 ? title.charAt(0).toUpperCase() + title.slice(1) : null
+}
+
 export const useBubbles = defineStore('bubbles', () => {
   const voice = ref<VoiceSession | null>(null)
   /** production build: real speech + Claude; otherwise the scripted prototype */
@@ -294,6 +309,13 @@ export const useBubbles = defineStore('bubbles', () => {
         },
       }
     }
+    // creating a task comes before the "how many tasks" answer, which also matches the word "task"
+    const title = createTaskTitle(text)
+    if (title)
+      return {
+        say: `Add “${title}” to ${relDate(ui.selDate)}?`,
+        proposal: { items: [{ i: 'add_task', t: 'New task', sub: title + ' · ' + relDate(ui.selDate) }], run: () => useActions().quickAdd(title) },
+      }
     if (/task|పని|tasks/.test(t))
       return {
         say:
@@ -306,12 +328,6 @@ export const useBubbles = defineStore('bubbles', () => {
       return {
         say: `Switch the theme to ${THEMES[th].name}?`,
         proposal: { items: [{ i: 'palette', t: 'Change theme', sub: THEMES[th].name }], run: () => useTheme().patch({ id: th, auto: false }) },
-      }
-    const add = text.match(/^(?:add|create)(?: a)? task (.+)$/i)
-    if (add)
-      return {
-        say: `Add “${add[1]}” to ${relDate(ui.selDate)}?`,
-        proposal: { items: [{ i: 'add_task', t: 'New task', sub: add[1] + ' · ' + relDate(ui.selDate) }], run: () => useActions().quickAdd(add[1]) },
       }
     return { fallback: true, say: 'In this prototype I can read today’s tasks, check emails that need attention, move a task with a reminder, add a task, or change the theme.' }
   }
