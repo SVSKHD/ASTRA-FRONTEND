@@ -5,6 +5,7 @@
  * Add picks one that has no saved value yet, Edit keeps the name fixed, and managed keys are read-only.
  * Keys that need the password ask for it here when the re-auth window has passed.
  */
+import MenuSelect from '@/components/ui/MenuSelect.vue'
 import { computed, reactive, ref } from 'vue'
 import MiniDialog from './MiniDialog.vue'
 import SegPills from './SegPills.vue'
@@ -148,12 +149,7 @@ const clr = () => (f.err = '')
     <template v-if="st.live">
       <label v-if="!x0" class="flex flex-col gap-[5px]">
         <span class="flbl">Key</span>
-        <select v-model="pick" aria-label="Key" class="fsel font-mono" @change="clr">
-          <option value="" disabled>Choose a key Aureon knows…</option>
-          <optgroup v-for="c in choices" :key="c.g" :label="c.g">
-            <option v-for="o in c.items" :key="o.k" :value="o.k">{{ o.l }}</option>
-          </optgroup>
-        </select>
+        <MenuSelect v-model="pick" class="font-mono" label="Key" placeholder="Choose a key Aureon knows…" :options="choices.flatMap((c) => c.items.map((o) => ({ value: o.k, label: o.l, group: c.g })))" @update:model-value="clr" />
         <span class="text-[.76em] leading-snug text-text3">
           {{ choices.length ? 'Aureon saves only the keys in its own list. A new key name has to be added on the server first.' : 'Every key Aureon knows already has a value saved. Edit one from the list instead.' }}
         </span>
@@ -218,17 +214,20 @@ const clr = () => (f.err = '')
     <div class="grid grid-cols-2 gap-2.5">
       <label class="flex flex-col gap-[5px]">
         <span class="flbl">Provider</span>
-        <select v-model="f.cat" class="fsel" @change="clr">
-          <option v-for="c in cats" :key="c.v" :value="c.v">{{ c.l }}</option>
-        </select>
+        <MenuSelect v-model="f.cat" label="Category" :options="cats.map((c) => ({ value: c.v, label: c.l }))" @update:model-value="clr" />
       </label>
       <label class="flex flex-col gap-[5px]">
         <span class="flbl">Environment</span>
-        <select v-model="f.env" class="fsel" @change="clr">
-          <option value="development">Development</option>
-          <option value="staging">Staging</option>
-          <option value="production">Production</option>
-        </select>
+        <MenuSelect
+          v-model="f.env"
+          label="Environment"
+          :options="[
+            { value: 'development', label: 'Development' },
+            { value: 'staging', label: 'Staging' },
+            { value: 'production', label: 'Production' },
+          ]"
+          @update:model-value="clr"
+        />
       </label>
     </div>
     <label class="flex flex-col gap-[5px]">

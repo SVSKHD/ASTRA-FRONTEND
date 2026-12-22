@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** New / edit reminder: title, notes, date/time, repeat rules with a preview, priority, notify-by and link. */
+import MenuSelect from '@/components/ui/MenuSelect.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
@@ -219,11 +220,17 @@ const del = () => f.id && askDeleteReminder(f.id, f.occ)
           <div v-if="showInt" class="flex items-center gap-2 text-[.88em]">
             <span>Every</span>
             <input v-model="f.interval" type="number" min="1" aria-label="Interval" class="re-sm w-16" />
-            <select v-if="f.freq === 'custom'" v-model="f.unit" aria-label="Unit" class="re-sm">
-              <option value="day">days</option>
-              <option value="week">weeks</option>
-              <option value="month">months</option>
-            </select>
+            <MenuSelect
+              v-if="f.freq === 'custom'"
+              v-model="f.unit"
+              variant="chip"
+              label="Unit"
+              :options="[
+                { value: 'day', label: 'days' },
+                { value: 'week', label: 'weeks' },
+                { value: 'month', label: 'months' },
+              ]"
+            />
             <span>{{ unitL }}</span>
           </div>
           <div v-if="f.freq === 'weekly'" class="flex gap-1">
@@ -306,12 +313,10 @@ const del = () => f.id && askDeleteReminder(f.id, f.occ)
           </button>
         </div>
       </div>
-      <label class="flex flex-col gap-[5px]">
+      <div class="flex flex-col gap-[5px]">
         <span class="re-lbl">Linked to</span>
-        <select v-model="f.link" class="re-field">
-          <option v-for="o in links" :key="o.v" :value="o.v">{{ o.l }}</option>
-        </select>
-      </label>
+        <MenuSelect v-model="f.link" label="Linked to" :options="links.map((o) => ({ value: o.v, label: o.l }))" />
+      </div>
     </ScrollArea>
 
     <div class="flex flex-none justify-end gap-2 border-t border-sep px-4 pb-4 pt-3">

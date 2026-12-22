@@ -37,7 +37,7 @@ const STATUS: Record<string, string> = { running: 'running', ok: 'done', error: 
     <header class="flex items-center gap-2">
       <span class="min-w-0 flex-1 truncate text-[.86em] font-[650]">{{ label }} · activity</span>
       <span v-if="elapsed" class="font-mono text-[.76em] text-text3" aria-live="off">{{ elapsed }}</span>
-      <button class="x" aria-label="Close activity" @click="emit('close')"><span class="ms text-[18px]">close</span></button>
+      <button class="icon-btn" aria-label="Close activity" @click="emit('close')"><span class="ms text-[18px]">close</span></button>
     </header>
     <ol v-if="p.events.length" class="m-0 flex list-none flex-col gap-1.5 p-0" aria-live="polite">
       <li v-for="e in p.events" :key="e.key" class="row" :class="e.kind">
@@ -87,17 +87,6 @@ const STATUS: Record<string, string> = { running: 'running', ok: 'done', error: 
 }
 .row.done .ms {
   color: var(--ok);
-}
-.x {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text2);
-  cursor: pointer;
 }
 @keyframes apn-in {
   from {

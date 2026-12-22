@@ -18,6 +18,7 @@ function run(it: { disabled?: boolean; run?: () => void }) {
     >
       <template v-for="(m, i) in ui.menu.items" :key="i">
         <div v-if="m.sep" class="mx-2 my-1 h-px bg-sep" />
+        <div v-else-if="m.head" role="presentation" class="truncate px-2.5 pb-1 pt-2 text-[.74em] font-semibold text-text3">{{ m.head }}</div>
         <button
           v-else
           role="menuitem"

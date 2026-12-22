@@ -20,6 +20,8 @@ import BranchTree from '@/features/integrations/BranchTree.vue'
 import SwipeRow from '@/components/ui/SwipeRow.vue'
 import AIActivityBubble, { type BubbleState } from '@/components/ui/AIActivityBubble.vue'
 import ProviderLogo from '@/components/ui/ProviderLogo.vue'
+import MenuSelect from '@/components/ui/MenuSelect.vue'
+import CheckBox from '@/components/ui/CheckBox.vue'
 import SandboxFrame from '@/components/ui/SandboxFrame.vue'
 import { sandboxDoc } from '@/features/artifacts/registry'
 import { buildBranchTree } from '@/features/integrations/branchTree'
@@ -60,6 +62,14 @@ const kitChecks = ref<TaskCheck[]>([
 ])
 const kitSwipe = ref('Swipe this row (touch): left archives, right deletes')
 const kitTreeSel = ref<string | null>(null)
+const kitModel = ref('anthropic|claude-opus')
+const KIT_MODELS = [
+  { value: 'anthropic|claude-opus', label: 'Claude Opus', group: 'Claude' },
+  { value: 'anthropic|claude-sonnet', label: 'Claude Sonnet', group: 'Claude' },
+  { value: 'google|', label: 'GEMINI_API_KEY is not set', group: 'Gemini · not set up', disabled: true },
+]
+const kitPick = ref('')
+const kitChecks2 = reactive({ a: true, b: false })
 const BUBBLE_STATES: BubbleState[] = ['idle', 'listening', 'transcribing', 'understanding', 'thinking', 'searching', 'tools', 'artifact', 'streaming', 'completed', 'failed', 'cancelled']
 const kitBubble = reactive({ provider: 'anthropic', state: 'thinking' as BubbleState, taps: 0 })
 const kitSandbox = sandboxDoc(
@@ -147,6 +157,8 @@ const ENTRIES: Entry[] = [
   { id: 'checklist', title: 'ChecklistEditor', what: 'A task\u2019s checklist: tick, edit in place, remove; Enter in the add field adds and stays there, Enter in an item adds one below, Backspace in an empty item removes it. Stored on the task as checklist: { id, t, d }[]; the row shows 2/5.', file: 'ChecklistEditor.vue', usage: `<ChecklistEditor :model-value="t.checklist || []" @update:model-value="(v) => ws.updTask(t.id, { checklist: v })" />` },
   { id: 'branchtree', title: 'BranchTree', what: 'A repository\u2019s branches drawn as a growing tree: the default branch is the trunk, each branch a limb from where it forked (a branch made from another grows off that limb), with how far ahead and behind it is. Tap or Enter selects a leaf. buildBranchTree (branchTree.ts) works it out from each branch\u2019s recent commits; motion stops for reduced motion.', file: 'BranchTree.vue', usage: `<BranchTree :nodes="buildBranchTree(def, branches, commitsByBranch)" :selected="sel" :pending="pendingDeletes" @select="(n) => (sel = n)" />` },
   { id: 'swiperow', title: 'SwipeRow', what: 'Swipe a row sideways on touch to run an action (the todo rows\u2019 gesture, for any list): left when the finger moves left, right when it moves right. A haptic tick past the threshold; a flick commits too; away slides the row out first. A mouse never swipes, the screen edge stays with the back swipe, vertical moves scroll. Used by the notes list (left archive, right delete) and the branch list (left archive, right delete \u2192 confirmation).', file: 'SwipeRow.vue', usage: `<SwipeRow\n  :left="{ icon: 'archive', label: 'Archive', color: 'color-mix(in oklch, var(--accent) 62%, black)', away: true, run: archive }"\n  :right="{ icon: 'delete', label: 'Delete', color: 'var(--bad)', away: true, run: remove }"\n  :disabled="selecting"\n>\n  <div class="row">…</div>\n</SwipeRow>` },
+  { id: 'menuselect', title: 'MenuSelect', what: 'Pick one value: the app menu with a check on the current choice, never the browser\u2019s <select>. Options can carry an icon, a group (a heading in the menu) and be disabled with a reason. variant "field" sits in forms (the .field size); variant "chip" sits in headers and toolbars.', file: 'MenuSelect.vue', usage: `<MenuSelect v-model="projectId" label="Project" :options="[{ value: '', label: 'None' }, ...projects.map((p) => ({ value: p.id, label: p.title, icon: 'folder_special' }))]" />\n<MenuSelect v-model="model" variant="chip" label="Model" :options="models">\n  <template #lead><ProviderLogo :provider="p.provider" :size="15" /></template>\n</MenuSelect>` },
+  { id: 'checkbox', title: 'CheckBox', what: 'The app\u2019s checkbox (the rounded square of selection mode), never the browser\u2019s. The whole row toggles; put the text in the slot, or pass label when the text is elsewhere.', file: 'CheckBox.vue', usage: `<CheckBox v-model="t.keep" :label="\`Keep task \${t.title}\`" />\n<CheckBox v-model="t.remind" :disabled="!t.date">Reminder on {{ day }}</CheckBox>` },
   { id: 'aibubble', title: 'AIActivityBubble', what: 'What an AI is doing right now, in the provider\u2019s colours (Claude copper, Gemini multicolour, GPT monochrome). States come only from real stream events (sent, tool, text, done, error, stop); it never invents reasoning. Click opens the panel of those events. Fixed size (no layout shift), pauses off screen and in background tabs, still for reduced motion.', file: 'AIActivityBubble.vue', usage: `<AIActivityBubble :provider="p.provider" :state="p.activity" :label="modelName" :elapsed="'3.2 s'" @open="showActivity = true" />\n\n// states: idle listening transcribing understanding thinking searching\n//         tools artifact streaming completed failed cancelled` },
   { id: 'providerlogo', title: 'ProviderLogo', what: 'Small original marks for each AI provider (not the vendors\u2019 logos), with an accessible name. Unknown providers get a neutral ring.', file: 'ProviderLogo.vue', usage: `<ProviderLogo provider="anthropic" :size="20" />\n<ProviderLogo provider="google" label="Gemini 2.5 Pro" />` },
   { id: 'sandbox', title: 'SandboxFrame', what: 'Runs generated web content (artifacts) in public/sandbox.html inside sandbox="allow-scripts" without allow-same-origin: an opaque origin with no Astra cookies, storage, credentials or parent page, and a CSP with no network. The document arrives by postMessage. If the server does not serve /sandbox.html with its own headers yet, it says so instead of showing a blank frame.', file: 'SandboxFrame.vue', usage: `<SandboxFrame :doc="sandboxDoc(html, { full: true })" title="Counter app preview" />` },
@@ -300,6 +312,17 @@ const back = () => {
               >
                 <div class="px-3.5 py-3 text-[.9em]">{{ kitSwipe }}</div>
               </SwipeRow>
+            </div>
+            <div v-else-if="e.id === 'menuselect'" class="flex max-w-[420px] flex-col gap-3">
+              <MenuSelect v-model="kitPick" label="Project" placeholder="None" :options="[{ value: '', label: 'None', icon: 'block' }, { value: 'p1', label: 'Launch', icon: 'folder_special' }, { value: 'p2', label: 'Website', icon: 'folder_special' }]" />
+              <MenuSelect v-model="kitModel" class="self-start" variant="chip" label="Model" :options="KIT_MODELS">
+                <template #lead><ProviderLogo :provider="kitModel.split('|')[0]" :size="15" /></template>
+              </MenuSelect>
+            </div>
+            <div v-else-if="e.id === 'checkbox'" class="flex flex-col items-start gap-3">
+              <CheckBox v-model="kitChecks2.a">Keep this task</CheckBox>
+              <CheckBox v-model="kitChecks2.b">Remind me</CheckBox>
+              <CheckBox :model-value="false" disabled>Reminder (choose a day first)</CheckBox>
             </div>
             <div v-else-if="e.id === 'aibubble'" class="flex flex-col gap-3">
               <div class="flex items-center gap-3">

@@ -3,6 +3,7 @@
  * Theme designer. On desktop it is a side panel on the right with a transparent
  * scrim so the workspace behind shows every change live; on phones it is a sheet.
  */
+import MenuSelect from '@/components/ui/MenuSelect.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
@@ -215,7 +216,6 @@ const segStyle = (a: boolean) => ({
 /* ---------- auto day / night ---------- */
 const themeOpts = Object.entries(THEMES).map(([k, p]) => ({ k, l: p.name }))
 const autoNote = computed(() => (th.value.auto ? 'Now showing ' + THEMES[E.value.id].name + ' · switches at 7am and 7pm' : ''))
-const sel = (e: Event) => (e.target as HTMLSelectElement).value
 
 /* ---------- chrome ---------- */
 const anim = computed(() => {
@@ -462,18 +462,14 @@ onBeforeUnmount(() => unbind?.())
           </div>
           <template v-if="th.auto">
             <div class="grid grid-cols-2 gap-2">
-              <label class="flex flex-col gap-1 text-[.76em] text-text2">
+              <div class="flex flex-col gap-1 text-[.76em] text-text2">
                 Day
-                <select :value="th.day" class="h-[34px] rounded-lg border border-sep bg-glass-strong px-2" @change="set({ day: sel($event) })">
-                  <option v-for="o in themeOpts" :key="o.k" :value="o.k">{{ o.l }}</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-1 text-[.76em] text-text2">
+                <MenuSelect :model-value="th.day" label="Day theme" :options="themeOpts.map((o) => ({ value: o.k, label: o.l }))" @update:model-value="(v) => set({ day: v })" />
+              </div>
+              <div class="flex flex-col gap-1 text-[.76em] text-text2">
                 Night
-                <select :value="th.night" class="h-[34px] rounded-lg border border-sep bg-glass-strong px-2" @change="set({ night: sel($event) })">
-                  <option v-for="o in themeOpts" :key="o.k" :value="o.k">{{ o.l }}</option>
-                </select>
-              </label>
+                <MenuSelect :model-value="th.night" label="Night theme" :options="themeOpts.map((o) => ({ value: o.k, label: o.l }))" @update:model-value="(v) => set({ night: v })" />
+              </div>
             </div>
             <span class="text-[.76em] text-text3">{{ autoNote }}</span>
           </template>

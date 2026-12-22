@@ -7,6 +7,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AIActivityBubble from '@/components/ui/AIActivityBubble.vue'
 import ProviderLogo from '@/components/ui/ProviderLogo.vue'
+import MenuSelect, { type SelectOption } from '@/components/ui/MenuSelect.vue'
 import ChatMessage from './ChatMessage.vue'
 import ActivityPanel from './ActivityPanel.vue'
 import { useChat, type Panel, type UiMessage } from './store'
@@ -32,18 +33,17 @@ watch(
 )
 
 /* model picker: configured providers' models; others listed, disabled, with the reason */
-const options = computed(() =>
-  (chat.providers?.providers ?? []).map((pr) => ({
-    id: pr.id as ProviderId,
-    name: pr.name,
-    configured: pr.configured,
-    reason: pr.reason,
-    models: pr.models,
-  })),
+const options = computed<SelectOption[]>(() =>
+  (chat.providers?.providers ?? []).flatMap((pr) => {
+    const group = pr.configured ? pr.name : `${pr.name} · not set up`
+    const rows: SelectOption[] = pr.models.map((m) => ({ value: `${pr.id}|${m.id}`, label: m.name, group, disabled: !pr.configured }))
+    if (!pr.configured || !pr.models.length) rows.push({ value: `${pr.id}|`, label: pr.reason || 'Not available on this Aureon server', group, disabled: true })
+    return rows
+  }),
 )
 const value = computed(() => `${props.p.provider}|${props.p.model ?? ''}`)
-function pick(e: Event) {
-  const [prov, model] = (e.target as HTMLSelectElement).value.split('|')
+function pick(v: string) {
+  const [prov, model] = v.split('|')
   chat.choose(props.p, prov as ProviderId, model)
 }
 const pickerOn = computed(() => !!chat.providers?.discovered && !props.p.busy)
@@ -91,20 +91,21 @@ onBeforeUnmount(() => {
     <header class="cph">
       <AIActivityBubble :provider="p.provider" :state="p.activity" :size="compare ? 38 : 36" :label="label" :elapsed="elapsed" @open="showAct = !showAct" />
       <div class="flex min-w-0 flex-1 flex-col">
-        <label v-if="pickerOn" class="pick">
-          <ProviderLogo :provider="p.provider" :size="15" />
-          <select :value="value" :aria-label="compare ? `Model for panel ${side === 'a' ? 'A' : 'B'}` : 'Model'" @change="pick">
-            <optgroup v-for="o in options" :key="o.id" :label="o.configured ? o.name : `${o.name} · not set up`">
-              <option v-for="m in o.models" :key="m.id" :value="`${o.id}|${m.id}`" :disabled="!o.configured">{{ m.name }}</option>
-              <option v-if="!o.configured || !o.models.length" disabled :value="`${o.id}|`">{{ o.reason || 'Not available on this Aureon server' }}</option>
-            </optgroup>
-          </select>
-          <span class="ms text-[16px] text-text3" aria-hidden="true">expand_more</span>
-        </label>
+        <MenuSelect
+          v-if="pickerOn"
+          class="self-start"
+          variant="chip"
+          :model-value="value"
+          :options="options"
+          :label="compare ? `Model for panel ${side === 'a' ? 'A' : 'B'}` : 'Model'"
+          @update:model-value="pick"
+        >
+          <template #lead><ProviderLogo :provider="p.provider" :size="15" /></template>
+        </MenuSelect>
         <span v-else class="flex min-w-0 items-center gap-1.5 text-[.86em] font-[600]"><ProviderLogo :provider="p.provider" :size="15" /><span class="truncate">{{ label }}</span></span>
         <span class="truncate text-[.72em] text-text3" aria-live="polite">{{ p.busy ? (p.activity === 'streaming' ? 'Writing…' : p.activity === 'tools' ? 'Using tools…' : 'Thinking…') + (elapsed ? ' ' + elapsed : '') : chat.providers && !chat.providers.discovered ? 'Model set on the Aureon server' : compare ? 'Tools off in Compare' : '' }}</span>
       </div>
-      <button v-if="p.busy" class="stop" :aria-label="`Stop ${label}`" @click="chat.stop(p)"><span class="ms text-[18px]">stop</span>Stop</button>
+      <button v-if="p.busy" class="btn btn-quiet flex-none" :aria-label="`Stop ${label}`" @click="chat.stop(p)"><span class="ms text-[18px]">stop</span>Stop</button>
     </header>
     <ActivityPanel v-if="showAct" :p="p" :label="label" @close="showAct = false" />
 
@@ -157,45 +158,6 @@ onBeforeUnmount(() => {
   gap: 10px;
   padding: 6px 12px;
   border-bottom: 1px solid var(--sep);
-}
-.pick {
-  position: relative;
-  display: inline-flex;
-  max-width: 100%;
-  align-items: center;
-  gap: 6px;
-  align-self: flex-start;
-  border-radius: 8px;
-  font-size: 0.86em;
-  font-weight: 600;
-}
-.pick select {
-  min-width: 0;
-  max-width: 220px;
-  appearance: none;
-  padding: 2px 18px 2px 0;
-  margin-right: -18px;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-.stop {
-  display: inline-flex;
-  height: 32px;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  padding: 0 12px 0 8px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--fill);
-  color: var(--text);
-  font-size: 0.82em;
-  font-weight: 650;
-  cursor: pointer;
 }
 .thread {
   display: flex;

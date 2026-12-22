@@ -38,6 +38,7 @@ a{color:var(--accent)} a:hover{opacity:.8}
   /* Flat icon button that sits inside a glass container. */
   .icon-btn{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--text2);transition:transform .15s, background .15s, color .15s}
   .icon-btn:hover{background:var(--hover);color:var(--text)}
+  .icon-btn:disabled{opacity:.4;cursor:default;background:transparent}
   .icon-btn:active{transform:scale(.92)}
   .btn{height:40px;padding:0 16px;border-radius:20px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;cursor:pointer;transition:transform .15s, opacity .15s, background .15s}
   .btn:active{transform:scale(.97)}
@@ -49,6 +50,7 @@ a{color:var(--accent)} a:hover{opacity:.8}
   .field{height:42px;width:100%;padding:0 12px;border-radius:var(--r3);border:1px solid var(--sep);background:var(--fill);transition:border-color .15s, background .15s}
   .field:focus{border-color:var(--accent);background:transparent}
   .chip{height:28px;padding:0 10px;border-radius:14px;display:inline-flex;align-items:center;gap:5px;font-size:.82em;font-weight:600;border:0;cursor:pointer;background:var(--fill);color:var(--text2)}
+  .chip:disabled{opacity:.5;cursor:default}
   .label{font-size:.78em;font-weight:600;color:var(--text2)}
 }
 

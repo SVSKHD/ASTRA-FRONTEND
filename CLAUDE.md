@@ -78,3 +78,10 @@ Architecture in ARCHITECTURE.md, contract in `docs/ai-workspace-api.md`.
   Tailwind's "right side only, 4px" and squares the right corners.
 - Polish on top of the existing design; don't restyle it. Prototype-only text (hints for the
   mock adapter) never shows in production.
+- **Every form element is the app's own, non-negotiable.** No `<select>` (use `MenuSelect`), no
+  native checkbox or radio (use `CheckBox`, `SegmentedControl`), no `window.prompt` / `confirm`
+  (inline edit, `MiniDialog`). Buttons, fields and chips use the global classes in
+  `styles/main.css` (`.btn .btn-primary .btn-quiet .btn-danger`, `.icon-btn`, `.field`, `.chip`,
+  `.label`); never redefine those names in a scoped style. Dialogs are `GlassDialog` /
+  `MiniDialog` through `DialogHost`, never a hand-made overlay. Cosmetic changes must match the
+  rest of Spasta exactly.

@@ -112,20 +112,20 @@ const SUGGEST_ICON: Record<string, string> = { task: 'add_task', todo: 'check_bo
     <!-- user -->
     <template v-if="m.role === 'user'">
       <div v-if="m.context?.length || m.attachments?.length" class="flex flex-wrap justify-end gap-1">
-        <span v-for="c in m.context" :key="'c' + c" class="chip"><span class="ms text-[13px]">link</span>{{ c }}</span>
-        <span v-for="a in m.attachments" :key="a.id" class="chip"><span class="ms text-[13px]">{{ a.kind === 'image' ? 'image' : a.kind === 'pdf' ? 'picture_as_pdf' : 'table' }}</span>{{ a.name }}</span>
+        <span v-for="c in m.context" :key="'c' + c" class="chip cursor-default"><span class="ms text-[14px]">link</span>{{ c }}</span>
+        <span v-for="a in m.attachments" :key="a.id" class="chip cursor-default"><span class="ms text-[14px]">{{ a.kind === 'image' ? 'image' : a.kind === 'pdf' ? 'picture_as_pdf' : 'table' }}</span>{{ a.name }}</span>
       </div>
       <div v-if="!editing" class="ubox">{{ m.content }}</div>
       <form v-else class="ubox editing" @submit.prevent="saveEdit">
         <textarea ref="editBox" v-model="draft" rows="3" aria-label="Edit your message" class="w-full resize-y border-0 bg-transparent text-inherit outline-none" @keydown.enter.exact.prevent="saveEdit" @keydown.esc="editing = false" />
         <div class="flex justify-end gap-2">
-          <button type="button" class="act" @click="editing = false">Cancel</button>
-          <button type="submit" class="act strong">Send in a new branch</button>
+          <button type="button" class="btn btn-quiet" @click="editing = false">Cancel</button>
+          <button type="submit" class="btn btn-primary">Send in a new branch</button>
         </div>
       </form>
       <div v-if="!editing" class="tools right">
-        <button class="ib" aria-label="Copy message" data-tip="Copy" @click="copy"><span class="ms">content_copy</span></button>
-        <button v-if="canFork" class="ib" aria-label="Edit message" data-tip="Edit (new branch)" @click="startEdit"><span class="ms">edit</span></button>
+        <button class="icon-btn" aria-label="Copy message" data-tip="Copy" @click="copy"><span class="ms text-[19px]">content_copy</span></button>
+        <button v-if="canFork" class="icon-btn" aria-label="Edit message" data-tip="Edit (new branch)" @click="startEdit"><span class="ms text-[19px]">edit</span></button>
       </div>
     </template>
 
@@ -152,7 +152,7 @@ const SUGGEST_ICON: Record<string, string> = { task: 'add_task', todo: 'check_bo
 
       <div v-if="m.status === 'error'" role="alert" class="err">
         <span class="ms text-[17px]">error</span><span class="flex-1">{{ m.error }}</span>
-        <button class="act strong" @click="emit('retry')">Retry</button>
+        <button class="btn btn-primary" @click="emit('retry')">Retry</button>
       </div>
       <div v-else-if="m.status === 'cancelled'" class="note">
         <span class="ms text-[15px]">stop_circle</span>{{ m.detached ? 'Stopped on screen · this Aureon can’t cancel yet, so it may still finish and save the answer' : 'Stopped · the partial answer was saved' }}
@@ -162,11 +162,11 @@ const SUGGEST_ICON: Record<string, string> = { task: 'add_task', todo: 'check_bo
         <span class="meta">{{ modelLabel }}<template v-if="usage"> · {{ usage }}</template></span>
         <span class="flex-1" />
         <template v-if="m.content">
-          <button class="ib" aria-label="Copy answer" data-tip="Copy" @click="copy"><span class="ms">content_copy</span></button>
-          <button v-if="canFork" class="ib" aria-label="Regenerate answer" data-tip="Regenerate (new branch)" @click="emit('regenerate')"><span class="ms">refresh</span></button>
-          <button v-if="canFork && m.id != null" class="ib" aria-label="Branch from here" data-tip="Branch from here" @click="emit('branch')"><span class="ms">call_split</span></button>
-          <button class="ib" aria-label="Save answer as a note" data-tip="Save as note" @click="emit('note')"><span class="ms">note_add</span></button>
-          <button class="ib" aria-label="Make tasks and notes from this answer" data-tip="Make tasks & notes" @click="emit('extract')"><span class="ms">add_task</span></button>
+          <button class="icon-btn" aria-label="Copy answer" data-tip="Copy" @click="copy"><span class="ms text-[19px]">content_copy</span></button>
+          <button v-if="canFork" class="icon-btn" aria-label="Regenerate answer" data-tip="Regenerate (new branch)" @click="emit('regenerate')"><span class="ms text-[19px]">refresh</span></button>
+          <button v-if="canFork && m.id != null" class="icon-btn" aria-label="Branch from here" data-tip="Branch from here" @click="emit('branch')"><span class="ms text-[19px]">call_split</span></button>
+          <button class="icon-btn" aria-label="Save answer as a note" data-tip="Save as note" @click="emit('note')"><span class="ms text-[19px]">note_add</span></button>
+          <button class="icon-btn" aria-label="Make tasks and notes from this answer" data-tip="Make tasks & notes" @click="emit('extract')"><span class="ms text-[19px]">add_task</span></button>
         </template>
       </div>
     </template>
@@ -197,20 +197,6 @@ const SUGGEST_ICON: Record<string, string> = { task: 'add_task', todo: 'check_bo
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  max-width: 220px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: var(--fill);
-  color: var(--text2);
-  font-size: 0.74em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .abody {
   min-width: 0;
@@ -255,40 +241,6 @@ const SUGGEST_ICON: Record<string, string> = { task: 'add_task', todo: 'check_bo
   color: var(--text3);
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.ib {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  place-items: center;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text3);
-  cursor: pointer;
-}
-.ib .ms {
-  font-size: 17px;
-}
-.ib:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-.act {
-  height: 30px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 15px;
-  background: var(--fill);
-  color: var(--text);
-  font-size: 0.82em;
-  font-weight: 600;
-  cursor: pointer;
-}
-.act.strong {
-  background: var(--accent);
-  color: var(--on-accent);
 }
 .sugg {
   display: flex;

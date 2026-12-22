@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Settings: calendar overlays, Bubbles/AI models, voice, trading, notifications, integrations, cards, preview states. */
+import MenuSelect from '@/components/ui/MenuSelect.vue'
 import { useTodo } from '@/features/todo/store'
 import { useMockAdapters } from '@/api/client'
 import { useAureon } from '@/stores/aureon'
@@ -204,7 +205,7 @@ const groups = computed<Group[]>(() => {
 })
 
 const sub = (r: Row) => ('sub' in r ? r.sub : '') || ''
-const val = (e: Event) => (e.target as HTMLInputElement | HTMLSelectElement).value
+const val = (e: Event) => (e.target as HTMLInputElement).value
 
 /** `section` scrolls that group into view (e.g. 'trading' from the Trading dialog). */
 const body = ref<HTMLElement | null>(null)
@@ -256,15 +257,15 @@ onMounted(async () => {
                 {{ o.l }}
               </button>
             </div>
-            <select
+            <MenuSelect
               v-else-if="r.kind === 'select'"
-              :value="r.value"
-              :aria-label="r.label"
-              class="h-[34px] max-w-[230px] rounded-lg border border-sep bg-glass-strong px-2.5 text-[.84em]"
-              @change="r.set(val($event))"
-            >
-              <option v-for="[v, l] in r.opts" :key="v" :value="v">{{ l }}</option>
-            </select>
+              class="max-w-[230px]"
+              variant="chip"
+              :model-value="r.value"
+              :label="r.label"
+              :options="r.opts.map(([v, l]) => ({ value: v, label: l }))"
+              @update:model-value="r.set"
+            />
             <input
               v-else-if="r.kind === 'text'"
               :value="r.value"
