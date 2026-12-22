@@ -55,7 +55,7 @@ const viewOpts: { k: 'active' | 'all'; l: string }[] = [
       </div>
 
       <template v-else>
-        <div class="mb-3 flex gap-1.5 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Clients">
+        <div class="mb-3 flex gap-1.5 overflow-x-auto [scrollbar-width:none]" v-roving role="tablist" aria-label="Clients">
           <button
             v-for="c in st.clients"
             :key="c.id"

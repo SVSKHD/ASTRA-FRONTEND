@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import { installFeatures } from './features'
 import { vWriting } from './features/writing-assistant/directive'
+import { vRoving } from './interaction/roving'
 import { useAuth } from './stores/auth'
 import { useAureon } from './stores/aureon'
 import { useWorkspaceSync } from './stores/workspaceSync'
@@ -15,6 +16,7 @@ const app = createApp(App)
 app.use(createPinia())
 // writing assistant: editors opt in one by one with v-writing (never attached globally)
 app.directive('writing', vWriting)
+app.directive('roving', vRoving)
 installFeatures()
 // Aureon mode: restore the cookie session and start live sync once signed in (no-ops with mock adapters)
 useAureon()
