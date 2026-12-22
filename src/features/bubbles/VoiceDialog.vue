@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MenuSelect from '@/components/ui/MenuSelect.vue'
 import { useMockAdapters } from '@/api/client'
 /**
  * Expanded voice conversation with Bubbles: connection chip, stage, transcript,
@@ -161,9 +162,7 @@ const isMock = useMockAdapters()
           <div class="flex flex-col overflow-hidden rounded-r2 bg-fill">
             <div class="vrow">
               <span class="vlabel"><span class="text-[.88em]">Voice</span></span>
-              <select v-model="b.vs.voice" aria-label="Voice" class="h-8 rounded-lg border border-sep bg-glass-strong px-2 text-[.84em]">
-                <option v-for="x in ['Aria · warm', 'Kiran · calm', 'Meera · bright']" :key="x" :value="x">{{ x }}</option>
-              </select>
+              <MenuSelect v-model="b.vs.voice" variant="chip" label="Voice" :options="['Aria · warm', 'Kiran · calm', 'Meera · bright'].map((x) => ({ value: x, label: x }))" />
             </div>
             <div class="vrow">
               <span class="vlabel"><span class="text-[.88em]">Speaking speed</span></span>

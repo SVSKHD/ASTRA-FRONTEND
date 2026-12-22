@@ -4,11 +4,15 @@
  * sent (with the next message, shown as chips), nothing else leaves the browser.
  */
 import { computed, ref } from 'vue'
+import GlassDialog from '@/components/ui/GlassDialog.vue'
+import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import CheckBox from '@/components/ui/CheckBox.vue'
+import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
 import { NT } from '@/features/notes/markdown'
 import { useChat, type ContextItem } from './store'
 
-const emit = defineEmits<{ close: [] }>()
+const ui = useUi()
 const ws = useWorkspace()
 const chat = useChat()
 const q = ref('')
@@ -41,7 +45,8 @@ const rows = computed(() => {
       : tab.value === 'note'
         ? ws.notes.filter((n) => !n.archived).map((n) => ({ id: n.id, label: n.title || 'Untitled note', sub: NT(n).slice(0, 60) }))
         : ws.projects.map((p) => ({ id: p.id, label: p.title, sub: `${p.taskIds.length} tasks · ${p.noteIds.length} notes` }))
-  return src.filter((r) => !s || r.label.toLowerCase().includes(s)).slice(0, 200)
+  const icon = tab.value === 'task' ? 'task_alt' : tab.value === 'note' ? 'sticky_note_2' : 'folder_special'
+  return src.filter((r) => !s || r.label.toLowerCase().includes(s)).slice(0, 200).map((r) => ({ ...r, icon }))
 })
 const key = (kind: string, id: string) => kind + ':' + id
 function toggle(id: string) {
@@ -59,117 +64,70 @@ function done() {
     if (label) items.push({ key: k, kind, id, label, body: body(kind, id) })
   }
   chat.context = items
-  emit('close')
+  ui.close('aiContext')
 }
 </script>
 
 <template>
-  <div class="scrim" @click.self="emit('close')">
-    <section class="cpk glass-strong" role="dialog" aria-label="Share context" @keydown.esc="emit('close')">
-      <header class="flex items-center gap-2">
-        <span class="flex-1 font-[650]">Share with the AI</span>
-        <button class="x" aria-label="Close" @click="emit('close')"><span class="ms text-[19px]">close</span></button>
-      </header>
-      <p class="m-0 text-[.8em] leading-snug text-text3">Only what you tick is sent, with your next message.</p>
-      <div class="flex gap-1" role="tablist">
-        <button v-for="t in (['task', 'note', 'project'] as const)" :key="t" role="tab" :aria-selected="tab === t" class="tb" :class="{ on: tab === t }" @click="tab = t">{{ t === 'task' ? 'Tasks' : t === 'note' ? 'Notes' : 'Projects' }}</button>
-      </div>
-      <input v-model="q" type="search" aria-label="Find" placeholder="Find" autocomplete="off" data-1p-ignore data-form-type="other" class="h-9 rounded-xl border-0 bg-fill px-3 text-[.9em] outline-none" />
-      <ul class="m-0 flex min-h-0 flex-1 list-none flex-col overflow-y-auto p-0">
-        <li v-for="r in rows" :key="r.id">
-          <label class="pr">
-            <input type="checkbox" :checked="picked.has(key(tab, r.id))" @change="toggle(r.id)" />
+  <GlassDialog name="aiContext" label="Share with the AI" icon="link" subtitle="Only what you tick is sent, with your next message" size="M" tall body-class="flex flex-col gap-2.5 px-4 pb-4 pt-3">
+    <SegmentedControl
+      v-model="tab"
+      label="Kind"
+      :options="[
+        { k: 'task', l: 'Tasks' },
+        { k: 'note', l: 'Notes' },
+        { k: 'project', l: 'Projects' },
+      ]"
+    />
+    <label class="flex h-10 flex-none items-center gap-2 rounded-xl bg-fill px-3">
+      <span class="ms text-[19px] text-text3">search</span>
+      <input
+        v-model="q"
+        type="search"
+        autocomplete="off"
+        data-1p-ignore
+        data-lpignore="true"
+        data-form-type="other"
+        aria-label="Find"
+        :placeholder="tab === 'task' ? 'Search tasks' : tab === 'note' ? 'Search notes' : 'Search projects'"
+        class="min-w-0 flex-1 border-0 bg-transparent"
+      />
+    </label>
+    <div v-if="!rows.length" class="px-4 py-10 text-center text-[.9em] text-text3">{{ q ? 'Nothing matches' : 'Nothing here yet' }}</div>
+    <ul v-else class="m-0 flex list-none flex-col p-0">
+      <li v-for="r in rows" :key="r.id">
+        <CheckBox class="pk-row" :model-value="picked.has(key(tab, r.id))" @update:model-value="toggle(r.id)">
+          <span class="flex min-w-0 items-center gap-2.5">
+            <span class="ms flex-none text-[18px] text-text3">{{ r.icon }}</span>
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="truncate">{{ r.label }}</span>
-              <span v-if="r.sub" class="truncate text-[.8em] text-text3">{{ r.sub }}</span>
+              <span v-if="r.sub" class="truncate text-[.76em] text-text3">{{ r.sub }}</span>
             </span>
-          </label>
-        </li>
-        <li v-if="!rows.length" class="py-6 text-center text-[.84em] text-text3">Nothing here</li>
-      </ul>
-      <footer class="flex items-center gap-2">
-        <span class="flex-1 text-[.8em] text-text3">{{ picked.size }} selected</span>
-        <button class="btn" @click="emit('close')">Cancel</button>
-        <button class="btn strong" @click="done">Share</button>
-      </footer>
-    </section>
-  </div>
+          </span>
+        </CheckBox>
+      </li>
+    </ul>
+    <template #footer="{ close }">
+      <span class="text-[.84em] text-text2">{{ picked.size ? picked.size + ' selected' : '' }}</span>
+      <div class="flex gap-2">
+        <button class="btn btn-quiet" @click="close">Cancel</button>
+        <button class="btn btn-primary" @click="done">Share</button>
+      </div>
+    </template>
+  </GlassDialog>
 </template>
 
 <style scoped>
-.scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: color-mix(in oklch, var(--bg) 40%, transparent);
-}
-.cpk {
+.pk-row {
   display: flex;
-  width: min(440px, 100%);
-  height: min(560px, 100%);
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: var(--r1);
-  box-shadow: var(--edge), var(--shadow);
-  background: var(--spec), linear-gradient(var(--glass-strong), var(--glass-strong)), var(--bg);
-}
-.tb {
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--fill);
-  color: var(--text2);
-  font-size: 0.84em;
-  font-weight: 600;
-  cursor: pointer;
-}
-.tb.on {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.pr {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 6px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--sep);
-  font-size: 0.9em;
-  cursor: pointer;
 }
-.pr input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
-}
-.x {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text2);
-  cursor: pointer;
-}
-.btn {
-  height: 36px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--fill);
-  color: var(--text);
-  font-weight: 600;
-  cursor: pointer;
-}
-.btn.strong {
-  background: var(--accent);
-  color: var(--on-accent);
+@media (pointer: coarse) {
+  input {
+    font-size: 16px;
+  }
 }
 </style>

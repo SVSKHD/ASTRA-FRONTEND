@@ -58,14 +58,14 @@ const placeholder = computed(() => (!chat.available ? 'AI chat needs Aureon (the
 </script>
 
 <template>
-  <form class="cc glass-strong" :class="{ off: !chat.available }" aria-label="Message composer" @submit.prevent="go" @dragover.prevent @drop.prevent="onDrop">
+  <form class="cc glass" :class="{ off: !chat.available }" aria-label="Message composer" @submit.prevent="go" @dragover.prevent @drop.prevent="onDrop">
     <div v-if="chat.context.length || chat.attachments.length" class="chips">
-      <span v-for="c in chat.context" :key="c.key" class="chip">
+      <span v-for="c in chat.context" :key="c.key" class="chip att">
         <span class="ms text-[14px]">{{ c.kind === 'project' ? 'folder_special' : c.kind === 'task' ? 'task_alt' : 'sticky_note_2' }}</span>
         <span class="truncate">{{ c.label }}</span>
         <button type="button" class="cx" :aria-label="`Stop sharing ${c.label}`" @click="chat.context = chat.context.filter((x) => x.key !== c.key)"><span class="ms text-[14px]">close</span></button>
       </span>
-      <span v-for="a in chat.attachments" :key="a.key" class="chip" :class="{ bad: a.error }" :title="a.error || undefined">
+      <span v-for="a in chat.attachments" :key="a.key" class="chip att" :class="{ bad: a.error }" :title="a.error || undefined">
         <img v-if="a.previewUrl" :src="a.previewUrl" alt="" class="h-5 w-5 rounded object-cover" />
         <span v-else class="ms text-[14px]">{{ a.kind === 'pdf' ? 'picture_as_pdf' : 'table' }}</span>
         <span class="truncate">{{ a.name }}</span>
@@ -76,9 +76,9 @@ const placeholder = computed(() => (!chat.available ? 'AI chat needs Aureon (the
     </div>
     <div class="row">
       <div class="flex flex-none items-center">
-        <button type="button" class="ib" :disabled="!chat.available" aria-label="Attach images, PDFs or spreadsheets" data-tip="Attach" @click="file?.click()"><span class="ms">attach_file</span></button>
-        <button type="button" class="ib" :disabled="!chat.available" aria-label="Share tasks, notes or projects as context" data-tip="Share context" @click="emit('context')"><span class="ms">add_link</span></button>
-        <button v-if="props.voice" type="button" class="ib" :disabled="!chat.available" aria-label="Dictate or record" data-tip="Voice" @click="emit('voice')"><span class="ms">mic</span></button>
+        <button type="button" class="icon-btn" :disabled="!chat.available" aria-label="Attach images, PDFs or spreadsheets" data-tip="Attach" @click="file?.click()"><span class="ms text-[20px]">attach_file</span></button>
+        <button type="button" class="icon-btn" :disabled="!chat.available" aria-label="Share tasks, notes or projects as context" data-tip="Share context" @click="emit('context')"><span class="ms text-[20px]">add_link</span></button>
+        <button v-if="props.voice" type="button" class="icon-btn" :disabled="!chat.available" aria-label="Dictate or record" data-tip="Voice" @click="emit('voice')"><span class="ms text-[20px]">mic</span></button>
       </div>
       <textarea
         ref="box"
@@ -93,72 +93,57 @@ const placeholder = computed(() => (!chat.available ? 'AI chat needs Aureon (the
         @keydown="onKey"
         @paste="onPaste"
       />
-      <button v-if="chat.busy && chat.mode === 'single'" type="button" class="send stop" aria-label="Stop" @click="chat.stop(chat.panels[0])"><span class="ms">stop</span></button>
-      <button v-else type="submit" class="send" :disabled="!canSend" :aria-label="chat.mode === 'compare' ? 'Send to both' : 'Send'"><span class="ms">arrow_upward</span></button>
+      <button v-if="chat.busy && chat.mode === 'single'" type="button" class="icon-btn send stop" aria-label="Stop" @click="chat.stop(chat.panels[0])"><span class="ms text-[20px]">stop</span></button>
+      <button v-else type="submit" class="icon-btn send" :disabled="!canSend" :aria-label="chat.mode === 'compare' ? 'Send to both' : 'Send'"><span class="ms text-[20px]">arrow_upward</span></button>
     </div>
     <input ref="file" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.csv,.tsv,.xlsx" class="hidden" @change="(e) => { chat.attach((e.target as HTMLInputElement).files!); (e.target as HTMLInputElement).value = '' }" />
   </form>
 </template>
 
 <style scoped>
+/* the same bar as the app's command bar (CommandBar.vue): .glass, 46px, radius 23px, 34px icon buttons */
 .cc {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin: 0 auto;
   width: min(100%, 820px);
-  padding: 6px;
-  border-radius: 24px;
-  box-shadow: var(--edge), var(--shadow);
-  background: var(--spec), linear-gradient(var(--glass-strong), var(--glass-strong)), var(--bg);
+  padding: 6px 8px 6px 8px;
+  border-radius: 23px;
 }
 .cc.off {
   opacity: 0.7;
 }
 .row {
   display: flex;
+  min-height: 34px;
   align-items: flex-end;
-  gap: 4px;
+  gap: 2px;
 }
 .ta {
-  min-height: 40px;
+  min-height: 34px;
   max-height: 220px;
   flex: 1;
   resize: none;
-  padding: 9px 4px;
+  padding: 6px 6px;
   border: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
+  font-size: 0.95em;
   line-height: 1.45;
   outline: none;
-}
-.ib,
-.send {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text2);
-  cursor: pointer;
-}
-.ib:hover:not(:disabled) {
-  background: var(--hover);
-}
-.ib:disabled,
-.send:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 .send {
   background: var(--accent);
   color: var(--on-accent);
 }
-.send.stop {
+.send:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.send.stop,
+.send.stop:hover {
   background: var(--text);
   color: var(--bg);
 }
@@ -166,24 +151,21 @@ const placeholder = computed(() => (!chat.available ? 'AI chat needs Aureon (the
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  padding: 2px 4px 0;
+  padding: 2px 2px 0;
 }
-.chip {
+/* global .chip, plus an upload bar and a remove button */
+.att {
   position: relative;
-  display: inline-flex;
   max-width: 260px;
-  align-items: center;
-  gap: 5px;
   overflow: hidden;
-  padding: 3px 4px 3px 8px;
-  border-radius: 12px;
-  background: var(--fill);
-  font-size: 0.78em;
+  padding-right: 4px;
+  color: var(--text);
+  cursor: default;
 }
-.chip.bad {
+.att.bad {
   color: var(--bad);
 }
-.chip .bar {
+.att .bar {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -204,5 +186,10 @@ const placeholder = computed(() => (!chat.available ? 'AI chat needs Aureon (the
   background: transparent;
   color: var(--text3);
   cursor: pointer;
+}
+@media (pointer: coarse) {
+  .ta {
+    font-size: 16px;
+  }
 }
 </style>

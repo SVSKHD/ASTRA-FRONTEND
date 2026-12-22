@@ -21,6 +21,8 @@ export type DialogName =
   | 'theme' | 'settings' | 'search'
   // bubbles
   | 'ai' | 'voice'
+  // AI workspace (Chat tab)
+  | 'aiContext' | 'aiVoice' | 'aiExtract' | 'aiChatDel'
   // v4
   | 'acct' | 'mail' | 'inbox' | 'sync' | 'orch' | 'syncLog'
 
@@ -44,6 +46,8 @@ export interface MenuItem {
   danger?: boolean
   disabled?: boolean
   sep?: boolean
+  /** a small group heading (not clickable), e.g. a provider above its models */
+  head?: string
   run?: () => void
 }
 interface MenuState {

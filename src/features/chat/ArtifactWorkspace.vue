@@ -13,6 +13,7 @@ import { copyText } from '@/lib/clipboard'
 import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
 import { useNotes } from '@/features/notes/store'
+import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import SheetGrip from '@/components/ui/SheetGrip.vue'
 import SandboxFrame from '@/components/ui/SandboxFrame.vue'
 import { useSheetDrag } from '@/interaction/sheetDrag'
@@ -269,7 +270,7 @@ const r = computed(() => rendererFor(kind.value))
             v-if="naming !== null"
             ref="nameInput"
             v-model="naming"
-            class="ttl nm"
+            class="field !h-8 font-[650]"
             aria-label="Artifact name"
             maxlength="200"
             @keydown.enter.prevent="rename"
@@ -281,20 +282,25 @@ const r = computed(() => rendererFor(kind.value))
             {{ r.label }}<template v-if="streaming"> · being written…</template><template v-else-if="savedId"> · version {{ viewing ?? current }}{{ viewing != null && viewing !== current ? ` of ${current}` : '' }}</template><template v-if="status"> · {{ status }}</template>
           </span>
         </div>
-        <button v-if="!ui.mobile" class="ib" :aria-label="chatUi.fullscreen ? 'Exit full screen' : 'Full screen'" :data-tip="chatUi.fullscreen ? 'Exit full screen' : 'Full screen'" @click="chatUi.fullscreen = !chatUi.fullscreen"><span class="ms">{{ chatUi.fullscreen ? 'close_fullscreen' : 'open_in_full' }}</span></button>
-        <button class="ib" aria-label="Close artifact" @click="chatUi.closeArtifact()"><span class="ms">close</span></button>
+        <button v-if="!ui.mobile" class="icon-btn" :aria-label="chatUi.fullscreen ? 'Exit full screen' : 'Full screen'" :data-tip="chatUi.fullscreen ? 'Exit full screen' : 'Full screen'" @click="chatUi.fullscreen = !chatUi.fullscreen"><span class="ms text-[20px]">{{ chatUi.fullscreen ? 'close_fullscreen' : 'open_in_full' }}</span></button>
+        <button class="icon-btn" aria-label="Close artifact" @click="chatUi.closeArtifact()"><span class="ms text-[20px]">close</span></button>
       </header>
 
       <div class="bar">
-        <div class="seg" role="tablist" aria-label="View">
-          <button role="tab" :aria-selected="tab === 'preview'" :class="{ on: tab === 'preview' }" @click="tab = 'preview'">Preview</button>
-          <button role="tab" :aria-selected="tab === 'source'" :class="{ on: tab === 'source' }" @click="tab = 'source'">Source</button>
-        </div>
+        <SegmentedControl
+          v-model="tab"
+          label="View"
+          small
+          :options="[
+            { k: 'preview', l: 'Preview' },
+            { k: 'source', l: 'Source' },
+          ]"
+        />
         <span class="flex-1" />
-        <button class="ib" aria-label="Copy" data-tip="Copy" @click="copy"><span class="ms">content_copy</span></button>
-        <button class="ib" aria-label="Download" data-tip="Download" @click="download"><span class="ms">download</span></button>
-        <button class="ib" aria-label="Save as note" data-tip="Save as note" @click="saveNote"><span class="ms">note_add</span></button>
-        <button class="ib" aria-label="Link to a project or task" data-tip="Link to a project or task" @click="linkMenu"><span class="ms">link</span></button>
+        <button class="icon-btn" aria-label="Copy" data-tip="Copy" @click="copy"><span class="ms text-[20px]">content_copy</span></button>
+        <button class="icon-btn" aria-label="Download" data-tip="Download" @click="download"><span class="ms text-[20px]">download</span></button>
+        <button class="icon-btn" aria-label="Save as note" data-tip="Save as note" @click="saveNote"><span class="ms text-[20px]">note_add</span></button>
+        <button class="icon-btn" aria-label="Link to a project or task" data-tip="Link to a project or task" @click="linkMenu"><span class="ms text-[20px]">link</span></button>
       </div>
 
       <div v-if="tab === 'preview'" class="pv">
@@ -318,32 +324,32 @@ const r = computed(() => rendererFor(kind.value))
       <div v-if="update" class="upd" role="status">
         <span class="ms text-[18px] text-accent">auto_awesome</span>
         <span class="flex-1">The AI wrote an updated version.</span>
-        <button class="pill" @click="awaitingUpdate = null">Dismiss</button>
-        <button class="pill strong" @click="applyUpdate">Save as new version</button>
+        <button class="btn btn-quiet" @click="awaitingUpdate = null">Dismiss</button>
+        <button class="btn btn-primary" @click="applyUpdate">Save as new version</button>
       </div>
 
       <footer class="awf">
         <template v-if="!streaming">
           <template v-if="draft == null">
-            <button class="pill" @click="edit"><span class="ms text-[16px]">edit</span>Edit</button>
+            <button class="btn btn-quiet" @click="edit"><span class="ms text-[18px]">edit</span>Edit</button>
           </template>
           <template v-else>
-            <button class="pill" @click="draft = null">Discard</button>
-            <button class="pill strong" :disabled="!dirty" @click="saveVersion">Save version</button>
+            <button class="btn btn-quiet" @click="draft = null">Discard</button>
+            <button class="btn btn-primary" :disabled="!dirty" @click="saveVersion">Save version</button>
           </template>
           <details v-if="versions.length > 1" class="vers">
-            <summary class="pill"><span class="ms text-[16px]">history</span>Versions ({{ versions.length }})</summary>
+            <summary class="btn btn-quiet"><span class="ms text-[18px]">history</span>Versions ({{ versions.length }})</summary>
             <ol class="vlist">
               <li v-for="v in [...versions].reverse()" :key="v.version">
                 <button class="vrow" :class="{ on: (viewing ?? current) === v.version }" @click="view(v.version)">v{{ v.version }} · {{ v.source === 'user' ? 'you' : 'AI' }}<template v-if="v.note"> · {{ v.note }}</template></button>
-                <button v-if="v.version !== current" class="pill" @click="restore(v.version)">Restore</button>
+                <button v-if="v.version !== current" class="chip" @click="restore(v.version)">Restore</button>
               </li>
             </ol>
           </details>
         </template>
         <form class="ask" @submit.prevent="requestChange">
-          <input v-model="ask" :disabled="chat.busy || streaming" aria-label="Ask for a change" placeholder="Ask for a change…" autocomplete="off" data-form-type="other" />
-          <button class="ib" type="submit" :disabled="!ask.trim() || chat.busy" aria-label="Send change request"><span class="ms">arrow_upward</span></button>
+          <input v-model="ask" class="field-in" :disabled="chat.busy || streaming" aria-label="Ask for a change" placeholder="Ask for a change…" autocomplete="off" data-form-type="other" />
+          <button class="icon-btn" type="submit" :disabled="!ask.trim() || chat.busy" aria-label="Send change request"><span class="ms text-[20px]">arrow_upward</span></button>
         </form>
       </footer>
     </section>
@@ -404,13 +410,6 @@ const r = computed(() => rendererFor(kind.value))
   background: var(--accent-soft);
   color: var(--accent);
 }
-.ttl.nm {
-  width: 100%;
-  border-radius: 8px;
-  padding: 2px 6px;
-  background: var(--fill);
-  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
-}
 .ttl {
   max-width: 100%;
   overflow: hidden;
@@ -430,46 +429,6 @@ const r = computed(() => rendererFor(kind.value))
   align-items: center;
   gap: 2px;
   padding: 6px 10px;
-}
-.seg {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--fill);
-}
-.seg button {
-  height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text2);
-  font-size: 0.82em;
-  font-weight: 600;
-  cursor: pointer;
-}
-.seg button.on {
-  background: var(--glass-strong);
-  color: var(--text);
-  box-shadow: 0 1px 4px -1px rgb(0 0 0 / 0.2);
-}
-.ib {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  place-items: center;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text2);
-  cursor: pointer;
-}
-.ib:hover:not(:disabled) {
-  background: var(--hover);
-}
-.ib .ms {
-  font-size: 19px;
 }
 .pv,
 .src {
@@ -524,28 +483,6 @@ const r = computed(() => rendererFor(kind.value))
   gap: 6px;
   padding: 8px 10px 10px;
 }
-.pill {
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  gap: 5px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--fill);
-  color: var(--text);
-  font-size: 0.82em;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-.pill.strong {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.pill:disabled {
-  opacity: 0.45;
-}
 .vers {
   position: relative;
 }
@@ -590,26 +527,41 @@ const r = computed(() => rendererFor(kind.value))
 .vrow.on {
   background: var(--accent-soft);
 }
+/* the app's search / command field: a filled pill with an icon button */
 .ask {
   display: flex;
   min-width: 200px;
+  height: 40px;
   flex: 1;
   align-items: center;
   gap: 4px;
-  padding-left: 12px;
-  border-radius: 18px;
+  padding: 0 3px 0 12px;
+  border-radius: 20px;
   background: var(--fill);
 }
-.ask input {
+.field-in {
   min-width: 0;
-  height: 36px;
+  height: 100%;
   flex: 1;
   border: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 0.88em;
+  font-size: 0.92em;
   outline: none;
+}
+.send,
+.send:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.vers summary {
+  list-style: none;
+}
+@media (pointer: coarse) {
+  .field-in {
+    font-size: 16px;
+  }
 }
 @keyframes up {
   from {

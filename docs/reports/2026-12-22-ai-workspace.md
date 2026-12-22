@@ -1,8 +1,8 @@
 # AI chat, voice and artifact workspace: report (2026-12-22)
 
-Frontend: ASTRA-FRONTEND `dev02`, local commits on top of `e1f1c4d`, **not pushed, not deployed**.
+Frontend: ASTRA-FRONTEND `dev02`, pushed (`fd62f31`, then the UI-consistency commit below).
 Backend: Aureon branch `claude/ai-workspace` on top of `main` @ `4a8cc28`, draft PR
-https://github.com/SVSKHD/Aureon_agents_Assembler/pull/85, **not merged, not deployed**. Audit and plan: `docs/plans/ai-workspace.md`. Contract: `docs/ai-workspace-api.md`
+https://github.com/SVSKHD/Aureon_agents_Assembler/pull/85, **merged** (`01ee9ae`). Audit and plan: `docs/plans/ai-workspace.md`. Contract: `docs/ai-workspace-api.md`
 (app side) and Aureon `docs/48-ai-workspace-api.md` (as implemented).
 
 ## 1. Status by phase
@@ -54,6 +54,17 @@ the unmerged backend branch. Gemini and GPT are untested end to end: no keys wer
   to a project or task, full screen; desktop side pane (resizable), phone sheet. Web content
   runs only in `public/sandbox.html` inside `sandbox="allow-scripts"`. Renderer registry for
   new kinds. Vue / React / charts show their source with a plain "no live preview yet".
+
+## 2b. UI consistency (follow-up)
+
+- Every dropdown is the app's own menu (`MenuSelect`), never `<select>`: chat model picker
+  (grouped by provider), project, translate target, and the older Settings, Theme, Reminders,
+  Keys and Bubbles voice dropdowns.
+- Every checkbox is `CheckBox` (the selection-mode box). Buttons, fields and chips use the global
+  classes; the context picker, voice and review screens are `GlassDialog`s; deleting a chat uses
+  a `MiniDialog`. The composer matches the command bar.
+- Rule added to `CLAUDE.md`; `MenuSelect` and `CheckBox` are on `/ui`.
+- Browser checks: desktop 55/55, iPhone 58/58, keys 14/14, `/ui` 22/22.
 
 ## 3. Backend changes (Aureon, branch `claude/ai-workspace`)
 

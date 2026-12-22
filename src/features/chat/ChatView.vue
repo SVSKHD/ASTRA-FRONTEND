@@ -7,14 +7,12 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useUi } from '@/stores/ui'
 import { useNotes } from '@/features/notes/store'
+import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import ChatHistory from './ChatHistory.vue'
 import ChatPanel from './ChatPanel.vue'
 import ChatComposer from './ChatComposer.vue'
-import ContextPicker from './ContextPicker.vue'
 import CompareTools from './CompareTools.vue'
-import ExtractReview from './ExtractReview.vue'
 import ArtifactWorkspace from './ArtifactWorkspace.vue'
-import VoiceCapture from '@/features/audio/VoiceCapture.vue'
 import { useChat, type Panel, type UiMessage } from './store'
 import { chatUi } from './ui'
 import type { DetectedArtifact } from './render'
@@ -29,8 +27,9 @@ watch(
 )
 
 const composer = ref<InstanceType<typeof ChatComposer> | null>(null)
-const showContext = ref(false)
-const showVoice = ref(false)
+/* the AI dialogs are app dialogs (GlassDialog via DialogHost): same chrome, sheet and back gesture */
+const openContext = () => ui.open('aiContext')
+const openVoice = () => ui.open('aiVoice', { onUse: voiceText, onExtract: (t: string) => review({ text: t, source: 'voice' }) })
 
 /* ---------- message actions ---------- */
 function saveNote(m: UiMessage) {
@@ -39,17 +38,17 @@ function saveNote(m: UiMessage) {
   ui.toast('Saved as a note', 'note_add', undefined)
   return id
 }
-const review = ref<{ text: string; source: 'message' | 'conversation' | 'voice' | 'audio' | 'selection' | 'artifact'; preset?: UiMessage['suggestions'] } | null>(null)
+const review = (r: { text: string; source: 'message' | 'conversation' | 'voice' | 'audio' | 'selection' | 'artifact'; preset?: UiMessage['suggestions'] }) => ui.open('aiExtract', r)
 function extractFrom(m: UiMessage) {
-  review.value = { text: m.content, source: 'message' }
+  review({ text: m.content, source: 'message' })
 }
 function extractConversation(p: Panel) {
   const text = p.messages.map((m) => `${m.role === 'user' ? 'Me' : 'AI'}: ${m.content}`).join('\n\n')
-  if (text.trim()) review.value = { text, source: 'conversation' }
+  if (text.trim()) review({ text, source: 'conversation' })
 }
 function fromSuggestion(m: UiMessage, i: number) {
   const s = m.suggestions?.[i]
-  if (s) review.value = { text: '', source: 'message', preset: [s] }
+  if (s) review({ text: '', source: 'message', preset: [s] })
 }
 
 /* ---------- artifacts ---------- */
@@ -67,6 +66,9 @@ const liveSource = computed(() => {
 /* ---------- layout: history drawer (phones), artifact pane width (desktop) ---------- */
 const drawer = computed({ get: () => chatUi.history, set: (v) => (chatUi.history = v) })
 const shown = ref(0) // phones: which Compare panel is visible
+const panelTabs = computed(() =>
+  chat.panels.map((p, i) => ({ k: i, l: `${i === 0 ? 'A' : 'B'} · ${chat.modelName(p.provider, p.model)}${p.busy ? ' …' : p.activity === 'failed' ? ' · failed' : ''}` })),
+)
 // a new round (or leaving Compare) closes the comparison so the answers stream in view
 watch(
   () => [chat.busy, chat.mode, chat.panels[0]?.conversationId] as const,
@@ -97,8 +99,7 @@ function resizeKey(e: KeyboardEvent) {
   if (e.key === 'ArrowLeft') paneW.value = Math.min(paneW.value + 24, window.innerWidth - 560)
   if (e.key === 'ArrowRight') paneW.value = Math.max(360, paneW.value - 24)
 }
-const voiceText = (t: string) => {
-  showVoice.value = false
+function voiceText(t: string) {
   composer.value?.insert(t)
 }
 </script>
@@ -118,21 +119,10 @@ const voiceText = (t: string) => {
     <!-- conversation -->
     <section class="main" aria-label="Chat">
       <p v-if="!chat.available" class="banner">AI chat talks to Claude through Aureon. This prototype build has no AI, so nothing is simulated here.</p>
-      <p v-else-if="chat.providersError" role="alert" class="banner bad">{{ chat.providersError }} <button class="lnk" @click="chat.loadProviders()">Retry</button></p>
+      <p v-else-if="chat.providersError" role="alert" class="banner bad">{{ chat.providersError }} <button class="chip ml-1.5" @click="chat.loadProviders()">Retry</button></p>
       <!-- phones: two stacked answers leave no room to read either, so Compare shows one at a time -->
-      <div v-if="ui.mobile && chat.mode === 'compare'" class="ptabs" role="tablist" aria-label="Compare panels">
-        <button
-          v-for="(p, i) in chat.panels"
-          :key="p.key"
-          role="tab"
-          class="ptab"
-          :class="{ on: shown === i && !chatUi.comparing }"
-          :aria-selected="shown === i && !chatUi.comparing"
-          @click="(shown = i), (chatUi.comparing = false)"
-        >
-          <b>{{ i === 0 ? 'A' : 'B' }}</b><span class="truncate">{{ chat.modelName(p.provider, p.model) }}</span>
-          <i v-if="p.activity !== 'idle' && p.activity !== 'completed'" class="dot" :class="p.activity" :aria-label="p.activity" />
-        </button>
+      <div v-if="ui.mobile && chat.mode === 'compare'" class="ptabs">
+        <SegmentedControl :model-value="chatUi.comparing ? -1 : shown" label="Compare panels" :options="panelTabs" @update:model-value="(i: number) => ((shown = i), (chatUi.comparing = false))" />
       </div>
       <div v-show="!(ui.mobile && chat.mode === 'compare' && chatUi.comparing)" class="panels" :class="{ two: chat.mode === 'compare', one: ui.mobile && chat.mode === 'compare' }">
         <ChatPanel
@@ -151,13 +141,10 @@ const voiceText = (t: string) => {
       <CompareTools v-if="chat.mode === 'compare'" @note="saveNote" @extract="extractFrom" />
       <div class="dock">
         <div v-if="chat.mode === 'single' && chat.panels[0].messages.length > 1 && !chat.busy" class="conv-acts">
-          <button class="pill" @click="extractConversation(chat.panels[0])"><span class="ms text-[16px]">add_task</span>Tasks &amp; notes from this chat</button>
+          <button class="chip" @click="extractConversation(chat.panels[0])"><span class="ms text-[16px]">add_task</span>Tasks &amp; notes from this chat</button>
         </div>
-        <ChatComposer ref="composer" voice @context="showContext = true" @voice="showVoice = true" />
+        <ChatComposer ref="composer" voice @context="openContext" @voice="openVoice" />
       </div>
-      <ContextPicker v-if="showContext" @close="showContext = false" />
-      <VoiceCapture v-if="showVoice" mode="dictate" @close="showVoice = false" @use="voiceText" @extract="(t) => ((showVoice = false), (review = { text: t, source: 'voice' }))" />
-      <ExtractReview v-if="review" :text="review.text" :source="review.source" :preset="review.preset" @close="review = null" />
     </section>
 
     <!-- artifact workspace -->
@@ -209,40 +196,19 @@ const voiceText = (t: string) => {
 .ptabs {
   display: flex;
   flex: none;
-  gap: 6px;
   padding: 8px 10px 0;
 }
-.ptab {
-  display: flex;
+.ptabs > * {
   min-width: 0;
-  height: 34px;
   flex: 1;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--sep);
-  border-radius: 999px;
-  padding: 0 12px;
-  color: var(--muted);
-  font-size: 13px;
 }
-.ptab.on {
-  border-color: var(--accent);
-  color: var(--text);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+/* long model names truncate inside the shared segmented control */
+.ptabs :deep([role='radio']) {
+  min-width: 0;
 }
-.ptab .dot {
-  width: 7px;
-  height: 7px;
-  flex: none;
-  margin-left: auto;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.ptab .dot.failed {
-  background: var(--bad);
-}
-.ptab .dot.cancelled {
-  background: var(--muted);
+.ptabs :deep([role='radio'] span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .dock {
   display: flex;
@@ -255,20 +221,6 @@ const voiceText = (t: string) => {
   display: flex;
   justify-content: center;
 }
-.pill {
-  display: inline-flex;
-  height: 30px;
-  align-items: center;
-  gap: 5px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 15px;
-  background: var(--fill);
-  color: var(--text2);
-  font-size: 0.8em;
-  font-weight: 600;
-  cursor: pointer;
-}
 .banner {
   margin: 10px 12px 0;
   padding: 8px 12px;
@@ -279,14 +231,6 @@ const voiceText = (t: string) => {
 }
 .banner.bad {
   color: var(--bad);
-}
-.lnk {
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
 }
 .resizer {
   width: 6px;

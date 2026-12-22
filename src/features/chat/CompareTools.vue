@@ -72,8 +72,8 @@ const mergedHtml = computed(() => (merged.value ? render(merged.value.content, m
 <template>
   <div v-if="ready || merged" class="ct" :class="{ full: show && ready }">
     <div v-if="ready" class="flex flex-wrap items-center justify-center gap-2">
-      <button class="pill" :aria-pressed="show" @click="show = !show"><span class="ms text-[16px]">difference</span>{{ show ? 'Hide comparison' : 'Compare answers' }}</button>
-      <button class="pill" :disabled="merging" @click="consolidate"><span class="ms text-[16px]">merge</span>{{ merging ? 'Consolidating…' : 'Consolidate' }}</button>
+      <button class="chip" :aria-pressed="show" @click="show = !show"><span class="ms text-[16px]">difference</span>{{ show ? 'Hide comparison' : 'Compare answers' }}</button>
+      <button class="chip" :disabled="merging" @click="consolidate"><span class="ms text-[16px]">merge</span>{{ merging ? 'Consolidating…' : 'Consolidate' }}</button>
     </div>
 
     <section v-if="diff" class="cmp" aria-label="Answers compared">
@@ -89,15 +89,15 @@ const mergedHtml = computed(() => (merged.value ? render(merged.value.content, m
     <section v-if="merged" class="mrg" aria-label="Consolidated answer">
       <header class="flex items-center gap-2 text-[.82em] font-[650]">
         <span class="ms text-[17px] text-accent">merge</span><span class="flex-1">Consolidated answer</span>
-        <button v-if="merging" class="pill" @click="ctrl?.abort()">Stop</button>
-        <button class="x" aria-label="Close consolidated answer" @click="merged = null"><span class="ms text-[17px]">close</span></button>
+        <button v-if="merging" class="chip" @click="ctrl?.abort()">Stop</button>
+        <button class="icon-btn" aria-label="Close consolidated answer" @click="merged = null"><span class="ms text-[19px]">close</span></button>
       </header>
       <div class="md text-[.92em] leading-relaxed" v-html="mergedHtml" />
       <p v-if="merged.status === 'error'" role="alert" class="m-0 text-[.84em] text-bad">{{ merged.error }}</p>
       <div v-if="merged.status === 'complete'" class="flex justify-end gap-1">
-        <button class="pill" @click="copyText(merged.content), ui.toast('Copied', 'content_copy')"><span class="ms text-[16px]">content_copy</span>Copy</button>
-        <button class="pill" @click="emit('note', merged)"><span class="ms text-[16px]">note_add</span>Save as note</button>
-        <button class="pill" @click="emit('extract', merged)"><span class="ms text-[16px]">add_task</span>Tasks &amp; notes</button>
+        <button class="chip" @click="copyText(merged.content), ui.toast('Copied', 'content_copy')"><span class="ms text-[16px]">content_copy</span>Copy</button>
+        <button class="chip" @click="emit('note', merged)"><span class="ms text-[16px]">note_add</span>Save as note</button>
+        <button class="chip" @click="emit('extract', merged)"><span class="ms text-[16px]">add_task</span>Tasks &amp; notes</button>
       </div>
     </section>
   </div>
@@ -112,23 +112,6 @@ const mergedHtml = computed(() => (merged.value ? render(merged.value.content, m
   gap: 8px;
   overflow-y: auto;
   padding: 8px 10px 0;
-}
-.pill {
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  gap: 5px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--fill);
-  color: var(--text);
-  font-size: 0.82em;
-  font-weight: 600;
-  cursor: pointer;
-}
-.pill:disabled {
-  opacity: 0.5;
 }
 .cmp,
 .mrg {
@@ -160,17 +143,6 @@ const mergedHtml = computed(() => (merged.value ? render(merged.value.content, m
 .only.b {
   background: color-mix(in oklch, var(--warn) 26%, transparent);
 }
-.x {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text2);
-  cursor: pointer;
-}
 @media (max-width: 760px) {
   /* phones: leave the answer above at least half the room */
   .ct {
@@ -180,5 +152,9 @@ const mergedHtml = computed(() => (merged.value ? render(merged.value.content, m
     max-height: none;
     flex: 1;
   }
+}
+.chip[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 </style>
