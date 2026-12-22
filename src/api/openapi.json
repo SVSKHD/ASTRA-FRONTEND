@@ -576,6 +576,14 @@
       },
       "AiBreakdownOut": {
         "properties": {
+          "cache_read_tokens": {
+            "title": "Cache Read Tokens",
+            "type": "integer"
+          },
+          "cache_write_tokens": {
+            "title": "Cache Write Tokens",
+            "type": "integer"
+          },
           "calls": {
             "title": "Calls",
             "type": "integer"
@@ -610,6 +618,8 @@
           "calls",
           "input_tokens",
           "output_tokens",
+          "cache_read_tokens",
+          "cache_write_tokens",
           "tokens_unknown_calls",
           "cost_known_usd",
           "cost_unknown_calls"
@@ -629,12 +639,26 @@
             "type": "string"
           },
           "cache_read_tokens": {
-            "title": "Cache Read Tokens",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Read Tokens"
           },
           "cache_write_tokens": {
-            "title": "Cache Write Tokens",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Tokens"
           },
           "category": {
             "title": "Category",
@@ -684,8 +708,15 @@
             "type": "integer"
           },
           "input_tokens": {
-            "title": "Input Tokens",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
           },
           "latency_ms": {
             "title": "Latency Ms",
@@ -704,8 +735,15 @@
             "type": "string"
           },
           "output_tokens": {
-            "title": "Output Tokens",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
           },
           "provider": {
             "title": "Provider",
@@ -851,6 +889,40 @@
         "title": "AiRuntimeOut",
         "type": "object"
       },
+      "AiTokenTotalsOut": {
+        "description": "Summed over calls whose tokens are known; the others are counted, never folded in.",
+        "properties": {
+          "cache_read_tokens": {
+            "title": "Cache Read Tokens",
+            "type": "integer"
+          },
+          "cache_write_tokens": {
+            "title": "Cache Write Tokens",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "unknown_token_calls": {
+            "title": "Unknown Token Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_tokens",
+          "cache_write_tokens",
+          "unknown_token_calls"
+        ],
+        "title": "AiTokenTotalsOut",
+        "type": "object"
+      },
       "AiTotalsOut": {
         "properties": {
           "calls": {
@@ -954,6 +1026,9 @@
             ],
             "title": "Ai Dependency Ratio"
           },
+          "ai_tokens": {
+            "$ref": "#/components/schemas/AiTokenTotalsOut"
+          },
           "duration_p50_ms": {
             "anyOf": [
               {
@@ -1053,6 +1128,7 @@
           "ai_calls",
           "ai_cost_known_usd",
           "ai_cost_unknown_calls",
+          "ai_tokens",
           "estimated_avoided_ai_calls",
           "failures",
           "duration_p50_ms",
@@ -6676,6 +6752,10 @@
             "type": "string"
           },
           "determinism": {
+            "enum": [
+              "deterministic",
+              "nondeterministic"
+            ],
             "title": "Determinism",
             "type": "string"
           },
@@ -6684,6 +6764,15 @@
             "type": "boolean"
           },
           "lifecycle": {
+            "enum": [
+              "draft",
+              "validated",
+              "approved",
+              "active",
+              "disabled",
+              "deprecated",
+              "revoked"
+            ],
             "title": "Lifecycle",
             "type": "string"
           },
@@ -6711,6 +6800,12 @@
             "type": "integer"
           },
           "side_effect": {
+            "enum": [
+              "none",
+              "artifact",
+              "internal_write",
+              "external_write"
+            ],
             "title": "Side Effect",
             "type": "string"
           },
@@ -7151,10 +7246,19 @@
             "type": "string"
           },
           "determinism": {
+            "enum": [
+              "deterministic",
+              "nondeterministic"
+            ],
             "title": "Determinism",
             "type": "string"
           },
           "execution_mode": {
+            "enum": [
+              "inproc",
+              "worker",
+              "sandbox"
+            ],
             "title": "Execution Mode",
             "type": "string"
           },
@@ -7185,6 +7289,12 @@
             "type": "boolean"
           },
           "side_effect": {
+            "enum": [
+              "none",
+              "artifact",
+              "internal_write",
+              "external_write"
+            ],
             "title": "Side Effect",
             "type": "string"
           },
@@ -7409,6 +7519,13 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "running",
+              "succeeded",
+              "failed",
+              "timed_out",
+              "refused"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -7696,6 +7813,13 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "running",
+              "succeeded",
+              "failed",
+              "timed_out",
+              "refused"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -11431,8 +11555,15 @@
             "type": "string"
           },
           "changed_by": {
-            "title": "Changed By",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By"
           },
           "executable": {
             "title": "Executable",
@@ -11450,6 +11581,15 @@
             "title": "Reason"
           },
           "state": {
+            "enum": [
+              "draft",
+              "validated",
+              "approved",
+              "active",
+              "disabled",
+              "deprecated",
+              "revoked"
+            ],
             "title": "State",
             "type": "string"
           }
@@ -17191,11 +17331,11 @@
         "title": "Page[TrackedOperationOut]",
         "type": "object"
       },
-      "Page_WorkflowOut_": {
+      "Page_WorkflowSummaryOut_": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/app__schemas__plugins__WorkflowOut"
+              "$ref": "#/components/schemas/WorkflowSummaryOut"
             },
             "title": "Items",
             "type": "array"
@@ -17219,7 +17359,7 @@
           "limit",
           "offset"
         ],
-        "title": "Page[WorkflowOut]",
+        "title": "Page[WorkflowSummaryOut]",
         "type": "object"
       },
       "PaperPositionOut": {
@@ -17437,6 +17577,11 @@
             "type": "string"
           },
           "creation_method": {
+            "enum": [
+              "builtin",
+              "imported",
+              "ai_generated"
+            ],
             "title": "Creation Method",
             "type": "string"
           },
@@ -17528,6 +17673,11 @@
             "type": "string"
           },
           "creation_method": {
+            "enum": [
+              "builtin",
+              "imported",
+              "ai_generated"
+            ],
             "title": "Creation Method",
             "type": "string"
           },
@@ -17696,22 +17846,51 @@
             "type": "string"
           },
           "determinism": {
+            "enum": [
+              "deterministic",
+              "nondeterministic"
+            ],
             "title": "Determinism",
             "type": "string"
           },
           "execution_mode": {
+            "enum": [
+              "inproc",
+              "worker",
+              "sandbox"
+            ],
             "title": "Execution Mode",
             "type": "string"
           },
           "lifecycle": {
+            "enum": [
+              "draft",
+              "validated",
+              "approved",
+              "active",
+              "disabled",
+              "deprecated",
+              "revoked"
+            ],
             "title": "Lifecycle",
             "type": "string"
           },
           "side_effect": {
+            "enum": [
+              "none",
+              "artifact",
+              "internal_write",
+              "external_write"
+            ],
             "title": "Side Effect",
             "type": "string"
           },
           "trust": {
+            "enum": [
+              "builtin",
+              "reviewed",
+              "untrusted"
+            ],
             "title": "Trust",
             "type": "string"
           },
@@ -19053,6 +19232,11 @@
             "type": "string"
           },
           "creation_method": {
+            "enum": [
+              "builtin",
+              "imported",
+              "ai_generated"
+            ],
             "title": "Creation Method",
             "type": "string"
           },
@@ -23667,6 +23851,14 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "queued",
+              "running",
+              "awaiting_approval",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -23790,6 +23982,15 @@
             "title": "Started At"
           },
           "status": {
+            "enum": [
+              "pending",
+              "awaiting_approval",
+              "running",
+              "succeeded",
+              "failed",
+              "skipped",
+              "cancelled"
+            ],
             "title": "Status",
             "type": "string"
           }
@@ -23863,6 +24064,14 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "queued",
+              "running",
+              "awaiting_approval",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -24737,6 +24946,11 @@
             "type": "array"
           },
           "trust": {
+            "enum": [
+              "builtin",
+              "reviewed",
+              "untrusted"
+            ],
             "title": "Trust",
             "type": "string"
           }
@@ -29281,6 +29495,66 @@
         "title": "WorkflowDetailOut",
         "type": "object"
       },
+      "WorkflowOut": {
+        "properties": {
+          "dispatch_allowed": {
+            "title": "Dispatch Allowed",
+            "type": "boolean"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "html_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html Url"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "production": {
+            "title": "Production",
+            "type": "boolean"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "path",
+          "file",
+          "dispatch_allowed",
+          "production"
+        ],
+        "title": "WorkflowOut",
+        "type": "object"
+      },
       "WorkflowRefOut": {
         "properties": {
           "version": {
@@ -29364,6 +29638,57 @@
           "plugin"
         ],
         "title": "WorkflowStep",
+        "type": "object"
+      },
+      "WorkflowSummaryOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Version"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_count": {
+            "title": "Version Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "created_by",
+          "created_at",
+          "version_count",
+          "latest_version"
+        ],
+        "title": "WorkflowSummaryOut",
         "type": "object"
       },
       "WorkflowVersionBrief": {
@@ -32623,66 +32948,6 @@
         "title": "RunOut",
         "type": "object"
       },
-      "app__schemas__github_actions__WorkflowOut": {
-        "properties": {
-          "dispatch_allowed": {
-            "title": "Dispatch Allowed",
-            "type": "boolean"
-          },
-          "file": {
-            "title": "File",
-            "type": "string"
-          },
-          "html_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Html Url"
-          },
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "path": {
-            "title": "Path",
-            "type": "string"
-          },
-          "production": {
-            "title": "Production",
-            "type": "boolean"
-          },
-          "state": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "State"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "path",
-          "file",
-          "dispatch_allowed",
-          "production"
-        ],
-        "title": "WorkflowOut",
-        "type": "object"
-      },
       "app__schemas__github_ops__DiffOut": {
         "properties": {
           "bytes_returned": {
@@ -33173,57 +33438,6 @@
           "expires_at"
         ],
         "title": "JobOut",
-        "type": "object"
-      },
-      "app__schemas__plugins__WorkflowOut": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "created_by": {
-            "title": "Created By",
-            "type": "string"
-          },
-          "description": {
-            "title": "Description",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "latest_version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Version"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "version_count": {
-            "title": "Version Count",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "description",
-          "created_by",
-          "created_at",
-          "version_count",
-          "latest_version"
-        ],
-        "title": "WorkflowOut",
         "type": "object"
       },
       "app__schemas__reviews__ReviewOut": {
@@ -52229,7 +52443,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/app__schemas__github_actions__WorkflowOut"
+                    "$ref": "#/components/schemas/WorkflowOut"
                   },
                   "title": "Response List Workflows Api V1 Github Repositories  Owner   Repo  Actions Workflows Get",
                   "type": "array"
@@ -59682,9 +59896,9 @@
             "id",
             "plugin_id",
             "plugin_version",
-            "status",
             "correlation_id",
-            "run_id"
+            "run_id",
+            "step_id"
           ],
           "danger": "none",
           "group": "platform",
@@ -59864,10 +60078,10 @@
           "columns": [
             "id",
             "title",
-            "status",
             "owner_user_id",
             "workflow_id",
-            "workflow_version"
+            "workflow_version",
+            "correlation_id"
           ],
           "danger": "none",
           "group": "platform",
@@ -61933,7 +62147,7 @@
             "name",
             "category",
             "capabilities",
-            "lifecycle"
+            "exact_capability"
           ],
           "danger": "none",
           "group": "platform",
@@ -62134,11 +62348,8 @@
         "x-ui": {
           "columns": [
             "version",
-            "lifecycle",
             "checksum",
-            "execution_mode",
-            "side_effect",
-            "determinism"
+            "created_at"
           ],
           "danger": "none",
           "group": "platform",
@@ -64494,7 +64705,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_WorkflowOut_"
+                  "$ref": "#/components/schemas/Page_WorkflowSummaryOut_"
                 }
               }
             },

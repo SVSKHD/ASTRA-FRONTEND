@@ -4,6 +4,7 @@ import {
   aiCallAttribution,
   aiTotalsAttribution,
   analyticsCost,
+  analyticsTokens,
   costText,
   estimateView,
   executionKind,
@@ -54,6 +55,15 @@ describe('AI attribution: unknown stays unknown', () => {
   it('analytics cost uses the same rule', () => {
     expect(analyticsCost({ ai_calls: 4, ai_cost_known_usd: '0', ai_cost_unknown_calls: 4 })).toEqual({ state: 'unknown' })
     expect(analyticsCost({ ai_calls: 4, ai_cost_known_usd: '1.5', ai_cost_unknown_calls: 2 })).toEqual({ state: 'partial', knownValue: '1.5', unknownCalls: 2 })
+  })
+  it('analytics tokens stay unknown or partial, never 0', () => {
+    const tok = (input: number, output: number, unknown_token_calls: number) => ({ input_tokens: input, output_tokens: output, cache_read_tokens: 0, cache_write_tokens: 0, unknown_token_calls })
+    expect(analyticsTokens({ ai_calls: 2, ai_tokens: tok(0, 0, 2) })).toEqual({ state: 'unknown' })
+    expect(analyticsTokens({ ai_calls: 3, ai_tokens: tok(10, 4, 1) })).toEqual({ state: 'partial', knownValue: { input: 10, output: 4 }, unknownCalls: 1 })
+    expect(analyticsTokens({ ai_calls: 0, ai_tokens: tok(0, 0, 0) })).toEqual({ state: 'known', value: { input: 0, output: 0 } })
+  })
+  it('a call whose counts are null is unknown even if flagged known', () => {
+    expect(aiCallAttribution({ tokens_known: true, input_tokens: null, output_tokens: 5, cost_known: false, cost_usd: null }).tokens).toEqual({ state: 'unknown' })
   })
   it('a null ratio is unknown, not 0%', () => {
     expect(ratioText(null)).toBe('unknown')

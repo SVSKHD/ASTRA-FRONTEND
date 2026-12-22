@@ -134,7 +134,11 @@ export interface AiCallAttribution {
 /** One AI call: tokens only when `tokens_known`, cost only when `cost_known` and a cost is present. */
 export function aiCallAttribution(c: Pick<AiCall, 'tokens_known' | 'input_tokens' | 'output_tokens' | 'cost_known' | 'cost_usd'>): AiCallAttribution {
   return {
-    tokens: c.tokens_known ? { state: 'known', value: { input: c.input_tokens, output: c.output_tokens } } : { state: 'unknown' },
+    // Aureon sends null token counts when they are unknown; `tokens_known` is the authority.
+    tokens:
+      c.tokens_known && c.input_tokens != null && c.output_tokens != null
+        ? { state: 'known', value: { input: c.input_tokens, output: c.output_tokens } }
+        : { state: 'unknown' },
     costUsd: c.cost_known && c.cost_usd != null ? { state: 'known', value: c.cost_usd } : { state: 'unknown' },
   }
 }
@@ -158,7 +162,12 @@ export function aiTotalsAttribution(t: Pick<AiTotals | AiBreakdown, 'calls' | 'i
   }
 }
 
-/** Analytics carries only cost at the top level (tokens are per breakdown row). */
+/** Analytics token totals: Aureon sums known rows only and counts the unknown ones separately. */
+export function analyticsTokens(a: Pick<Analytics, 'ai_calls' | 'ai_tokens'>): Measured<TokenCount> {
+  return measured({ input: a.ai_tokens.input_tokens, output: a.ai_tokens.output_tokens }, a.ai_calls, a.ai_tokens.unknown_token_calls)
+}
+
+/** Analytics cost: the known sum plus how many calls had an unknown cost. */
 export function analyticsCost(a: Pick<Analytics, 'ai_calls' | 'ai_cost_known_usd' | 'ai_cost_unknown_calls'>): Measured<string> {
   return measured(a.ai_cost_known_usd, a.ai_calls, a.ai_cost_unknown_calls)
 }

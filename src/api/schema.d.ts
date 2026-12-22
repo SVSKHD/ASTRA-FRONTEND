@@ -6900,6 +6900,10 @@ export interface components {
         };
         /** AiBreakdownOut */
         AiBreakdownOut: {
+            /** Cache Read Tokens */
+            cache_read_tokens: number;
+            /** Cache Write Tokens */
+            cache_write_tokens: number;
             /** Calls */
             calls: number;
             /** Cost Known Usd */
@@ -6925,9 +6929,9 @@ export interface components {
              */
             at: string;
             /** Cache Read Tokens */
-            cache_read_tokens: number;
+            cache_read_tokens: number | null;
             /** Cache Write Tokens */
-            cache_write_tokens: number;
+            cache_write_tokens: number | null;
             /** Category */
             category: string;
             /** Correlation Id */
@@ -6941,7 +6945,7 @@ export interface components {
             /** Id */
             id: number;
             /** Input Tokens */
-            input_tokens: number;
+            input_tokens: number | null;
             /** Latency Ms */
             latency_ms: number;
             /** Model */
@@ -6951,7 +6955,7 @@ export interface components {
             /** Outcome */
             outcome: string;
             /** Output Tokens */
-            output_tokens: number;
+            output_tokens: number | null;
             /** Provider */
             provider: string;
             /** Purpose */
@@ -6983,6 +6987,22 @@ export interface components {
             model_main: string;
             /** Model Router */
             model_router: string;
+        };
+        /**
+         * AiTokenTotalsOut
+         * @description Summed over calls whose tokens are known; the others are counted, never folded in.
+         */
+        AiTokenTotalsOut: {
+            /** Cache Read Tokens */
+            cache_read_tokens: number;
+            /** Cache Write Tokens */
+            cache_write_tokens: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Unknown Token Calls */
+            unknown_token_calls: number;
         };
         /** AiTotalsOut */
         AiTotalsOut: {
@@ -7022,6 +7042,7 @@ export interface components {
             ai_cost_unknown_calls: number;
             /** Ai Dependency Ratio */
             ai_dependency_ratio: number | null;
+            ai_tokens: components["schemas"]["AiTokenTotalsOut"];
             /** Duration P50 Ms */
             duration_p50_ms: number | null;
             /** Duration P95 Ms */
@@ -8901,12 +8922,18 @@ export interface components {
             capabilities: string[];
             /** Category */
             category: string;
-            /** Determinism */
-            determinism: string;
+            /**
+             * Determinism
+             * @enum {string}
+             */
+            determinism: "deterministic" | "nondeterministic";
             /** Exact Capability */
             exact_capability: boolean;
-            /** Lifecycle */
-            lifecycle: string;
+            /**
+             * Lifecycle
+             * @enum {string}
+             */
+            lifecycle: "draft" | "validated" | "approved" | "active" | "disabled" | "deprecated" | "revoked";
             /** Matched Properties */
             matched_properties: string[];
             /** Name */
@@ -8917,8 +8944,11 @@ export interface components {
             reuse_runs: number;
             /** Score */
             score: number;
-            /** Side Effect */
-            side_effect: string;
+            /**
+             * Side Effect
+             * @enum {string}
+             */
+            side_effect: "none" | "artifact" | "internal_write" | "external_write";
             /** Version */
             version: string;
         };
@@ -9086,10 +9116,16 @@ export interface components {
         ExecutionContractOut: {
             /** Ai Usage */
             ai_usage: string;
-            /** Determinism */
-            determinism: string;
-            /** Execution Mode */
-            execution_mode: string;
+            /**
+             * Determinism
+             * @enum {string}
+             */
+            determinism: "deterministic" | "nondeterministic";
+            /**
+             * Execution Mode
+             * @enum {string}
+             */
+            execution_mode: "inproc" | "worker" | "sandbox";
             /** Idempotent */
             idempotent: boolean;
             /** Limits */
@@ -9100,8 +9136,11 @@ export interface components {
             replaces_ai_purpose: string | null;
             /** Retry Eligible */
             retry_eligible: boolean;
-            /** Side Effect */
-            side_effect: string;
+            /**
+             * Side Effect
+             * @enum {string}
+             */
+            side_effect: "none" | "artifact" | "internal_write" | "external_write";
             /** Timeout Seconds */
             timeout_seconds: number;
         };
@@ -9182,8 +9221,11 @@ export interface components {
              * Format: date-time
              */
             started_at: string;
-            /** Status */
-            status: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "succeeded" | "failed" | "timed_out" | "refused";
             /** Step Id */
             step_id: string | null;
             /** Workflow Id */
@@ -9276,8 +9318,11 @@ export interface components {
              * Format: date-time
              */
             started_at: string;
-            /** Status */
-            status: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "succeeded" | "failed" | "timed_out" | "refused";
             /** Step Id */
             step_id: string | null;
             /** Workflow Id */
@@ -10475,13 +10520,16 @@ export interface components {
              */
             changed_at: string;
             /** Changed By */
-            changed_by: string;
+            changed_by: string | null;
             /** Executable */
             executable: boolean;
             /** Reason */
             reason: string | null;
-            /** State */
-            state: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "draft" | "validated" | "approved" | "active" | "disabled" | "deprecated" | "revoked";
         };
         /** LinkCreate */
         LinkCreate: {
@@ -12388,10 +12436,10 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** Page[WorkflowOut] */
-        Page_WorkflowOut_: {
+        /** Page[WorkflowSummaryOut] */
+        Page_WorkflowSummaryOut_: {
             /** Items */
-            items: components["schemas"]["app__schemas__plugins__WorkflowOut"][];
+            items: components["schemas"]["WorkflowSummaryOut"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -12481,8 +12529,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-            /** Creation Method */
-            creation_method: string;
+            /**
+             * Creation Method
+             * @enum {string}
+             */
+            creation_method: "builtin" | "imported" | "ai_generated";
             /** Description */
             description: string;
             /** Id */
@@ -12516,8 +12567,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-            /** Creation Method */
-            creation_method: string;
+            /**
+             * Creation Method
+             * @enum {string}
+             */
+            creation_method: "builtin" | "imported" | "ai_generated";
             /** Description */
             description: string;
             /** Id */
@@ -12572,16 +12626,31 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-            /** Determinism */
-            determinism: string;
-            /** Execution Mode */
-            execution_mode: string;
-            /** Lifecycle */
-            lifecycle: string;
-            /** Side Effect */
-            side_effect: string;
-            /** Trust */
-            trust: string;
+            /**
+             * Determinism
+             * @enum {string}
+             */
+            determinism: "deterministic" | "nondeterministic";
+            /**
+             * Execution Mode
+             * @enum {string}
+             */
+            execution_mode: "inproc" | "worker" | "sandbox";
+            /**
+             * Lifecycle
+             * @enum {string}
+             */
+            lifecycle: "draft" | "validated" | "approved" | "active" | "disabled" | "deprecated" | "revoked";
+            /**
+             * Side Effect
+             * @enum {string}
+             */
+            side_effect: "none" | "artifact" | "internal_write" | "external_write";
+            /**
+             * Trust
+             * @enum {string}
+             */
+            trust: "builtin" | "reviewed" | "untrusted";
             /** Version */
             version: string;
         };
@@ -12986,8 +13055,11 @@ export interface components {
             author: string;
             /** Checksum */
             checksum: string;
-            /** Creation Method */
-            creation_method: string;
+            /**
+             * Creation Method
+             * @enum {string}
+             */
+            creation_method: "builtin" | "imported" | "ai_generated";
             /** Source Ref */
             source_ref: string | null;
             /** Test Refs */
@@ -14341,8 +14413,11 @@ export interface components {
              * Format: uuid
              */
             run_id: string;
-            /** Status */
-            status: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "awaiting_approval" | "succeeded" | "failed" | "cancelled";
             /** Title */
             title: string;
             /** Workflow Id */
@@ -14383,8 +14458,11 @@ export interface components {
             plugin_version: string | null;
             /** Started At */
             started_at: string | null;
-            /** Status */
-            status: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "awaiting_approval" | "running" | "succeeded" | "failed" | "skipped" | "cancelled";
         };
         /** RunSummaryOut */
         RunSummaryOut: {
@@ -14411,8 +14489,11 @@ export interface components {
              * Format: uuid
              */
             owner_user_id: string;
-            /** Status */
-            status: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "awaiting_approval" | "succeeded" | "failed" | "cancelled";
             /** Steps */
             steps: number;
             /** Title */
@@ -14721,8 +14802,11 @@ export interface components {
             permissions: string[];
             /** Secret Refs */
             secret_refs: string[];
-            /** Trust */
-            trust: string;
+            /**
+             * Trust
+             * @enum {string}
+             */
+            trust: "builtin" | "reviewed" | "untrusted";
         };
         /** Segment */
         Segment: {
@@ -16177,6 +16261,25 @@ export interface components {
             /** Versions */
             versions: components["schemas"]["WorkflowVersionBrief"][];
         };
+        /** WorkflowOut */
+        WorkflowOut: {
+            /** Dispatch Allowed */
+            dispatch_allowed: boolean;
+            /** File */
+            file: string;
+            /** Html Url */
+            html_url?: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Path */
+            path: string;
+            /** Production */
+            production: boolean;
+            /** State */
+            state?: string | null;
+        };
         /** WorkflowRefOut */
         WorkflowRefOut: {
             /** Version */
@@ -16214,6 +16317,26 @@ export interface components {
             retry_backoff_seconds: number;
             /** Timeout Seconds */
             timeout_seconds?: number | null;
+        };
+        /** WorkflowSummaryOut */
+        WorkflowSummaryOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /** Latest Version */
+            latest_version: number | null;
+            /** Title */
+            title: string;
+            /** Version Count */
+            version_count: number;
         };
         /** WorkflowVersionBrief */
         WorkflowVersionBrief: {
@@ -17341,25 +17464,6 @@ export interface components {
             /** Workflow Id */
             workflow_id?: number | null;
         };
-        /** WorkflowOut */
-        app__schemas__github_actions__WorkflowOut: {
-            /** Dispatch Allowed */
-            dispatch_allowed: boolean;
-            /** File */
-            file: string;
-            /** Html Url */
-            html_url?: string | null;
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Path */
-            path: string;
-            /** Production */
-            production: boolean;
-            /** State */
-            state?: string | null;
-        };
         /** DiffOut */
         app__schemas__github_ops__DiffOut: {
             /** Bytes Returned */
@@ -17525,26 +17629,6 @@ export interface components {
             status: string;
             /** Track Id */
             track_id: string | null;
-        };
-        /** WorkflowOut */
-        app__schemas__plugins__WorkflowOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Created By */
-            created_by: string;
-            /** Description */
-            description: string;
-            /** Id */
-            id: string;
-            /** Latest Version */
-            latest_version: number | null;
-            /** Title */
-            title: string;
-            /** Version Count */
-            version_count: number;
         };
         /** ReviewOut */
         app__schemas__reviews__ReviewOut: {
@@ -25612,7 +25696,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__github_actions__WorkflowOut"][];
+                    "application/json": components["schemas"]["WorkflowOut"][];
                 };
             };
             /** @description Validation Error */
@@ -31093,7 +31177,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_WorkflowOut_"];
+                    "application/json": components["schemas"]["Page_WorkflowSummaryOut_"];
                 };
             };
             /** @description Validation Error */

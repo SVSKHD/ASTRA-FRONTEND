@@ -10,10 +10,9 @@ import { notConnected } from './plugins'
  * action (a timeout, a 5xx) calls `start()` again with the same key, so Aureon returns the run it
  * already made (200, created=false) instead of starting a second one. A new click prepares anew.
  */
-// The plugins schema module and the GitHub Actions one both define `WorkflowOut`; FastAPI
-// disambiguates them by module path in the OpenAPI document.
-export type Workflow = Schemas['app__schemas__plugins__WorkflowOut']
-export type WorkflowPage = Schemas['Page_WorkflowOut_']
+// `WorkflowOut` in the schema is the GitHub Actions one; plugin workflows are `WorkflowSummaryOut`.
+export type Workflow = Schemas['WorkflowSummaryOut']
+export type WorkflowPage = Schemas['Page_WorkflowSummaryOut_']
 export type WorkflowDetail = Schemas['WorkflowDetailOut']
 export type WorkflowVersionBrief = Schemas['WorkflowVersionBrief']
 export type WorkflowVersion = Schemas['WorkflowVersionOut']
