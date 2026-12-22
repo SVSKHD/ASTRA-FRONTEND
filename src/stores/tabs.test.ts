@@ -12,14 +12,15 @@ function fresh(stored?: string | null) {
 describe('primary navigation', () => {
   beforeEach(() => localStorage.clear())
 
-  it('has exactly five tabs in order, Chat last', () => {
-    expect(TABS.map((t) => t.id)).toEqual(['todo', 'calendar', 'notes', 'timeline', 'chat'])
-    expect(TABS.map((t) => t.l)).toEqual(['Todo', 'Calendar', 'Notes', 'Timeline', 'Chat'])
+  it('has exactly six tabs in order, Fitness last', () => {
+    expect(TABS.map((t) => t.id)).toEqual(['todo', 'calendar', 'notes', 'timeline', 'chat', 'fitness'])
+    expect(TABS.map((t) => t.l)).toEqual(['Todo', 'Calendar', 'Notes', 'Timeline', 'Chat', 'Fitness'])
     expect(TABS.some((t) => /gemini/i.test(t.l))).toBe(false)
   })
 
   it('restores a stored tab, including Chat', () => {
     expect(fresh('chat').tab).toBe('chat')
+    expect(fresh('fitness').tab).toBe('fitness')
     expect(fresh('timeline').tab).toBe('timeline')
   })
 

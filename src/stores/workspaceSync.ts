@@ -24,7 +24,7 @@ import { deviceLabel, useSyncLog } from './syncLog'
  */
 
 type Item = { id: string } & Record<string, unknown>
-type CollKey = 'tasks' | 'notes' | 'reminders' | 'events' | 'tags' | 'log' | 'projects'
+type CollKey = 'tasks' | 'notes' | 'reminders' | 'events' | 'tags' | 'log' | 'projects' | 'fitness'
 
 export const NS: Record<CollKey | 'prefs', string> = {
   tasks: 'astra-ws4.tasks',
@@ -34,6 +34,7 @@ export const NS: Record<CollKey | 'prefs', string> = {
   tags: 'astra-ws4.tags',
   log: 'astra-ws4.log',
   projects: 'astra-ws4.projects',
+  fitness: 'astra-ws4.fitness',
   prefs: 'astra-ws4.prefs',
 }
 const COLLS = Object.keys(NS).filter((k) => k !== 'prefs') as CollKey[]
@@ -492,6 +493,7 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     ws.reminders = []
     ws.events = []
     ws.log = []
+    ws.fitness = []
   }
   /** Retry after an error (Connections → Retry). */
   const retry = () => (state.value === 'ready' ? flush() : start())
@@ -517,6 +519,7 @@ export const useWorkspaceSync = defineStore('workspaceSync', () => {
     ws.reminders = []
     ws.events = []
     ws.log = []
+    ws.fitness = []
     watch(
       () => auth.signedIn,
       (on) => (on ? void start() : stop()),

@@ -26,13 +26,14 @@ export type DialogName =
   // v4
   | 'acct' | 'mail' | 'inbox' | 'sync' | 'orch' | 'syncLog'
 
-export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat'
+export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat' | 'fitness'
 export const TABS: { id: TabId; i: string; l: string }[] = [
   { id: 'todo', i: 'checklist', l: 'Todo' },
   { id: 'calendar', i: 'calendar_month', l: 'Calendar' },
   { id: 'notes', i: 'sticky_note_2', l: 'Notes' },
   { id: 'timeline', i: 'timeline', l: 'Timeline' },
   { id: 'chat', i: 'forum', l: 'Chat' },
+  { id: 'fitness', i: 'fitness_center', l: 'Fitness' },
 ]
 
 /** A tab id this build knows (stored ids from older or newer builds are not trusted). */

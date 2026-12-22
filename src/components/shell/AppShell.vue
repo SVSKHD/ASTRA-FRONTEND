@@ -44,6 +44,8 @@ const loadChatView = () => import('@/features/chat/ChatView.vue')
 const loadChatToolbar = () => import('@/features/chat/ChatToolbar.vue')
 const ChatView = defineAsyncComponent(loadChatView)
 const ChatToolbar = defineAsyncComponent(loadChatToolbar)
+const FitnessView = defineAsyncComponent(() => import('@/features/fitness/FitnessView.vue'))
+const FitnessToolbar = defineAsyncComponent(() => import('@/features/fitness/FitnessToolbar.vue'))
 const prefetchChat = () => void Promise.all([loadChatView(), loadChatToolbar()]).catch(() => {})
 if (typeof requestIdleCallback === 'function') requestIdleCallback(prefetchChat, { timeout: 4000 })
 else setTimeout(prefetchChat, 2500)
@@ -67,6 +69,7 @@ const VIEWS: Record<string, [Component, Component]> = {
   notes: [NotesView, NotesToolbar],
   timeline: [TimelineView, TimelineToolbar],
   chat: [ChatView, ChatToolbar],
+  fitness: [FitnessView, FitnessToolbar],
 }
 /** screens mount on first visit and then stay mounted */
 const seen = reactive(new Set<string>([ui.tab]))
@@ -75,7 +78,7 @@ const bars: Record<string, HTMLElement | null> = {}
 const screen = paneMotion()
 /** Build the other screens while the app is idle, one per idle slot, so a first visit never builds a whole screen mid-transition. */
 function prewarm() {
-  const next = Object.keys(VIEWS).find((k) => !seen.has(k))
+  const next = Object.keys(VIEWS).find((k) => !seen.has(k) && k !== 'fitness')
   if (!next) return
   const idle = (globalThis as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
   const later = (cb: () => void) => (idle ? idle(cb, { timeout: 4000 }) : setTimeout(cb, 1200))

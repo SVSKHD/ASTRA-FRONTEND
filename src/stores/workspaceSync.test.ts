@@ -110,6 +110,22 @@ describe('workspace sync (Aureon documents)', () => {
     expect(fake.writes).toEqual(['DELETE astra-ws4.tasks/t1'])
   })
 
+  it('syncs fitness records in their own namespace and clears them on sign-out', async () => {
+    const fake = fakeDocs()
+    const { sync, ws, auth, NS } = await boot()
+    await settle()
+    expect(sync.state).toBe('ready')
+    expect(ws.fitness).toEqual([])
+    expect(fake.lists).toContain(NS.fitness)
+    ws.fitness = [{ id: 'routine1', kind: 'routine', name: 'My routine', exerciseIds: ['Air_Bike'], updated: '2020-01-01T00:00:00Z' }]
+    await settle()
+    expect(fake.writes).toContain('PUT astra-ws4.fitness/routine1')
+    expect(fake.docs.get('astra-ws4.fitness/routine1')?.data.kind).toBe('routine')
+    auth.set({ ph: 'out' })
+    await nextTick()
+    expect(ws.fitness).toEqual([])
+  })
+
   it('applies another device’s changes and deletions, but never over unsaved local edits', async () => {
     const fake = fakeDocs()
     fake.docs.set('astra-ws4.notes/n1', { data: { id: 'n1', title: 'A' }, updated_at: new Date().toISOString() })

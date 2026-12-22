@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import type { FitnessRecord } from '@/features/fitness/model'
 import { ref } from 'vue'
 import { seedWorkspace, type WorkspaceSeed } from '@/data/seed'
 import { useMockAdapters } from '@/api/client'
@@ -29,6 +30,7 @@ export const useWorkspace = defineStore('workspace', () => {
   const log = ref<LogEntry[]>(s.log)
   /** projects start empty in every mode (no fixtures) */
   const projects = ref<Project[]>([])
+  const fitness = ref<FitnessRecord[]>([])
   const agents = ref<Agent[]>(s.agents)
   const repos = ref<Repo[]>(s.repos)
   const keys = ref<EnvKey[]>(s.keys)
@@ -80,7 +82,7 @@ export const useWorkspace = defineStore('workspace', () => {
   }
 
   return {
-    tasks, notes, reminders, events, tags, log, agents, repos, keys, projects,
+    tasks, notes, reminders, events, tags, log, agents, repos, keys, projects, fitness,
     addLog, tagHue, tagCol, tagBg, ensureTag, task, note, reminder, event, noteTitle, project,
     updTask, updNote, updRem, updEvent, updAgent, updRepo, updKey, updProject,
   }
