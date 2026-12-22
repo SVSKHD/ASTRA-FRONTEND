@@ -43,13 +43,17 @@ export interface ChatEvent {
 const ERROR_TEXT: Record<string, string> = {
   ai_not_configured: 'Claude isn’t set up on the server yet · add ANTHROPIC_API_KEY in Environment keys.',
   ai_paused: 'The AI is paused on the server.',
-  budget_exceeded: 'This month’s AI budget is used up, so nothing was sent to Claude.',
+  budget_exceeded: 'This month’s AI budget is used up, so nothing was sent.',
   rate_limited: 'Too many AI requests right now. Wait a moment and try again.',
-  refused: 'Claude declined to answer that.',
-  timeout: 'Claude took too long to answer. Try again.',
-  upstream_error: 'Claude had an error. Try again in a moment.',
+  refused: 'The model declined to answer that.',
+  timeout: 'The model took too long to answer. Try again.',
+  upstream_error: 'The AI provider had an error. Try again in a moment.',
   not_found: 'That conversation no longer exists on the server.',
   ai_error: 'The AI request failed on the server.',
+  provider_not_configured: 'That provider isn’t set up on this Aureon server.',
+  provider_mismatch: 'This conversation uses another provider. Start a new chat for this one.',
+  model_not_available: 'That model isn’t available on this Aureon server.',
+  attachments_not_supported: 'This model can’t read attachments here. Only Claude reads files and images for now.',
 }
 export function chatErrorText(code: string | null | undefined, status?: number): string {
   if (code && ERROR_TEXT[code]) return ERROR_TEXT[code]

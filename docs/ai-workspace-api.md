@@ -125,3 +125,18 @@ self-hosted faster-whisper service at `WHISPER_URL` (internal host, egress-compa
 ## Limits (nginx)
 
 `/api/ai/attachments` 11 MB, `/api/v1/voice/transcribe` 26 MB (the generic `/api/` stays 2 MB).
+
+## As implemented by Aureon (branch `claude/ai-workspace`, docs/48)
+
+Aureon's implementation differs from the contract above in these ways, and the app follows it:
+
+- **Errors** are `{"detail": {"code", "message"}}` (Aureon's convention). `errorMessage()` reads
+  `detail.message`; known codes are always shown with the app's own wording.
+- **`vision`** is `true` only for Claude. The app refuses to send attachments to Gemini or GPT
+  (and keeps the typed text) instead of letting Aureon answer 422 `attachments_not_supported`.
+- **A new Gemini / OpenAI conversation must name a `model`**: the app always sends the chosen one.
+- **201** for fork, artifact create, new version and restore; the artifact writes return the
+  full artifact (a superset of what the app reads).
+- New codes with fixed app wording: `attachments_not_supported`, `invalid_model_output`,
+  `content_too_large`, `turn_not_found`, `too_large`, `unsupported_audio`,
+  `transcription_unavailable`.

@@ -163,7 +163,11 @@ async function requestChange() {
   ask.value = ''
   const p = chat.panels.find((x) => x.key === open.value.panelKey) ?? chat.panels[0]
   awaitingUpdate.value = { from: p.messages.length }
-  await chat.send(`Update this artifact (${rendererFor(kind.value).label}, "${title.value}"): ${msg}\n\nReturn the complete updated version in one fenced block.\n\n\`\`\`${language.value || kind.value}\n${draft.value ?? content.value}\n\`\`\``)
+  const sent = await chat.send(`Update this artifact (${rendererFor(kind.value).label}, "${title.value}"): ${msg}\n\nReturn the complete updated version in one fenced block.\n\n\`\`\`${language.value || kind.value}\n${draft.value ?? content.value}\n\`\`\``)
+  if (!sent) {
+    awaitingUpdate.value = null
+    if (!ask.value) ask.value = msg
+  }
 }
 const update = computed(() => {
   if (!awaitingUpdate.value) return null

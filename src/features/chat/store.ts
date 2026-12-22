@@ -264,11 +264,20 @@ export const useChat = defineStore('chat', () => {
     return { prefix: `Context I'm sharing from my Astra workspace:\n\n${parts.join('\n\n')}\n\n---\n\n`, ws, labels: items.map((c) => c.label) }
   }
 
-  async function send(text: string) {
+  /** false when nothing was sent (the composer keeps the text) */
+  async function send(text: string): Promise<boolean> {
     const body = text.trim()
-    if (!body || busy.value || !available) return
-    if (attachments.value.some((a) => !a.id && !a.error)) return void ui.toast('Wait for the attachments to finish uploading', 'hourglass_top')
+    if (!body || busy.value || !available) return false
+    if (attachments.value.some((a) => !a.id && !a.error)) {
+      ui.toast('Wait for the attachments to finish uploading', 'hourglass_top')
+      return false
+    }
     const atts = attachments.value.filter((a) => a.id)
+    const blind = atts.length ? panels.filter((p) => provider(p.provider)?.vision === false) : []
+    if (blind.length) {
+      ui.toast(`${blind.map((p) => modelName(p.provider, p.model)).join(' and ')} can’t read attachments here. Remove them or pick Claude.`, 'block')
+      return false
+    }
     const ctx = workspaceFor(context.value)
     attachments.value = []
     context.value = []
@@ -285,6 +294,7 @@ export const useChat = defineStore('chat', () => {
       ),
     )
     void loadList()
+    return true
   }
 
   interface Turn {

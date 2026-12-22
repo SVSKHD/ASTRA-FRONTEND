@@ -27,7 +27,8 @@ async function go() {
   if (!canSend.value) return
   const t = text.value
   text.value = ''
-  await chat.send(t)
+  // refused before sending (uploads still running, a model that can't read them): keep the text
+  if (!(await chat.send(t)) && !text.value) text.value = t
 }
 function onKey(e: KeyboardEvent) {
   if (e.key !== 'Enter' || e.isComposing) return

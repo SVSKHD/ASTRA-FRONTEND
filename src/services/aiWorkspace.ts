@@ -165,6 +165,13 @@ const FIXED: Record<string, string> = {
   ai_paused: 'The AI is paused on the server.',
   timeout: 'The AI took too long to answer. Try again.',
   upstream_error: 'The AI provider had an error. Try again in a moment.',
+  attachments_not_supported: 'This model can’t read attachments here. Only Claude reads files and images for now.',
+  invalid_model_output: 'The AI answered in a form Aureon couldn’t check, so nothing was used. Try again.',
+  content_too_large: 'This artifact is larger than Aureon keeps (1 MB per version).',
+  turn_not_found: 'That answer has already finished.',
+  too_large: 'That recording is too large to transcribe.',
+  unsupported_audio: 'Aureon can’t read that audio format.',
+  transcription_unavailable: 'The transcription service isn’t answering right now.',
 }
 /** a route the server doesn't have (rather than a missing record): FastAPI answers {"detail":"Not Found"} */
 const routeMissing = (r: Res) => (r.response.status === 404 && (r.error as { detail?: unknown })?.detail === 'Not Found') || r.response.status === 405
