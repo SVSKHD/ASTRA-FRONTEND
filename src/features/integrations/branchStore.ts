@@ -224,6 +224,7 @@ export const useBranches = defineStore('branches', () => {
         const out = await approvalsService.approve(x.approvalId, { password })
         settleApproval(x.approvalId, out, r)
         if (out.status === 'executed') done++
+        // not reported as done (failed, invalidated or unconfirmed) is never counted as deleted
         else if (out.status !== 'pending') failed++
         bulk.value = { done: done + failed, total: names.length }
       }
@@ -326,7 +327,8 @@ export const useBranches = defineStore('branches', () => {
       const out = await approvalsService.approve(g.approvalId, { password })
       const base = { approvalId: g.approvalId, expiresAt: g.expiresAt }
       if (out.status === 'failed' || out.status === 'invalidated') mark({ ...base, state: out.status, reason: out.reason })
-      else if (out.status === 'pending') mark(base)
+      // pending, or not reported as done: keep the request so the next check reads its real status
+      else if (out.status === 'pending' || out.status === 'unconfirmed') mark(base)
       else if (pending[r.id]?.[name]) {
         // an older open request for this branch is moot now
         delete pending[r.id][name]

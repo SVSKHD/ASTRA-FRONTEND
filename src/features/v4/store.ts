@@ -26,7 +26,7 @@ export const useV4 = defineStore('v4', () => {
    */
   const pw = reactive<Record<string, { v: string; err: string }>>({})
   /** selected orchestration node */
-  const orchSel = ref('a1')
+  const orchSel = ref('api')
   /** "Sign out everywhere" armed (second tap confirms) */
   const acctAll = ref(false)
 

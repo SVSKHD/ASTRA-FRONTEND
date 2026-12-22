@@ -1,11 +1,12 @@
 import { aureon, must, mockDelay, useMockAdapters, type Schemas } from '@/api/client'
-import { fmtDuration } from '@/lib/date'
+import { fmtDuration, hm, toISO } from '@/lib/date'
 import type { Agent, AgentStatus } from '@/types'
 
 export type AureonAgent = Schemas['AgentOut']
 export type SchedulerJob = Schemas['ScheduledJobOut']
 export type AureonRun = Schemas['app__schemas__agents__RunOut']
 export type AureonLog = Schemas['LogOut']
+export type AuditEvent = Schemas['AuditEventOut']
 
 /** UI rows for the Agents dialog's logs and history panes. */
 export interface LogRow {
@@ -20,11 +21,28 @@ export interface RunRow {
   ok: boolean | null
 }
 
+/** One control action on an agent or its job, from Aureon's audit trail (who did what, when). */
+export interface ActivityRow {
+  id: number
+  /** Aureon's event type, e.g. agent_paused, scheduled_job_run */
+  type: string
+  title: string
+  by: string
+  /** local 'YYYY-MM-DDTHH:MM' */
+  at: string
+}
+const localStamp = (iso: string) => {
+  const d = new Date(iso)
+  return `${toISO(d)}T${hm(d)}`
+}
+
 export interface AgentsService {
   /** null in mock mode: the UI keeps its fixture agents. */
   list(signal?: AbortSignal): Promise<Agent[] | null>
   runs(id: string): Promise<RunRow[] | null>
   logs(id: string): Promise<LogRow[] | null>
+  /** Audit events for this agent and its scheduler job (admin-only in Aureon); null in mock mode. */
+  activity(id: string, jobId?: string | null): Promise<ActivityRow[] | null>
   pause(id: string): Promise<void>
   resume(id: string): Promise<void>
   runJob(jobId: string): Promise<void>
@@ -97,6 +115,27 @@ const toLog = (l: AureonLog): LogRow => ({
   m: l.message,
 })
 
+const AUDIT_TITLE: Record<string, string> = {
+  agent_paused: 'Paused',
+  agent_resumed: 'Resumed',
+  scheduled_job_run: 'Run requested (scheduler job)',
+  scheduled_job_pause: 'Scheduler job paused',
+  scheduled_job_resume: 'Scheduler job resumed',
+}
+/** Keep only the audit events about this agent (details.agent_id) or its job (details.job_id). */
+export function toActivity(events: AuditEvent[], id: string, jobId?: string | null): ActivityRow[] {
+  return events
+    .filter((e) => e.details?.agent_id === id || (!!jobId && e.details?.job_id === jobId))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id)
+    .map((e) => ({
+      id: e.id,
+      type: e.event_type,
+      title: AUDIT_TITLE[e.event_type] || titleCase(e.event_type),
+      by: e.actor_email || 'Aureon',
+      at: localStamp(e.created_at),
+    }))
+}
+
 const live: AgentsService = {
   async list(signal) {
     const [agents, jobs] = await Promise.all([
@@ -113,6 +152,12 @@ const live: AgentsService = {
   async logs(id) {
     const page = must(await aureon.GET('/api/agents/{agent_id}/logs', { params: { path: { agent_id: id }, query: { limit: 100 } } }))
     return page.items.map(toLog).reverse()
+  },
+  async activity(id, jobId) {
+    const read = async (prefix: string) =>
+      must(await aureon.GET('/api/v1/audit/events', { params: { query: { event_type: prefix, limit: 200 } } })).items
+    const [agentEv, jobEv] = await Promise.all([read('agent_'), jobId ? read('scheduled_job_') : Promise.resolve([])])
+    return toActivity([...agentEv, ...jobEv], id, jobId)
   },
   async pause(id) {
     must(await aureon.POST('/api/agents/{agent_id}/pause', { params: { path: { agent_id: id } } }))
@@ -136,6 +181,7 @@ const mock: AgentsService = {
   list: async () => null,
   runs: async () => null,
   logs: async () => null,
+  activity: async () => null,
   pause: ok, resume: ok, runJob: ok, pauseJob: ok, resumeJob: ok,
 }
 

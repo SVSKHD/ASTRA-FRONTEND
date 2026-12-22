@@ -17,7 +17,8 @@ export type Source = 'agents' | 'keys' | 'github' | 'approvals' | 'health'
 const NEEDS: Partial<Record<DialogName, Source[]>> = {
   agents: ['agents'],
   agF: ['agents'],
-  orch: ['agents'],
+  // waiting Claude approvals draw agent → approval engine lines
+  orch: ['agents', 'approvals'],
   keys: ['keys'],
   kEdit: ['keys'],
   gh: ['github'],
