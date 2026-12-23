@@ -38,7 +38,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       :aria-label="t.l"
       :aria-keyshortcuts="`Alt+${i + 1}`"
       :data-tip="`${t.l} · Alt+${i + 1}`"
-      class="relative grid h-11 w-[52px] max-[359px]:w-[46px] cursor-pointer place-items-center rounded-[22px] border-0 bg-transparent transition-[color] duration-200"
+      class="relative grid h-11 w-[52px] max-[420px]:w-[48px] max-[359px]:w-[42px] cursor-pointer place-items-center rounded-[22px] border-0 bg-transparent transition-[color] duration-200"
       :style="{ color: i === idx ? 'var(--accent)' : 'var(--text2)' }"
       @click="select(t.id)"
     >

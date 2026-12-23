@@ -49,6 +49,12 @@ export interface WorkspaceSettings {
    * exactly (synced, so every device uses the same list).
    */
   aiVocabulary: string[]
+  /** Fitness: weight and length units for display (stored in kg / cm), default rest, auto-start rest after a set */
+  fitnessUnit: 'kg' | 'lb'
+  fitnessLength: 'cm' | 'in'
+  fitnessRest: number
+  fitnessAutoRest: boolean
+  fitnessAwake: boolean
   /** trading */
   tradeUrl: string
   tradeSame: boolean
@@ -63,6 +69,7 @@ export const useSettings = defineStore('settings', () => {
     writingOn: false, writingMode: 'manual', writingSpell: true, writingGrammar: true, writingSentences: false, writingStyle: 'neutral', writingDelay: 1500,
     ghArchived: {},
     aiVocabulary: ['Astra', 'Aureon', 'Aquakart', 'Spasta', 'Kratos', 'Jenkins', 'GitHub', 'cTrader', 'MT5', 'XAUUSD'],
+    fitnessUnit: 'kg', fitnessLength: 'cm', fitnessRest: 90, fitnessAutoRest: true, fitnessAwake: true,
     tradeUrl: '/trading', tradeSame: true, voiceConn: 'simulated',
   })
   function set<K extends keyof WorkspaceSettings>(k: K, v: WorkspaceSettings[K]) {

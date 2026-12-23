@@ -44,6 +44,11 @@ const loadChatView = () => import('@/features/chat/ChatView.vue')
 const loadChatToolbar = () => import('@/features/chat/ChatToolbar.vue')
 const ChatView = defineAsyncComponent(loadChatView)
 const ChatToolbar = defineAsyncComponent(loadChatToolbar)
+// Fitness is its own chunk too (its catalogue is a further chunk, loaded when the tab opens)
+const loadFitnessView = () => import('@/features/fitness/FitnessView.vue')
+const loadFitnessToolbar = () => import('@/features/fitness/FitnessToolbar.vue')
+const FitnessView = defineAsyncComponent(loadFitnessView)
+const FitnessToolbar = defineAsyncComponent(loadFitnessToolbar)
 const prefetchChat = () => void Promise.all([loadChatView(), loadChatToolbar()]).catch(() => {})
 if (typeof requestIdleCallback === 'function') requestIdleCallback(prefetchChat, { timeout: 4000 })
 else setTimeout(prefetchChat, 2500)
@@ -69,6 +74,7 @@ const VIEWS: Record<string, [Component, Component]> = {
   notes: [NotesView, NotesToolbar],
   timeline: [TimelineView, TimelineToolbar],
   chat: [ChatView, ChatToolbar],
+  fitness: [FitnessView, FitnessToolbar],
 }
 /** screens mount on first visit and then stay mounted */
 const seen = reactive(new Set<string>([ui.tab]))

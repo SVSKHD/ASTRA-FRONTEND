@@ -34,12 +34,14 @@ import { useWriting } from '@/features/writing-assistant/engine'
 import { copyText } from '@/lib/clipboard'
 import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
+import MuscleMap from '@/features/fitness/MuscleMap.vue'
+import FitChart from '@/features/fitness/FitChart.vue'
 
 const ui = useUi()
 const theme = useTheme()
 
 /** every component file, as text, loaded on demand */
-const SOURCES = import.meta.glob(['../../components/ui/*.vue', '../integrations/SegPills.vue', '../integrations/MiniDialog.vue', '../v4/SegTabs.vue', '../todo/TodoRow.vue', '../todo/ChecklistEditor.vue', '../writing-assistant/WritingPopover.vue', '../../interaction/*.ts', '../../lib/clipboard.ts'], {
+const SOURCES = import.meta.glob(['../../components/ui/*.vue', '../integrations/SegPills.vue', '../integrations/MiniDialog.vue', '../v4/SegTabs.vue', '../todo/TodoRow.vue', '../todo/ChecklistEditor.vue', '../writing-assistant/WritingPopover.vue', '../../interaction/*.ts', '../../lib/clipboard.ts', '../fitness/MuscleMap.vue', '../fitness/FitChart.vue'], {
   query: '?raw',
   import: 'default',
 }) as Record<string, () => Promise<string>>
@@ -60,6 +62,7 @@ const selecting = ref(false)
 const kitTags = ref<string[]>(['work', 'design'])
 const writing = useWriting()
 const kitText = ref('Please reveiw the frontend intergration before tommorow.')
+const kitMuscle = ref('')
 const kitChecks = ref<TaskCheck[]>([
   { id: 'k1', t: 'Draft the notes', d: true },
   { id: 'k2', t: 'Get a review', d: false },
@@ -172,6 +175,8 @@ const ENTRIES: Entry[] = [
   { id: 'aibubble', title: 'AIActivityBubble', what: 'What an AI is doing right now, in the provider\u2019s colours (Claude copper, Gemini multicolour, GPT monochrome). States come only from real stream events (sent, tool, text, done, error, stop); it never invents reasoning. Click opens the panel of those events. Fixed size (no layout shift), pauses off screen and in background tabs, still for reduced motion.', file: 'AIActivityBubble.vue', usage: `<AIActivityBubble :provider="p.provider" :state="p.activity" :label="modelName" :elapsed="'3.2 s'" @open="showActivity = true" />\n\n// states: idle listening transcribing understanding thinking searching\n//         tools artifact streaming completed failed cancelled` },
   { id: 'providerlogo', title: 'ProviderLogo', what: 'Small original marks for each AI provider (not the vendors\u2019 logos), with an accessible name. Unknown providers get a neutral ring.', file: 'ProviderLogo.vue', usage: `<ProviderLogo provider="anthropic" :size="20" />\n<ProviderLogo provider="google" label="Gemini 2.5 Pro" />` },
   { id: 'sandbox', title: 'SandboxFrame', what: 'Runs generated web content (artifacts) in public/sandbox.html inside sandbox="allow-scripts" without allow-same-origin: an opaque origin with no Astra cookies, storage, credentials or parent page, and a CSP with no network. The document arrives by postMessage. If the server does not serve /sandbox.html with its own headers yet, it says so instead of showing a blank frame.', file: 'SandboxFrame.vue', usage: `<SandboxFrame :doc="sandboxDoc(html, { full: true })" title="Counter app preview" />` },
+  { id: 'musclemap', title: 'MuscleMap', what: 'Front and back body outline (Spasta\u2019s own drawing, no photos) that colours the 17 muscle groups: primary in the accent, secondary lighter, or a heat map from counts (sets per muscle). Interactive mode makes each muscle a button (keyboard and screen reader too) and emits pick. Theme colours only; still for reduced motion. Used by the Fitness library, exercise detail, workout and dashboard.', file: 'MuscleMap.vue', usage: `<MuscleMap :primary="['chest']" :secondary="['triceps', 'shoulders']" :size="140" />\n<MuscleMap :counts="{ chest: 9, quadriceps: 6 }" />\n<MuscleMap interactive :selected="muscle" @pick="(m) => (muscle = m)" />` },
+  { id: 'fitchart', title: 'FitChart', what: 'One series, bars or a line, sized to its container: thin marks, a recessive grid, the value on hover or keyboard focus, and a screen-reader table of every point. Shows its empty text instead of a fake chart when there is nothing recorded. Used for weekly training, strength progression and bodyweight. The values below are examples on this page only.', file: 'FitChart.vue', usage: `<FitChart title="Workouts per week" :points="weeks.map((w) => ({ label: w.week_start.slice(5), value: w.sessions, tip: w.sessions + ' workouts' }))" />\n<FitChart kind="line" title="Bodyweight" :points="pts" empty="No weigh-ins yet" />` },
   { id: 'scroll', title: 'ScrollArea', what: 'Scrolling body with soft edge fades and up / down arrows when there is more.', file: 'ScrollArea.vue', usage: `<ScrollArea content-class="flex flex-col gap-3 p-4">…long content…</ScrollArea>` },
   { id: 'dialogs', title: 'Dialogs', what: 'GlassDialog for full dialogs (a bottom sheet on phones), MiniDialog for small confirms. Register the name in stores/ui.ts and DialogHost; open with ui.open(name, props). Back / edge swipe closes the top one. On phones the sheet has a grip (SheetGrip + useSheetDrag in interaction/sheetDrag.ts): drag down to close, up to expand, tap to toggle; the header drags too. Custom sheets add the same two lines.', file: 'GlassDialog.vue', usage: `<GlassDialog name="sync" label="Connections" icon="cloud_sync" size="M">\n  …\n  <template #footer="{ close }"><button @click="close">Done</button></template>\n</GlassDialog>\n\n// open it\nui.open('sync')
 
@@ -182,14 +187,14 @@ const drag = useSheetDrag({ panel, enabled: () => ui.mobile, expandable: () => t
   <header class="touch-none" v-on="drag.head">…</header>` },
   { id: 'feedback', title: 'Toast · menu', what: 'ui.toast(message, icon, undo?) for results (with Undo for anything destructive); ui.openMenu(event, items) for row and toolbar menus.', usage: `ui.toast('Task deleted', 'delete', () => restore())\nui.openMenu(e, [\n  { icon: 'open_in_full', label: 'Open details', run: open },\n  { sep: true },\n  { icon: 'delete', label: 'Delete', danger: true, run: remove },\n])` },
   { id: 'fields', title: 'Fields', what: 'Text, multi-line, search, date and time inputs. Forms use .field (42px, filled, accent border on focus) with a .label above; textareas add height: auto. Search is the filled pill with an icon. On touch, inputs are 16px so iOS never zooms. Labels are real <label>s.', usage: `<label class="flex flex-col gap-1.5">\n  <span class="label">Title</span>\n  <input v-model="title" class="field" autocomplete="off" />\n</label>\n<textarea v-model="desc" rows="3" class="field !h-auto py-2.5" />\n<label class="flex h-10 items-center gap-2 rounded-xl bg-fill px-3">\n  <span class="ms text-[19px] text-text3">search</span>\n  <input v-model="q" type="search" class="min-w-0 flex-1 border-0 bg-transparent" />\n</label>` },
-  { id: 'keyboard', title: 'Keyboard', what: 'Every row of tabs takes the keyboard (v-roving, interaction/roving.ts): Tab enters the row on the selected item, \u2190 \u2192 (\u2191 \u2193) move and select, Home / End jump to the ends. The main tabs also open with Alt+1\u2026Alt+5 from anywhere (not while a dialog is open). New tab rows add v-roving to their container; SegmentedControl, SegPills and SegTabs already have it.', file: 'roving.ts', usage: `<div v-roving role="tablist" aria-label="View">\n  <button v-for="t in tabs" role="tab" :aria-selected="t.k === sel" @click="sel = t.k">{{ t.l }}</button>\n</div>` },
+  { id: 'keyboard', title: 'Keyboard', what: 'Every row of tabs takes the keyboard (v-roving, interaction/roving.ts): Tab enters the row on the selected item, \u2190 \u2192 (\u2191 \u2193) move and select, Home / End jump to the ends. The main tabs also open with Alt+1\u2026Alt+6 from anywhere (not while a dialog is open). New tab rows add v-roving to their container; SegmentedControl, SegPills and SegTabs already have it.', file: 'roving.ts', usage: `<div v-roving role="tablist" aria-label="View">\n  <button v-for="t in tabs" role="tab" :aria-selected="t.k === sel" @click="sel = t.k">{{ t.l }}</button>\n</div>` },
   { id: 'interaction', title: 'Touch, motion and the browser', what: 'Press feedback, springs and transitions are app-wide (interaction/). The browser never fills app fields (autofill.ts) and copies happen inside the tap (lib/clipboard.ts). See CLAUDE.md.', file: 'autofill.ts', usage: `// press feedback: automatic on buttons, role=tab/switch, .pressable\n// copy a value that is still loading, on iPhone too\ncopyText(fetchValue())\n// a field that may be autofilled (login only)\n<input autocomplete="current-password" />` },
   { id: 'map', title: 'Component map', what: 'Where every shared component, global style class, directive and UI call is used, read from the source when the app is built (component-map.ts), so it is always current. Before building something new, search here: if it exists, reuse it; if a screen still uses a one-off, move it onto the shared piece.', usage: `// in code: import map from 'virtual:component-map'\n// each item: { name, kind, file, uses: [{ file, n }] }` },
 ]
 const GROUP: Record<string, Group> = {
   themes: 'Foundations', tokens: 'Foundations', type: 'Foundations', glass: 'Foundations',
   buttons: 'Forms', fields: 'Forms', menuselect: 'Forms', checkbox: 'Forms', segmented: 'Forms', segpills: 'Forms', switch: 'Forms', tagnew: 'Forms', writing: 'Forms',
-  liquid: 'Components', row: 'Components', checklist: 'Components', branchtree: 'Components', swiperow: 'Components', aibubble: 'Components', providerlogo: 'Components', sandbox: 'Components', scroll: 'Components',
+  liquid: 'Components', row: 'Components', checklist: 'Components', branchtree: 'Components', swiperow: 'Components', aibubble: 'Components', providerlogo: 'Components', musclemap: 'Components', fitchart: 'Components', sandbox: 'Components', scroll: 'Components',
   dialogs: 'Patterns', feedback: 'Patterns', keyboard: 'Patterns', interaction: 'Patterns',
   map: 'Reference',
 }
@@ -197,7 +202,7 @@ const MAPS: Record<string, string[]> = {
   glass: ['.glass', '.glass-strong'], buttons: ['.btn', '.btn-primary', '.btn-quiet', '.btn-danger', '.icon-btn'], fields: ['.field', '.label'],
   menuselect: ['MenuSelect'], checkbox: ['CheckBox'], segmented: ['SegmentedControl'], segpills: ['SegPills', 'SegTabs'], switch: ['SwitchToggle'], tagnew: ['TagCreate'],
   writing: ['v-writing', 'WritingPopover'], liquid: ['LiquidIndicator'], row: ['TodoRow'], checklist: ['ChecklistEditor'], branchtree: ['BranchTree'], swiperow: ['SwipeRow'],
-  aibubble: ['AIActivityBubble'], providerlogo: ['ProviderLogo'], sandbox: ['SandboxFrame'], scroll: ['ScrollArea'], dialogs: ['GlassDialog', 'MiniDialog', 'SheetGrip', 'ui.open (dialogs)'],
+  aibubble: ['AIActivityBubble'], providerlogo: ['ProviderLogo'], musclemap: ['MuscleMap'], fitchart: ['FitChart'], sandbox: ['SandboxFrame'], scroll: ['ScrollArea'], dialogs: ['GlassDialog', 'MiniDialog', 'SheetGrip', 'ui.open (dialogs)'],
   feedback: ['ui.toast', 'ui.openMenu'], keyboard: ['v-roving'], interaction: ['copyText'],
 }
 for (const e of ENTRIES) {
@@ -479,6 +484,15 @@ const back = () => {
             </div>
             <div v-else-if="e.id === 'providerlogo'" class="flex flex-wrap items-center gap-4">
               <span v-for="pv in ['anthropic', 'google', 'openai', 'other']" :key="pv" class="flex items-center gap-2 text-[.88em]"><ProviderLogo :provider="pv" :size="24" />{{ pv }}</span>
+            </div>
+            <div v-else-if="e.id === 'musclemap'" class="flex flex-wrap items-start gap-6">
+              <MuscleMap :primary="['chest']" :secondary="['triceps', 'shoulders']" :size="130" />
+              <MuscleMap interactive :selected="kitMuscle" :size="130" @pick="(m) => (kitMuscle = m)" />
+              <p class="m-0 self-center text-[.86em] text-text2">Picked: {{ kitMuscle || 'none' }}</p>
+            </div>
+            <div v-else-if="e.id === 'fitchart'" class="grid max-w-[640px] gap-4 sm:grid-cols-2">
+              <FitChart title="Example: workouts per week" :points="[3, 4, 2, 5, 4, 3].map((v, i) => ({ label: 'W' + (i + 1), value: v, tip: v + ' workouts' }))" />
+              <FitChart kind="line" title="Example: top set" :points="[60, 62.5, 62.5, 65, 67.5].map((v, i) => ({ label: 'S' + (i + 1), value: v, tip: v + ' kg' }))" />
             </div>
             <div v-else-if="e.id === 'sandbox'" class="h-[120px] max-w-[420px] overflow-hidden rounded-r2 border border-sep">
               <SandboxFrame :doc="kitSandbox" title="Sandbox demo" />
