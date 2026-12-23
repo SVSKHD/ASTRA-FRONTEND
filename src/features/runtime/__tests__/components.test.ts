@@ -221,17 +221,30 @@ describe('RuntimeConfirmDialog', () => {
   it('retry: all chosen = no step_keys; a subset sends those keys; none chosen cannot confirm', async () => {
     const steps = [step('a', { status: 'failed' }), step('b', { status: 'uncertain' }), step('c', { status: 'succeeded' })]
     const { w, retry } = setup({ kind: 'retry' }, runOf('failed', steps))
-    const boxes = w.findAll('[role="checkbox"]')
+    const boxes = w.findAll('[data-test="retry-steps"] [role="checkbox"]')
     expect(boxes).toHaveLength(2)
     await w.find('[data-test="confirm"]').trigger('click')
     await flushPromises()
-    expect(retry).toHaveBeenLastCalledWith(undefined)
+    expect(retry).toHaveBeenLastCalledWith(undefined, false)
     await boxes[1].trigger('click')
     await w.find('[data-test="confirm"]').trigger('click')
     await flushPromises()
-    expect(retry).toHaveBeenLastCalledWith(['a'])
+    expect(retry).toHaveBeenLastCalledWith(['a'], false)
     await boxes[0].trigger('click')
     expect(w.find('[data-test="confirm"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('retry: the pause state is an explicit choice, default run at once (F-1)', async () => {
+    const steps = [step('a', { status: 'cancelled' })]
+    const { w, retry } = setup({ kind: 'retry' }, runOf('cancelled', steps, { paused: true }))
+    const note = () => w.find('[data-test="retry-pause-note"]').text()
+    expect(note()).toContain('run right away')
+    expect(note()).toContain('does not keep that pause')
+    await w.find('[data-test="keep-paused"]').trigger('click')
+    expect(note()).toContain('until you press Resume')
+    await w.find('[data-test="confirm"]').trigger('click')
+    await flushPromises()
+    expect(retry).toHaveBeenLastCalledWith(undefined, true)
   })
 
   it('reconcile needs a decision before it can confirm', async () => {

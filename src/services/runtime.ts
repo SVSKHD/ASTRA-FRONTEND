@@ -57,8 +57,11 @@ export interface RuntimeService {
   graph(workflowId: string, version: number, signal?: AbortSignal): Promise<RuntimeGraph | null>
   /** POST …/pause · …/resume · …/cancel with {reason?} */
   prepareControl(runId: string, action: ControlAction, reason?: string): PreparedControl
-  /** POST …/retry with {step_keys?}: omitted = every failed and uncertain step */
-  prepareRetry(runId: string, stepKeys?: string[]): PreparedControl
+  /**
+   * POST …/retry with {step_keys?, paused}: step_keys omitted = every failed and cancelled step.
+   * `paused` is always sent: the retried run's pause state is chosen, never inherited.
+   */
+  prepareRetry(runId: string, stepKeys?: string[], paused?: boolean): PreparedControl
   /** POST …/steps/{step_id}/reconcile (admin) */
   prepareReconcile(runId: string, stepId: string, decision: ReconcileDecision, note?: string): PreparedControl
 }
@@ -132,11 +135,11 @@ const live: RuntimeService = {
     ),
   prepareControl: (runId, action, r) =>
     prepared((key) => aureon.POST(CONTROL_PATH[action], { params: { path: { run_id: runId }, header: { 'Idempotency-Key': key } }, body: reason(r) })),
-  prepareRetry: (runId, stepKeys) =>
+  prepareRetry: (runId, stepKeys, paused = false) =>
     prepared((key) =>
       aureon.POST('/api/v1/runtime/runs/{run_id}/retry', {
         params: { path: { run_id: runId }, header: { 'Idempotency-Key': key } },
-        body: stepKeys && stepKeys.length ? { step_keys: [...stepKeys] } : {},
+        body: stepKeys && stepKeys.length ? { step_keys: [...stepKeys], paused } : { paused },
       }),
     ),
   prepareReconcile: (runId, stepId, decision, note) =>

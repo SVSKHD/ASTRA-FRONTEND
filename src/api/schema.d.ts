@@ -7318,8 +7318,10 @@ export interface paths {
         put?: never;
         /**
          * Retry Run
-         * @description Re-queue the failed, uncertain and cancelled steps (or the given ones) and the
-         *     dependents skipped or cancelled because of them. Succeeded steps keep their outputs.
+         * @description Re-queue the failed and cancelled steps (or the given ones) and the dependents
+         *     skipped or cancelled because of them. Succeeded steps keep their outputs. `paused` sets
+         *     the run's pause state explicitly (default false: it runs at once, whatever it was before);
+         *     uncertain steps need an admin reconcile instead.
          */
         post: operations["retry_run_api_v1_runtime_runs__run_id__retry_post"];
         delete?: never;
@@ -16719,6 +16721,11 @@ export interface components {
         };
         /** RuntimeRetryIn */
         RuntimeRetryIn: {
+            /**
+             * Paused
+             * @default false
+             */
+            paused: boolean;
             /** Step Keys */
             step_keys?: string[] | null;
         };
