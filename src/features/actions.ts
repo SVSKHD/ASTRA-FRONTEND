@@ -63,6 +63,8 @@ export interface AppActions {
   /** open a trip by name or id; a new trip when empty */
   openTrip(q?: string): void
   newTrip(o?: { placeIds?: string[] }): void
+  /** workflow runtime workspace (Phase 3), optionally on one run or workflow */
+  openRuntime(o?: { runId?: string; workflowId?: string }): void
   // shell
   openSearch(q?: string): void
   openTheme(): void
@@ -108,6 +110,7 @@ function defaults(): AppActions {
     openPlaces: () => ui.setTab('timeline'),
     openTrip: () => ui.open('tripEdit', {}),
     newTrip: (init) => ui.open('tripEdit', { placeIds: init?.placeIds ?? [] }),
+    openRuntime: (p) => ui.open('runtime', { ...(p?.runId ? { runId: p.runId } : {}), ...(p?.workflowId ? { workflowId: p.workflowId } : {}) }),
     openSearch: (q = '') => ui.open('search', { q }),
     openTheme: o('theme'),
     openSettings: (section = null) => ui.open('settings', { section }),

@@ -99,7 +99,7 @@ From `docs/places/providers.md`. The official terms pages couldn't be fetched fr
 
 ### Google Places API (New)
 
-- Used only when `GOOGLE_MAPS_API_KEY` is set in Aureon (settings category `places`).
+- Used only when `GOOGLE_MAPS_API_KEY` is set in Aureon's `.env` (Places settings are `.env` only; see Aureon `docs/50-places.md`).
 - Enable "Places API (New)", plus "Routes API" only if you turn on `PLACES_ROUTES_ENABLED`.
 - Caching rules followed:
   - `place_id` is kept indefinitely;

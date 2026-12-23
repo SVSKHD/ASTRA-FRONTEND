@@ -55,6 +55,14 @@ export interface WorkspaceSettings {
   fitnessRest: number
   fitnessAutoRest: boolean
   fitnessAwake: boolean
+  /** Fitness 3D: show reviewed 3D movements, turn the camera slowly by itself */
+  fitness3d: boolean
+  fitness3dAutoRotate: boolean
+  /**
+   * Reviews of the 3D movement drafts, per clip: the clip's content hash, when, approved or not
+   * (with what needs changing). Only approved clips with a matching hash are shown.
+   */
+  fitness3dReview: Record<string, { hash: string; at: string; ok: boolean; note?: string }>
   /** trading */
   tradeUrl: string
   tradeSame: boolean
@@ -70,6 +78,7 @@ export const useSettings = defineStore('settings', () => {
     ghArchived: {},
     aiVocabulary: ['Astra', 'Aureon', 'Aquakart', 'Spasta', 'Kratos', 'Jenkins', 'GitHub', 'cTrader', 'MT5', 'XAUUSD'],
     fitnessUnit: 'kg', fitnessLength: 'cm', fitnessRest: 90, fitnessAutoRest: true, fitnessAwake: true,
+    fitness3d: true, fitness3dAutoRotate: false, fitness3dReview: {},
     tradeUrl: '/trading', tradeSame: true, voiceConn: 'simulated',
   })
   function set<K extends keyof WorkspaceSettings>(k: K, v: WorkspaceSettings[K]) {

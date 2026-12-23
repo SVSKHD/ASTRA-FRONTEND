@@ -31,7 +31,7 @@ const setAction = (a: AiAction, v: boolean) => pl.setAi({ actions: { ...(ai.valu
       <span class="label">Place details</span>
       <div class="prov">
         <span class="ms text-[20px]" :class="pl.providers?.google.configured ? 'text-ok' : 'text-text3'">{{ pl.providers?.google.configured ? 'check_circle' : 'radio_button_unchecked' }}</span>
-        <span class="min-w-0 flex-1"><b>Google Maps</b><br /><span class="text-[.84em] text-text2">{{ pl.providers?.google.configured ? 'Set up in Aureon. Ratings, opening hours and photos come from Google.' : 'Not set up. Add GOOGLE_MAPS_API_KEY in Aureon (Environment keys) for ratings, opening hours and Google photos.' }}</span></span>
+        <span class="min-w-0 flex-1"><b>Google Maps</b><br /><span class="text-[.84em] text-text2">{{ pl.providers?.google.configured ? 'Set up in Aureon. Ratings, opening hours and photos come from Google.' : 'Not set up. Add GOOGLE_MAPS_API_KEY to Aureon’s .env (then restart Aureon) for ratings, opening hours and Google photos.' }}</span></span>
       </div>
       <div class="prov">
         <span class="ms text-[20px]" :class="pl.providers?.osm.enabled ? 'text-ok' : 'text-text3'">{{ pl.providers?.osm.enabled ? 'check_circle' : 'radio_button_unchecked' }}</span>

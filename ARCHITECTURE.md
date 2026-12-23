@@ -202,6 +202,13 @@ Sixth main tab (Alt+6), `features/fitness/`. Contract: `docs/fitness-api.md`; de
   sending fitness data, and the workflow's own switch is on. Every call is listed with model, tokens
   and cost. AI never changes a plan by itself.
 - **UI**: `MuscleMap.vue` (own SVG) and `FitChart.vue` (one series, sr-only table) are in /uikit.
+- **3D movements** (`three/`, `docs/fitness/3d.md`): `Exercise3DViewer.vue` with `ExerciseModel`,
+  `EquipmentRenderer`, `MuscleHighlighter` and `ExercisePlaybackControls`; `engine.ts` (three.js, a
+  lazy chunk) caches the figure, clips and equipment from `public/fitness3d/v1` (built by
+  `tools/fitness3d/`), renders on demand, pauses when hidden and disposes on close. `registry.ts` +
+  `movements.json` (versioned) map exercises to clips; a clip shows only with an approving review of
+  its content hash in the synced settings (`fitness3dReview`, `Review3DDialog.vue`). Without WebGL:
+  still frames.
 
 ## Places to Visit & trips (Timeline tab)
 

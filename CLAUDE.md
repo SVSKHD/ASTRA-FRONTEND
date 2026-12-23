@@ -80,6 +80,13 @@ Architecture in ARCHITECTURE.md, contract in `docs/fitness-api.md`.
   AI suggestions never change a routine or schedule without approval. No medical, diet or rehab advice.
 - No exercise photos (free-exercise-db images are unlicensed); no openGym code or media (AGPL,
   proprietary media). The body map is our own SVG.
+- **3D movements** (`features/fitness/three/`, docs in `docs/fitness/3d.md`): only our own assets,
+  built in Blender by `tools/fitness3d/`. Muscles always come from the exercise's catalogue entry;
+  never show activation intensities. A movement maps only to exercises it shows exactly, and shows in
+  the app only after an approving review of its exact clip hash (Fitness settings → 3D movements).
+  Never claim coverage for an exercise without its own reviewed movement. three.js stays in the lazy
+  `engine` chunk; the viewer renders only while something moves, stops when hidden, frees everything
+  on close and falls back to still frames without WebGL.
 
 ## Places to Visit & trips (Timeline → Places)
 
