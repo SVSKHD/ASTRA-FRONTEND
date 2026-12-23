@@ -63,6 +63,7 @@ function run(c: string, a = '') {
     case '/find': return act.openSearch(a)
     case '/mail': return act.openMail()
     case '/inbox': return act.openInbox()
+    case '/runtime': return act.openRuntime()
     case '/sync': return act.openConnections()
     case '/account': return act.openAccount()
     default: ui.toast('Unknown command ' + c, 'help')

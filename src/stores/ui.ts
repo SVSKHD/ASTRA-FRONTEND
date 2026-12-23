@@ -27,6 +27,8 @@ export type DialogName =
   | 'fitExercise' | 'fitRoutine' | 'fitProgram' | 'fitSchedule' | 'fitSession' | 'fitBody' | 'fitSettings' | 'fitDeleteAll' | 'fitPick' | 'fitCustom'
   // v4
   | 'acct' | 'mail' | 'inbox' | 'sync' | 'orch' | 'syncLog'
+  // workflow runtime (Phase 3)
+  | 'runtime' | 'rtConfirm'
 
 export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat' | 'fitness'
 export const TABS: { id: TabId; i: string; l: string }[] = [
