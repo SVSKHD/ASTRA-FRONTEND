@@ -16,6 +16,9 @@ const ui = useUi()
 const rt = useRuntime()
 
 const reason = ref('')
+/** retry: the run's pause state afterwards is chosen here, never inherited (default: runs at once) */
+const keepPaused = ref(false)
+const wasPaused = computed(() => !!rt.run?.paused)
 const note = ref('')
 const decision = ref<ReconcileDecision | null>(null)
 const retryable = computed(() => (rt.run ? controlsFor(rt.run).retryable : []))
@@ -43,7 +46,10 @@ async function confirm() {
   else if (props.kind === 'retry') {
     const keys = [...picked.value]
     // every retryable step picked = let Aureon re-queue all failed, cancelled and uncertain steps
-    ok = await rt.retry(keys.length === retryable.value.length ? undefined : retryable.value.map((s) => s.key).filter((k) => picked.value.has(k)))
+    ok = await rt.retry(
+      keys.length === retryable.value.length ? undefined : retryable.value.map((s) => s.key).filter((k) => picked.value.has(k)),
+      keepPaused.value,
+    )
   } else if (props.stepId && decision.value) ok = await rt.reconcile(props.stepId, decision.value, note.value)
   if (ok) close()
 }
@@ -68,6 +74,15 @@ async function confirm() {
         <CheckBox v-for="s in retryable" :key="s.key" :model-value="picked.has(s.key)" @update:model-value="(v: boolean) => toggle(s.key, v)">
           <span class="text-[.86em]">{{ s.name || s.key }}</span> <span class="font-mono text-[.72em] text-text2">{{ s.key }} · {{ s.status }}</span>
         </CheckBox>
+      </div>
+      <div v-if="retryable.length" class="flex flex-col gap-1.5 border-t border-line pt-2.5" data-test="retry-pause">
+        <CheckBox v-model="keepPaused" data-test="keep-paused">
+          <span class="text-[.86em]">Keep the run paused</span>
+        </CheckBox>
+        <span class="text-[.8em] leading-normal text-text2 [text-wrap:pretty]" data-test="retry-pause-note">
+          {{ keepPaused ? 'The steps are queued, but nothing runs until you press Resume.' : 'The steps run right away.' }}
+          <template v-if="wasPaused && !keepPaused"> This run was paused when it stopped; retrying does not keep that pause.</template>
+        </span>
       </div>
     </template>
 

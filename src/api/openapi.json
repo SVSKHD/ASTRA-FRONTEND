@@ -27775,6 +27775,11 @@
       "RuntimeRetryIn": {
         "additionalProperties": false,
         "properties": {
+          "paused": {
+            "default": false,
+            "title": "Paused",
+            "type": "boolean"
+          },
           "step_keys": {
             "anyOf": [
               {
@@ -75062,7 +75067,7 @@
     },
     "/api/v1/runtime/runs/{run_id}/retry": {
       "post": {
-        "description": "Re-queue the failed, uncertain and cancelled steps (or the given ones) and the\ndependents skipped or cancelled because of them. Succeeded steps keep their outputs.",
+        "description": "Re-queue the failed and cancelled steps (or the given ones) and the dependents\nskipped or cancelled because of them. Succeeded steps keep their outputs. `paused` sets\nthe run's pause state explicitly (default false: it runs at once, whatever it was before);\nuncertain steps need an admin reconcile instead.",
         "operationId": "retry_run_api_v1_runtime_runs__run_id__retry_post",
         "parameters": [
           {

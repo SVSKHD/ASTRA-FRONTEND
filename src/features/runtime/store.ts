@@ -318,7 +318,8 @@ export const useRuntime = defineStore('runtime', () => {
   }
 
   const control = (a: ControlAction, reason?: string) => act(a, reason?.trim() || null, (id) => runtimeService.prepareControl(id, a, reason))
-  const retry = (stepKeys?: string[]) => act('retry', stepKeys ?? null, (id) => runtimeService.prepareRetry(id, stepKeys))
+  const retry = (stepKeys?: string[], paused = false) =>
+    act('retry', [stepKeys ?? null, paused], (id) => runtimeService.prepareRetry(id, stepKeys, paused))
   const reconcile = (stepId: string, decision: ReconcileDecision, note?: string) =>
     act('reconcile', [stepId, decision, note?.trim() || null], (id) => runtimeService.prepareReconcile(id, stepId, decision, note))
   /** Re-send the last failed action with its own Idempotency-Key (never a second action). */

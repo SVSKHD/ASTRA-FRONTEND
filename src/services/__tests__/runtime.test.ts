@@ -113,14 +113,20 @@ describe('runtime service: controls', () => {
     expect(calls[1].idem).toBe(p.idempotencyKey)
   })
 
-  it('retry sends step_keys only when some are chosen', async () => {
+  it('retry sends step_keys only when some are chosen, and always an explicit paused', async () => {
     const { rt } = await load()
     const runId = crypto.randomUUID()
     const calls = fakeAureon({ 'POST /api/v1/runtime/runs/{id}/retry': () => ({ id: runId }) })
     await rt.prepareRetry(runId).send()
     await rt.prepareRetry(runId, []).send()
     await rt.prepareRetry(runId, ['fetch', 'score']).send()
-    expect(calls.map((c) => c.body)).toEqual([{}, {}, { step_keys: ['fetch', 'score'] }])
+    await rt.prepareRetry(runId, undefined, true).send()
+    expect(calls.map((c) => c.body)).toEqual([
+      { paused: false },
+      { paused: false },
+      { step_keys: ['fetch', 'score'], paused: false },
+      { paused: true },
+    ])
     expect(calls.every((c) => c.path === `/api/v1/runtime/runs/${runId}/retry` && !!c.idem)).toBe(true)
   })
 
