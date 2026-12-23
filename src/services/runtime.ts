@@ -1,15 +1,12 @@
-import type { Client } from 'openapi-fetch'
-import { aureon, must, useMockAdapters } from '@/api/client'
+import { ApiError, aureon, must, useMockAdapters } from '@/api/client'
 import { notConnected } from './plugins'
 import type {
-  Page,
   ReconcileDecision,
   RuntimeEventsPage,
   RuntimeEventsQuery,
   RuntimeGraph,
-  RuntimePaths,
   RuntimeRunDetail,
-  RuntimeRunSummary,
+  RuntimeRunsPage,
   RuntimeRunsQuery,
 } from './runtime.types'
 
@@ -23,25 +20,35 @@ export type * from './runtime.types'
  *
  * One user action = one key, as in workflows.ts: `prepare*` mints the key when the user acts, and
  * re-sending that same action (a timeout, a 5xx) reuses it, so Aureon applies it at most once.
+ * When Aureon has already applied it, it answers 200 with `Idempotent-Replayed: true` and the run
+ * as it is now; that is a success (`replayed: true`), not a second action.
+ *
+ * A refused control is 409 with `detail.code` (task_finished, not_retryable, not_uncertain,
+ * sequential_run, idempotency_conflict), 403 `admin_required` for a non-admin reconcile, 422
+ * `unknown_step_key`; controls rethrow those with the plain-language text from
+ * `runtimeErrorText`, keeping the status and code.
  *
  * Mock mode has no runtime: reads answer null ("not connected") and controls refuse.
  */
 
-// TODO(phase3-openapi): once schema.d.ts has /api/v1/runtime, drop this cast and use `aureon`.
-// It is the same client instance: same fetch, CSRF and 401 middleware, session abort.
-const rt = aureon as unknown as Client<RuntimePaths>
-
 export type ControlAction = 'pause' | 'resume' | 'cancel'
+
+export interface ControlResult {
+  /** the run as Aureon has it after the control */
+  run: RuntimeRunDetail
+  /** Aureon had already applied this exact request (same key): nothing was done again */
+  replayed: boolean
+}
 
 export interface PreparedControl {
   /** the Idempotency-Key for this user action; reused by every send() */
   readonly idempotencyKey: string
-  send(): Promise<RuntimeRunDetail>
+  send(): Promise<ControlResult>
 }
 
 export interface RuntimeService {
   /** GET /api/v1/runtime/runs (limit ≤ 100) */
-  runs(query?: RuntimeRunsQuery, signal?: AbortSignal): Promise<Page<RuntimeRunSummary> | null>
+  runs(query?: RuntimeRunsQuery, signal?: AbortSignal): Promise<RuntimeRunsPage | null>
   /** GET /api/v1/runtime/runs/{run_id}: run + steps + edges */
   run(runId: string, signal?: AbortSignal): Promise<RuntimeRunDetail | null>
   /** GET /api/v1/runtime/runs/{run_id}/events?after_id= (limit ≤ 500): incremental trace */
@@ -68,9 +75,35 @@ const reason = (r?: string) => {
   return t ? { reason: t } : {}
 }
 
-const prepared = (call: (key: string) => Promise<RuntimeRunDetail>): PreparedControl => {
+/** What Aureon's refusal codes mean to the person who pressed the button. */
+const ERROR_TEXT: Record<string, string> = {
+  task_finished: 'This run has already finished, so it can no longer be paused, resumed or cancelled.',
+  not_retryable: 'Only a failed or cancelled run can be retried, and only its failed, cancelled or uncertain steps.',
+  not_uncertain: 'This step is no longer uncertain, so there is nothing to reconcile.',
+  sequential_run: 'This is a sequential (legacy) run: it can be paused, resumed or cancelled, but not retried or reconciled.',
+  idempotency_conflict: 'Aureon has already seen this action key on a different request. Dismiss this and start the action again.',
+  admin_required: 'Only an admin can reconcile a step.',
+  unknown_step_key: 'This run has no step with that key. Reopen the run and choose again.',
+}
+/** Plain-language text for a runtime refusal code, or null for a code this build doesn't know. */
+export const runtimeErrorText = (code: string | undefined): string | null => (code ? ERROR_TEXT[code] ?? null : null)
+
+type Answer = { data?: RuntimeRunDetail; error?: unknown; response: Response }
+
+async function control(call: () => Promise<Answer>): Promise<ControlResult> {
+  const r = await call()
+  try {
+    return { run: must(r), replayed: r.response.headers.get('Idempotent-Replayed') === 'true' }
+  } catch (e) {
+    const text = e instanceof ApiError ? runtimeErrorText(e.code) : null
+    if (!text || !(e instanceof ApiError)) throw e
+    throw new ApiError(e.status, text, e.code, e.retryAfter)
+  }
+}
+
+const prepared = (call: (key: string) => Promise<Answer>): PreparedControl => {
   const idempotencyKey = newRuntimeKey()
-  return { idempotencyKey, send: () => call(idempotencyKey) }
+  return { idempotencyKey, send: () => control(() => call(idempotencyKey)) }
 }
 
 const CONTROL_PATH = {
@@ -81,43 +114,37 @@ const CONTROL_PATH = {
 
 const live: RuntimeService = {
   runs: async (query, signal) =>
-    must(await rt.GET('/api/v1/runtime/runs', { params: { query: query && { ...query, limit: clamp(query.limit, MAX_RUNS) } }, signal })),
-  run: async (runId, signal) => must(await rt.GET('/api/v1/runtime/runs/{run_id}', { params: { path: { run_id: runId } }, signal })),
+    must(await aureon.GET('/api/v1/runtime/runs', { params: { query: query && { ...query, limit: clamp(query.limit, MAX_RUNS) } }, signal })),
+  run: async (runId, signal) => must(await aureon.GET('/api/v1/runtime/runs/{run_id}', { params: { path: { run_id: runId } }, signal })),
   events: async (runId, query, signal) =>
     must(
-      await rt.GET('/api/v1/runtime/runs/{run_id}/events', {
+      await aureon.GET('/api/v1/runtime/runs/{run_id}/events', {
         params: { path: { run_id: runId }, query: query && { ...query, limit: clamp(query.limit, MAX_EVENTS) } },
         signal,
       }),
     ),
   graph: async (workflowId, version, signal) =>
     must(
-      await rt.GET('/api/v1/runtime/workflows/{workflow_id}/versions/{version}/graph', {
+      await aureon.GET('/api/v1/runtime/workflows/{workflow_id}/versions/{version}/graph', {
         params: { path: { workflow_id: workflowId, version } },
         signal,
       }),
     ),
   prepareControl: (runId, action, r) =>
-    prepared(async (key) =>
-      must(await rt.POST(CONTROL_PATH[action], { params: { path: { run_id: runId }, header: { 'Idempotency-Key': key } }, body: reason(r) })),
-    ),
+    prepared((key) => aureon.POST(CONTROL_PATH[action], { params: { path: { run_id: runId }, header: { 'Idempotency-Key': key } }, body: reason(r) })),
   prepareRetry: (runId, stepKeys) =>
-    prepared(async (key) =>
-      must(
-        await rt.POST('/api/v1/runtime/runs/{run_id}/retry', {
-          params: { path: { run_id: runId }, header: { 'Idempotency-Key': key } },
-          body: stepKeys && stepKeys.length ? { step_keys: [...stepKeys] } : {},
-        }),
-      ),
+    prepared((key) =>
+      aureon.POST('/api/v1/runtime/runs/{run_id}/retry', {
+        params: { path: { run_id: runId }, header: { 'Idempotency-Key': key } },
+        body: stepKeys && stepKeys.length ? { step_keys: [...stepKeys] } : {},
+      }),
     ),
   prepareReconcile: (runId, stepId, decision, note) =>
-    prepared(async (key) =>
-      must(
-        await rt.POST('/api/v1/runtime/runs/{run_id}/steps/{step_id}/reconcile', {
-          params: { path: { run_id: runId, step_id: stepId }, header: { 'Idempotency-Key': key } },
-          body: note?.trim() ? { decision, note: note.trim() } : { decision },
-        }),
-      ),
+    prepared((key) =>
+      aureon.POST('/api/v1/runtime/runs/{run_id}/steps/{step_id}/reconcile', {
+        params: { path: { run_id: runId, step_id: stepId }, header: { 'Idempotency-Key': key } },
+        body: note?.trim() ? { decision, note: note.trim() } : { decision },
+      }),
     ),
 }
 

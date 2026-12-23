@@ -2,7 +2,7 @@
  * Pure display rules for the runtime workspace. Every value shown comes from an Aureon response;
  * a missing or null number reads "unknown" (never 0, never a placeholder).
  */
-import type { RuntimeRunStatus, RuntimeRunSummary, RuntimeStep, RuntimeStepStatus } from '@/services/runtime.types'
+import type { RuntimeBudget, RuntimeRunStatus, RuntimeRunSummary, RuntimeStep, RuntimeStepStatus } from '@/services/runtime.types'
 
 export const UNKNOWN = 'unknown'
 
@@ -102,6 +102,40 @@ export function aiIndicator(x: { python_only: boolean | null; ai_calls?: number 
   return { kind: 'unknown', label: 'AI use not recorded', calls }
 }
 
+// --- budget ---------------------------------------------------------------------------------
+
+export interface BudgetRow {
+  label: string
+  used: string
+  limit: string
+}
+
+/**
+ * `budget` (limits that were set) and `budget_used` (the engine's counters) have different keys,
+ * so they are paired explicitly. `max_wall_seconds` has no counter and is not shown (nothing is
+ * derived). A pair with neither side reported is left out; a limit Aureon didn't send is "no
+ * limit" (the budget lists only the limits that were set), a counter it didn't send is "unknown".
+ */
+const BUDGET_PAIRS: { label: string; used: string; limit: string; scale: number; fmt: (n: number | null) => string }[] = [
+  { label: 'Steps', used: 'steps', limit: 'max_steps', scale: 1, fmt: fmtInt },
+  { label: 'CPU time', used: 'cpu_ms', limit: 'max_cpu_seconds', scale: 1000, fmt: fmtMs },
+  { label: 'AI calls', used: 'ai_calls', limit: 'max_ai_calls', scale: 1, fmt: fmtInt },
+]
+const numAt = (o: RuntimeBudget | null | undefined, k: string): number | null => {
+  const v = o?.[k]
+  return isNum(v) ? v : null
+}
+export function budgetRows(budget: RuntimeBudget | null | undefined, used: RuntimeBudget | null | undefined): BudgetRow[] {
+  const rows: BudgetRow[] = []
+  for (const p of BUDGET_PAIRS) {
+    const u = numAt(used, p.used)
+    const l = numAt(budget, p.limit)
+    if (u == null && l == null) continue
+    rows.push({ label: p.label, used: p.fmt(u), limit: l != null ? p.fmt(l * p.scale) : budget ? 'no limit' : UNKNOWN })
+  }
+  return rows
+}
+
 // --- controls ---------------------------------------------------------------------------------
 
 export interface Controls {
@@ -109,45 +143,35 @@ export interface Controls {
   resume: boolean
   cancel: boolean
   retry: boolean
-  /** steps a retry may name (failed and uncertain) */
+  /** top-level steps a retry may name (failed, uncertain or cancelled) */
   retryable: RuntimeStep[]
+  /** a sequential (legacy) run: Aureon offers pause, resume and cancel only */
+  sequential: boolean
 }
 
+const RETRYABLE_STEP: ReadonlySet<string> = new Set<RuntimeStepStatus>(['failed', 'uncertain', 'cancelled'])
+const RETRYABLE_RUN: ReadonlySet<string> = new Set<RuntimeRunStatus>(['failed', 'cancelled'])
+
 /**
- * Which controls a run offers, from its status alone; Aureon decides in the end (a refused
- * control comes back as a 409 and is shown). Terminal runs only offer retry, and only when failed.
+ * Which controls a run offers, following Aureon's rules (phase3-notes/api.md); Aureon decides in
+ * the end and a refusal comes back as a 409 that is shown. Retry: a failed or cancelled graph run
+ * with at least one failed, uncertain or cancelled top-level step. Sequential runs never retry.
  */
-export function controlsFor(r: Pick<RuntimeRunSummary, 'status' | 'paused' | 'cancel_requested'> & { steps?: RuntimeStep[] }): Controls {
+export function controlsFor(r: Pick<RuntimeRunSummary, 'status' | 'paused' | 'cancel_requested' | 'engine'> & { steps?: RuntimeStep[] }): Controls {
   const term = isTerminalRun(r)
   const live = !term && !r.cancel_requested
-  const retryable = (r.steps ?? []).filter((s) => s.status === 'failed' || s.status === 'uncertain')
+  const sequential = r.engine === 'sequential'
+  const retryable = sequential ? [] : (r.steps ?? []).filter((s) => !s.parent_key && RETRYABLE_STEP.has(s.status))
   return {
     pause: live && !r.paused,
     resume: live && r.paused,
     cancel: live,
-    retry: r.status === 'failed' && retryable.length > 0,
+    retry: !sequential && RETRYABLE_RUN.has(r.status) && retryable.length > 0,
     retryable,
+    sequential,
   }
 }
 
-/** Reconcile is admin-only and only for a step whose outcome is unknown. */
-export const canReconcile = (s: Pick<RuntimeStep, 'status'>, isAdmin: boolean) => isAdmin && s.status === 'uncertain'
-
-// --- artifact refs ----------------------------------------------------------------------------
-
-export interface ArtifactView {
-  label: string
-  /** same-origin relative link, or null when Aureon gave no link */
-  href: string | null
-}
-const safeHref = (v: unknown) => (typeof v === 'string' && v.startsWith('/') && !v.startsWith('//') && !v.includes('\\') ? v : null)
-
-export function artifactView(ref: unknown): ArtifactView {
-  if (typeof ref === 'string') return { label: ref, href: safeHref(ref) }
-  if (ref && typeof ref === 'object') {
-    const o = ref as Record<string, unknown>
-    const label = [o.name, o.sha256, o.id, o.ref].find((v) => typeof v === 'string' && v) as string | undefined
-    return { label: label ?? JSON.stringify(o).slice(0, 80), href: safeHref(o.href) ?? safeHref(o.url) }
-  }
-  return { label: String(ref), href: null }
-}
+/** Reconcile is admin-only, graph runs only, and only for a step whose outcome is unknown. */
+export const canReconcile = (s: Pick<RuntimeStep, 'status'>, isAdmin: boolean, engine: RuntimeRunSummary['engine'] = 'graph') =>
+  isAdmin && engine === 'graph' && s.status === 'uncertain'

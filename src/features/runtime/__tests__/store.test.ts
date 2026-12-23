@@ -231,6 +231,62 @@ describe('controls', () => {
   })
 })
 
+describe('one key per user action', () => {
+  it('pressing the same control again after a retryable failure reuses its key; after a refusal it is a new action', async () => {
+    let n = 0
+    const { rt, seen } = await boot({
+      detail: () => detail('running'),
+      events: (a) => ({ items: [], last_id: a ?? 0 }),
+      post: () => {
+        n++
+        if (n === 1) return json({ detail: 'down' }, 503)
+        if (n === 2) return json({ detail: { code: 'task_finished', detail: 'raw' } }, 409)
+        return detail('running', { paused: true })
+      },
+    })
+    await rt.openRun(RUN)
+    expect(await rt.control('pause')).toBe(false) // 503
+    expect(await rt.control('pause')).toBe(false) // same click again → same key; 409
+    expect(rt.action?.error).toMatchObject({ code: 'conflict', apiCode: 'task_finished', retryable: false })
+    expect(rt.action?.error?.message).toMatch(/already finished/)
+    expect(await rt.control('pause')).toBe(true) // after a refusal → a new action
+    const keys = seen.filter((s) => s.method === 'POST').map((s) => s.idem)
+    expect(keys).toHaveLength(3)
+    expect(keys[0]).toBe(keys[1])
+    expect(keys[2]).not.toBe(keys[1])
+    rt.closeRun()
+  })
+
+  it('different inputs after a failure are a new action with a new key', async () => {
+    let n = 0
+    const { rt, seen } = await boot({
+      detail: () => detail('running'),
+      events: (a) => ({ items: [], last_id: a ?? 0 }),
+      post: () => (n++ === 0 ? json({ detail: 'down' }, 503) : detail('cancelled')),
+    })
+    await rt.openRun(RUN)
+    expect(await rt.control('cancel', 'first reason')).toBe(false)
+    expect(await rt.control('cancel', 'another reason')).toBe(true)
+    const keys = seen.filter((s) => s.method === 'POST').map((s) => s.idem)
+    expect(keys[0]).not.toBe(keys[1])
+  })
+
+  it('a replayed answer is a success with a notice, and the detail is Aureon’s', async () => {
+    const { rt } = await boot({
+      detail: () => detail('running'),
+      events: (a) => ({ items: [], last_id: a ?? 0 }),
+      post: () => new Response(JSON.stringify(detail('running', { paused: true })), { status: 200, headers: { 'Content-Type': 'application/json', 'Idempotent-Replayed': 'true' } }),
+    })
+    await rt.openRun(RUN)
+    expect(await rt.control('pause')).toBe(true)
+    expect(rt.run?.paused).toBe(true)
+    expect(rt.action).toBeNull()
+    expect(rt.notice).toMatch(/already applied this pause/)
+    rt.closeRun()
+    expect(rt.notice).toBeNull()
+  })
+})
+
 describe('run history', () => {
   it('filters by workflow and status and pages by 20', async () => {
     const { rt, mod, seen } = await boot({ detail: () => detail('running'), events: () => ({ items: [], last_id: 0 }) })

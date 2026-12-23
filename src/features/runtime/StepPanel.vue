@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /** One step's facts, exactly as Aureon reports them; null reads "unknown". */
 import { computed } from 'vue'
-import type { RuntimeStep } from '@/services/runtime.types'
-import { aiIndicator, artifactView, canReconcile, fmtBytes, fmtInt, fmtMs, fmtTime, skipText, statusMeta, textOr, UNKNOWN } from './format'
+import type { RuntimeEngine, RuntimeStep } from '@/services/runtime.types'
+import { aiIndicator, canReconcile, fmtBytes, fmtInt, fmtMs, fmtTime, skipText, statusMeta, textOr, UNKNOWN } from './format'
 
-const props = defineProps<{ step: RuntimeStep; isAdmin: boolean; busy?: boolean }>()
+const props = withDefaults(defineProps<{ step: RuntimeStep; isAdmin: boolean; busy?: boolean; engine?: RuntimeEngine }>(), { busy: false, engine: 'graph' })
 const emit = defineEmits<{ reconcile: []; approval: [id: string] }>()
 
 const meta = computed(() => statusMeta(props.step.status))
@@ -37,7 +37,8 @@ const rows = computed<[string, string][]>(() => {
   ]
 })
 const skip = computed(() => skipText(props.step.skip_reason))
-const artifacts = computed(() => (props.step.artifact_refs ?? []).map(artifactView))
+/** opaque ids (`artifact:<uuid>`), shown as text: Aureon gives no link for them */
+const artifacts = computed(() => props.step.artifact_refs ?? [])
 const condition = computed(() => (props.step.condition == null ? null : JSON.stringify(props.step.condition)))
 </script>
 
@@ -60,7 +61,8 @@ const condition = computed(() => (props.step.condition == null ? null : JSON.str
     </div>
     <div v-if="step.status === 'uncertain'" class="flex flex-col gap-2 rounded-r2 px-3 py-2 text-[.82em]" style="background: color-mix(in oklch, var(--warn) 14%, transparent)">
       <span>Aureon can’t tell whether this step’s side effect happened. Its dependents wait until someone reconciles it.</span>
-      <button v-if="canReconcile(step, isAdmin)" class="btn btn-quiet !h-8 self-start !text-[.9em]" :disabled="busy" data-test="reconcile" @click="emit('reconcile')">Reconcile…</button>
+      <button v-if="canReconcile(step, isAdmin, engine)" class="btn btn-quiet !h-8 self-start !text-[.9em]" :disabled="busy" data-test="reconcile" @click="emit('reconcile')">Reconcile…</button>
+      <span v-else-if="engine === 'sequential'" class="text-text2">Sequential runs can’t be reconciled.</span>
       <span v-else class="text-text2">Only an admin can reconcile it.</span>
     </div>
     <div v-if="step.approval_request_id" class="flex flex-wrap items-center gap-2 rounded-r2 bg-fill px-3 py-2 text-[.82em]">
@@ -83,11 +85,8 @@ const condition = computed(() => (props.step.condition == null ? null : JSON.str
     <div class="flex flex-col gap-1">
       <span class="label">Artifacts</span>
       <span v-if="!artifacts.length" class="text-[.8em] text-text2">No artifacts recorded for this step.</span>
-      <ul v-else class="flex flex-col gap-1">
-        <li v-for="(a, i) in artifacts" :key="i" class="font-mono text-[.74em] [overflow-wrap:anywhere]">
-          <a v-if="a.href" :href="a.href" target="_blank" rel="noopener" class="text-accent underline">{{ a.label }}</a>
-          <span v-else>{{ a.label }}</span>
-        </li>
+      <ul v-else class="flex flex-col gap-1" data-test="artifacts">
+        <li v-for="(a, i) in artifacts" :key="i" class="select-all font-mono text-[.74em] [overflow-wrap:anywhere]">{{ a }}</li>
       </ul>
     </div>
   </section>

@@ -63,13 +63,14 @@ describe('StepPanel', () => {
     expect(w.text()).not.toMatch(/\b0 ms\b|\b0 B\b/)
   })
   it('shows measured values, the error code, the skip reason and artifacts', () => {
+    const refs = [`artifact:${crypto.randomUUID()}`, `artifact:${crypto.randomUUID()}`]
     const w = mount(StepPanel, {
       props: {
         isAdmin: false,
         step: step('score', {
           status: 'failed', plugin_id: 'stats.score', plugin_version: '1.0.0', isolation: 'runsc', python_only: true, attempt: 2, max_attempts: 3,
           queue_ms: 0, duration_ms: 1500, cpu_ms: 700, peak_memory_bytes: 2048, resource_source: 'cgroup', checkpoint_seq: 4,
-          error_code: 'timed_out', skip_reason: 'upstream_failed', artifact_refs: ['/api/v1/plugins/artifacts/x', { sha256: 'abc' }],
+          error_code: 'timed_out', skip_reason: 'upstream_failed', artifact_refs: refs,
         }),
       },
     })
@@ -82,7 +83,9 @@ describe('StepPanel', () => {
     expect(w.find('[data-field="Execution"]').text()).toBe('Python only')
     expect(w.find('[data-test="step-error"]').text()).toContain('timed_out')
     expect(w.find('[data-test="skip-reason"]').text()).toMatch(/upstream step failed/)
-    expect(w.findAll('a').map((a) => a.attributes('href'))).toEqual(['/api/v1/plugins/artifacts/x'])
+    // artifact refs are opaque ids: plain text, never links
+    expect(w.findAll('[data-test="artifacts"] li').map((li) => li.text())).toEqual(refs)
+    expect(w.findAll('a')).toHaveLength(0)
   })
   it('reconcile is offered to admins on uncertain steps only; approvals link out', async () => {
     const u = step('pay', { status: 'uncertain', approval_request_id: crypto.randomUUID() })
@@ -93,6 +96,9 @@ describe('StepPanel', () => {
     expect(admin.emitted('approval')).toEqual([[u.approval_request_id]])
     expect(mount(StepPanel, { props: { step: u, isAdmin: false } }).find('[data-test="reconcile"]').exists()).toBe(false)
     expect(mount(StepPanel, { props: { step: step('ok', { status: 'failed' }), isAdmin: true } }).find('[data-test="reconcile"]').exists()).toBe(false)
+    const seq = mount(StepPanel, { props: { step: step('1', { status: 'uncertain' }), isAdmin: true, engine: 'sequential' } })
+    expect(seq.find('[data-test="reconcile"]').exists()).toBe(false)
+    expect(seq.text()).toContain('Sequential runs can’t be reconciled.')
   })
 })
 
@@ -145,6 +151,36 @@ describe('RunDetail controls', () => {
     expect(w.find('[data-test="ai-tokens"]').text()).toBe('AI tokens unknown')
     expect(w.text()).toContain('This run has no steps recorded.')
     expect(w.text()).toContain('No trace events recorded yet.')
+  })
+  it('cancelled graph run with cancelled steps: retry enabled', () => {
+    const { w } = mountRun(runOf('cancelled', [step('a', { status: 'succeeded' }), step('b', { status: 'cancelled', depends_on: ['a'] })]))
+    expect(disabled(w, 'retry')).toBe(false)
+    expect(disabled(w, 'cancel')).toBe(true)
+  })
+  it('budget pairs counters with limits; wall time is not shown', () => {
+    const { w } = mountRun(
+      runOf('running', [step('a')], { budget: { max_steps: 10, max_cpu_seconds: 2, max_wall_seconds: 60 }, budget_used: { steps: 3, cpu_ms: 250, ai_calls: 0 } }),
+    )
+    const rows = w.findAll('[data-test="budget"] > div').map((r) => r.text())
+    expect(rows).toEqual(['Steps3 / 10', 'CPU time250 ms / 2.00 s', 'AI calls0 / no limit'])
+    expect(w.text()).not.toMatch(/wall/i)
+  })
+  it('sequential run: no budget, AI use unknown, steps "1", "2" in a chain, and no retry', () => {
+    const steps = [step('1', { status: 'succeeded' }), step('2', { status: 'failed', depends_on: ['1'] })]
+    const { w } = mountRun(runOf('failed', steps, { engine: 'sequential', python_only: null, ai_calls: 0, ai_tokens: null, workflow_id: null, workflow_version: null }))
+    expect(w.find('[data-test="budget-none"]').text()).toBe('Sequential runs don’t record a budget.')
+    expect(w.find('[data-test="ai-indicator"]').text()).toContain('AI use not recorded')
+    expect(w.find('[data-test="ai-indicator"]').text()).not.toContain('Python only')
+    expect(w.find('[data-test="ai-calls"]').text()).toBe('AI calls 0')
+    expect(w.find('[data-test="retry"]').exists()).toBe(false)
+    expect(w.find('[data-test="sequential-note"]').exists()).toBe(true)
+    expect(w.findAll('[data-key]').map((n) => [n.attributes('data-key'), n.attributes('data-level')])).toEqual([['1', '0'], ['2', '1']])
+  })
+  it('shows the notice when Aureon replays an already-applied action', async () => {
+    const { w, rt } = mountRun(runOf('running', [step('a')]))
+    rt.notice = 'Aureon had already applied this pause; showing the run as it is now.'
+    await flushPromises()
+    expect(w.find('[data-test="action-notice"]').text()).toContain('already applied')
   })
   it('admins can reconcile an uncertain step from its panel', async () => {
     const u = step('pay', { status: 'uncertain' })

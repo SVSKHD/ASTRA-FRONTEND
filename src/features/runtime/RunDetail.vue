@@ -8,7 +8,7 @@ import { useActions } from '@/features/actions'
 import { useAuth } from '@/stores/auth'
 import { useUi } from '@/stores/ui'
 import { layoutDag } from './dag'
-import { aiIndicator, controlsFor, fmtInt, fmtTime, runStateLabel, statusMeta, textOr, UNKNOWN } from './format'
+import { aiIndicator, budgetRows, controlsFor, fmtInt, fmtTime, runStateLabel, statusMeta, textOr, UNKNOWN } from './format'
 import { useRuntime } from './store'
 import StepDag from './StepDag.vue'
 import StepPanel from './StepPanel.vue'
@@ -30,12 +30,7 @@ const counts = computed(() =>
     .filter((e): e is [string, number] => typeof e[1] === 'number')
     .map(([k, n]) => ({ k, n, l: statusMeta(k).l })),
 )
-const budgetRows = computed(() => {
-  const b = run.value?.budget ?? {}
-  const u = run.value?.budget_used ?? {}
-  const keys = [...new Set([...Object.keys(b), ...Object.keys(u)])].sort()
-  return keys.map((k) => ({ k: k.replaceAll('_', ' '), used: fmtInt(u[k] ?? null), limit: fmtInt(b[k] ?? null) }))
-})
+const budget = computed(() => (run.value ? budgetRows(run.value.budget, run.value.budget_used) : []))
 
 const stepById = computed(() => new Map((run.value?.steps ?? []).map((s) => [s.id, s.key])))
 const recent = computed(() => [...rt.events].reverse().slice(0, 80))
@@ -100,9 +95,14 @@ const openApproval = () => act.openInbox()
       <button class="btn btn-danger !h-9" :disabled="!controls.cancel || rt.busy" data-test="cancel" @click="cancel">
         <span class="ms text-[18px]">stop</span>Cancel…
       </button>
-      <button class="btn btn-quiet !h-9" :disabled="!controls.retry || rt.busy" data-test="retry" @click="retry">
-        <span class="ms text-[18px]">replay</span>Retry failed…
+      <button v-if="!controls.sequential" class="btn btn-quiet !h-9" :disabled="!controls.retry || rt.busy" data-test="retry" @click="retry">
+        <span class="ms text-[18px]">replay</span>Retry…
       </button>
+      <span v-else class="self-center text-[.74em] text-text2" data-test="sequential-note">Sequential run: retry and reconcile aren’t available.</span>
+    </div>
+    <div v-if="rt.notice" class="flex flex-wrap items-center gap-2 rounded-r2 bg-fill px-3 py-2 text-[.82em]" role="status" data-test="action-notice">
+      <span class="min-w-0 flex-1">{{ rt.notice }}</span>
+      <button class="chip" @click="rt.notice = null">Dismiss</button>
     </div>
     <div v-if="rt.action?.error" class="flex flex-wrap items-center gap-2 rounded-r2 px-3 py-2 text-[.82em]" style="background: color-mix(in oklch, var(--bad) 12%, transparent)" role="alert" data-test="action-error">
       <span class="min-w-0 flex-1"><b class="capitalize">{{ rt.action.label }}</b> didn’t go through: {{ rt.action.error.message }}</span>
@@ -121,10 +121,10 @@ const openApproval = () => act.openInbox()
       </div>
       <div class="flex flex-col gap-1">
         <span class="label">Budget (used / limit)</span>
-        <span v-if="!budgetRows.length" class="text-[.8em] text-text2">No budget recorded for this run.</span>
-        <div v-else class="flex flex-col overflow-hidden rounded-r2 bg-fill text-[.78em]">
-          <div v-for="b in budgetRows" :key="b.k" class="flex gap-2 border-b border-sep px-2.5 py-1 last:border-b-0">
-            <span class="flex-1 text-text2">{{ b.k }}</span><span>{{ b.used }} / {{ b.limit }}</span>
+        <span v-if="!budget.length" class="text-[.8em] text-text2" data-test="budget-none">{{ controls.sequential ? 'Sequential runs don’t record a budget.' : 'No budget recorded for this run.' }}</span>
+        <div v-else class="flex flex-col overflow-hidden rounded-r2 bg-fill text-[.78em]" data-test="budget">
+          <div v-for="b in budget" :key="b.label" class="flex gap-2 border-b border-sep px-2.5 py-1 last:border-b-0">
+            <span class="flex-1 text-text2">{{ b.label }}</span><span>{{ b.used }} / {{ b.limit }}</span>
           </div>
         </div>
       </div>
@@ -141,7 +141,7 @@ const openApproval = () => act.openInbox()
       <StepDag v-else :layout="layout" :selected="rt.selectedStep" @select="(k) => (rt.selectedStep = rt.selectedStep === k ? null : k)" />
     </div>
 
-    <StepPanel v-if="step" :step="step" :is-admin="auth.isAdmin" :busy="rt.busy" @reconcile="reconcile" @approval="openApproval" />
+    <StepPanel v-if="step" :step="step" :engine="run.engine" :is-admin="auth.isAdmin" :busy="rt.busy" @reconcile="reconcile" @approval="openApproval" />
     <span v-else-if="run.steps.length" class="text-[.78em] text-text2">Select a step to see its plugin, isolation, attempts, timings and resources.</span>
 
     <!-- trace -->

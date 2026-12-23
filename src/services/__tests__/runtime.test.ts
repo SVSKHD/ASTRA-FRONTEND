@@ -154,6 +154,40 @@ describe('runtime service: errors', () => {
     expect(contracts.toErrorState(e3)).toMatchObject({ code: 'not_found', httpStatus: 404 })
   })
 
+  it.each([
+    ['task_finished', 409, 'pause', /already finished/],
+    ['not_retryable', 409, 'retry', /failed or cancelled run/],
+    ['sequential_run', 409, 'retry', /sequential \(legacy\) run/],
+    ['idempotency_conflict', 409, 'cancel', /different request/],
+    ['not_uncertain', 409, 'reconcile', /no longer uncertain/],
+    ['admin_required', 403, 'reconcile', /Only an admin/],
+    ['unknown_step_key', 422, 'retry', /no step with that key/],
+  ] as const)('%s (%i) becomes a plain message, keeping status and code', async (code, status, action, text) => {
+    const { rt, contracts } = await load()
+    const runId = crypto.randomUUID()
+    fakeAureon({ 'POST /api/v1/runtime/runs/{id}/{action}': () => json({ detail: { code, detail: 'raw' } }, status), 'POST /api/v1/runtime/runs/{id}/steps/{s}/reconcile': () => json({ detail: { code } }, status) })
+    const p =
+      action === 'retry' ? rt.prepareRetry(runId) : action === 'reconcile' ? rt.prepareReconcile(runId, crypto.randomUUID(), 'done') : rt.prepareControl(runId, action)
+    const e = await p.send().catch((x) => x)
+    const st = contracts.toErrorState(e)
+    expect(st).toMatchObject({ status: 'error', httpStatus: status, apiCode: code, retryable: false })
+    expect((st as { message: string }).message).toMatch(text)
+  })
+
+  it('a replay (200, Idempotent-Replayed: true) is a success flagged as replayed', async () => {
+    const { rt } = await load()
+    const runId = crypto.randomUUID()
+    let n = 0
+    const calls = fakeAureon({
+      'POST /api/v1/runtime/runs/{id}/pause': () =>
+        n++ === 0 ? json({ id: runId, paused: true }) : new Response(JSON.stringify({ id: runId, paused: true }), { status: 200, headers: { 'Content-Type': 'application/json', 'Idempotent-Replayed': 'true' } }),
+    })
+    const p = rt.prepareControl(runId, 'pause')
+    expect(await p.send()).toEqual({ run: { id: runId, paused: true }, replayed: false })
+    expect(await p.send()).toEqual({ run: { id: runId, paused: true }, replayed: true })
+    expect(calls[0].idem).toBe(calls[1].idem)
+  })
+
   it('mock mode: reads are "not connected" (null), controls refuse, nothing is fetched', async () => {
     const { rt, contracts } = await load('mock')
     const spy = vi.spyOn(globalThis, 'fetch')

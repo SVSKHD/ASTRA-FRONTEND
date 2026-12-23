@@ -10,15 +10,7 @@ import { defineStore } from 'pinia'
 import { computed, reactive, ref, shallowRef } from 'vue'
 import { idle, load, loading, toErrorState, type ErrorState, type LoadState, isEmptyList } from '@/features/observatory/contracts'
 import { runtimeService, type ControlAction, type PreparedControl } from '@/services/runtime'
-import type {
-  Page,
-  ReconcileDecision,
-  RuntimeGraph,
-  RuntimeRunDetail,
-  RuntimeRunStatus,
-  RuntimeRunSummary,
-  RuntimeTraceEvent,
-} from '@/services/runtime.types'
+import type { ReconcileDecision, RuntimeEventsPage, RuntimeGraph, RuntimeRunDetail, RuntimeRunsPage, RuntimeRunStatus, RuntimeTraceEvent } from '@/services/runtime.types'
 import { workflowsService, type WorkflowPage } from '@/services/workflows'
 import { isTerminalRun } from './format'
 
@@ -45,6 +37,8 @@ export function mergeEvents(have: RuntimeTraceEvent[], incoming: RuntimeTraceEve
 
 export interface ActionState {
   label: string
+  /** what the person asked for (action, run, inputs); the same request again reuses the key */
+  sig: string
   prepared: PreparedControl
   error: ErrorState | null
 }
@@ -55,7 +49,7 @@ export const useRuntime = defineStore('runtime', () => {
   const workflowId = ref<string | null>(null)
   const status = ref<RuntimeRunStatus | null>(null)
   const offset = ref(0)
-  const runs = ref<LoadState<Page<RuntimeRunSummary>>>(idle())
+  const runs = ref<LoadState<RuntimeRunsPage>>(idle())
   let runsCtl: AbortController | null = null
 
   async function loadWorkflows() {
@@ -111,7 +105,7 @@ export const useRuntime = defineStore('runtime', () => {
   let timer: ReturnType<typeof setTimeout> | undefined
   let ctl = new AbortController()
 
-  function take(page: { items: RuntimeTraceEvent[]; last_id: number | null }) {
+  function take(page: RuntimeEventsPage) {
     const m = mergeEvents(events.value, page.items)
     events.value = m.list
     const maxSeen = m.list.length ? m.list[m.list.length - 1].id : null
@@ -272,22 +266,27 @@ export const useRuntime = defineStore('runtime', () => {
     poll.errors = 0
     poll.polls = 0
     action.value = null
+    notice.value = null
   }
 
   // --- controls --------------------------------------------------------------------------------
   const action = shallowRef<ActionState | null>(null)
   const busy = ref(false)
+  /** e.g. Aureon had already applied this action (Idempotent-Replayed) */
+  const notice = ref<string | null>(null)
 
   /** Send a prepared control; on success the answer becomes the detail and polling resumes. */
-  async function send(label: string, prepared: PreparedControl): Promise<boolean> {
+  async function send(label: string, sig: string, prepared: PreparedControl): Promise<boolean> {
     const g = gen
     busy.value = true
-    action.value = { label, prepared, error: null }
+    notice.value = null
+    action.value = { label, sig, prepared, error: null }
     try {
-      const d = await prepared.send()
+      const { run: d, replayed } = await prepared.send()
       if (g !== gen) return true
       detail.value = { status: 'ready', data: d }
       action.value = null
+      if (replayed) notice.value = `Aureon had already applied this ${label}; showing the run as it is now.`
       if (!isTerminalRun(d) && !poll.active) startPolling()
       else if (poll.active) {
         poll.delay = POLL_BASE_MS
@@ -297,24 +296,38 @@ export const useRuntime = defineStore('runtime', () => {
     } catch (e) {
       if (g !== gen) return false
       const err = toErrorState(e)
-      action.value = { label, prepared, error: err.status === 'error' ? err : null }
+      action.value = { label, sig, prepared, error: err.status === 'error' ? err : null }
       return false
     } finally {
       busy.value = false
     }
   }
 
-  const control = (a: ControlAction, reason?: string) => (runId.value ? send(a, runtimeService.prepareControl(runId.value, a, reason)) : Promise.resolve(false))
-  const retry = (stepKeys?: string[]) => (runId.value ? send('retry', runtimeService.prepareRetry(runId.value, stepKeys)) : Promise.resolve(false))
+  /**
+   * One user action = one Idempotency-Key. Asking again for exactly the same thing after a
+   * retryable failure (network, 5xx, 429) re-sends it with the same key, so Aureon applies it at
+   * most once; anything else (other inputs, or after a refusal) is a new action with a new key.
+   */
+  function act(label: string, inputs: unknown, make: (runId: string) => PreparedControl): Promise<boolean> {
+    const id = runId.value
+    if (!id) return Promise.resolve(false)
+    const sig = JSON.stringify([label, id, inputs])
+    const a = action.value
+    const prepared = a && a.sig === sig && a.error?.retryable ? a.prepared : make(id)
+    return send(label, sig, prepared)
+  }
+
+  const control = (a: ControlAction, reason?: string) => act(a, reason?.trim() || null, (id) => runtimeService.prepareControl(id, a, reason))
+  const retry = (stepKeys?: string[]) => act('retry', stepKeys ?? null, (id) => runtimeService.prepareRetry(id, stepKeys))
   const reconcile = (stepId: string, decision: ReconcileDecision, note?: string) =>
-    runId.value ? send('reconcile', runtimeService.prepareReconcile(runId.value, stepId, decision, note)) : Promise.resolve(false)
+    act('reconcile', [stepId, decision, note?.trim() || null], (id) => runtimeService.prepareReconcile(id, stepId, decision, note))
   /** Re-send the last failed action with its own Idempotency-Key (never a second action). */
-  const resend = () => (action.value ? send(action.value.label, action.value.prepared) : Promise.resolve(false))
+  const resend = () => (action.value ? send(action.value.label, action.value.sig, action.value.prepared) : Promise.resolve(false))
   const dismissAction = () => (action.value = null)
 
   return {
     workflows, workflowId, status, offset, runs, loadWorkflows, loadRuns, setWorkflow, setStatus, page,
     runId, detail, graph, events, lastId, selectedStep, poll, run, terminal, openRun, closeRun, startPolling, stopPolling,
-    action, busy, control, retry, reconcile, resend, dismissAction,
+    action, busy, notice, control, retry, reconcile, resend, dismissAction,
   }
 })

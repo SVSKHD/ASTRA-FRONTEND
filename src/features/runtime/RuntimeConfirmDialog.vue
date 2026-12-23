@@ -27,7 +27,7 @@ const toggle = (k: string, on: boolean) => {
   picked.value = n
 }
 
-const title = computed(() => (props.kind === 'cancel' ? 'Cancel this run?' : props.kind === 'retry' ? 'Retry failed steps?' : `Reconcile ${props.stepKey ?? 'this step'}?`))
+const title = computed(() => (props.kind === 'cancel' ? 'Cancel this run?' : props.kind === 'retry' ? 'Retry steps?' : `Reconcile ${props.stepKey ?? 'this step'}?`))
 const can = computed(() => {
   if (rt.busy || !rt.run) return false
   if (props.kind === 'retry') return picked.value.size > 0
@@ -42,7 +42,7 @@ async function confirm() {
   if (props.kind === 'cancel') ok = await rt.control('cancel', reason.value)
   else if (props.kind === 'retry') {
     const keys = [...picked.value]
-    // every retryable step picked = let Aureon re-queue all failed and uncertain steps
+    // every retryable step picked = let Aureon re-queue all failed, cancelled and uncertain steps
     ok = await rt.retry(keys.length === retryable.value.length ? undefined : retryable.value.map((s) => s.key).filter((k) => picked.value.has(k)))
   } else if (props.stepId && decision.value) ok = await rt.reconcile(props.stepId, decision.value, note.value)
   if (ok) close()
@@ -56,14 +56,14 @@ async function confirm() {
     <template v-if="kind === 'cancel'">
       <span class="text-[.86em] leading-normal text-text2 [text-wrap:pretty]">Pending steps are cancelled at once and running steps are stopped. Results that arrive late are discarded. This can’t be undone.</span>
       <label class="flex flex-col gap-1.5">
-        <span class="text-[.8em] text-text2">Reason (optional, recorded on the run)</span>
+        <span class="text-[.8em] text-text2">Reason (optional, kept in the audit log)</span>
         <input v-model="reason" class="field" maxlength="500" autocomplete="off" data-test="reason" />
       </label>
     </template>
 
     <template v-else-if="kind === 'retry'">
-      <span class="text-[.86em] leading-normal text-text2 [text-wrap:pretty]">Only the chosen failed or uncertain steps and the steps skipped because of them run again. Steps that succeeded keep their outputs.</span>
-      <span v-if="!retryable.length" class="text-[.84em]">There are no failed or uncertain steps to retry.</span>
+      <span class="text-[.86em] leading-normal text-text2 [text-wrap:pretty]">Only the chosen failed, cancelled or uncertain steps and the steps skipped or cancelled because of them run again. Steps that succeeded keep their outputs.</span>
+      <span v-if="!retryable.length" class="text-[.84em]">There are no failed, cancelled or uncertain steps to retry.</span>
       <div v-else class="flex flex-col gap-2" data-test="retry-steps">
         <CheckBox v-for="s in retryable" :key="s.key" :model-value="picked.has(s.key)" @update:model-value="(v: boolean) => toggle(s.key, v)">
           <span class="text-[.86em]">{{ s.name || s.key }}</span> <span class="font-mono text-[.72em] text-text2">{{ s.key }} · {{ s.status }}</span>
@@ -89,7 +89,7 @@ async function confirm() {
         </button>
       </div>
       <label class="flex flex-col gap-1.5">
-        <span class="text-[.8em] text-text2">Note (optional)</span>
+        <span class="text-[.8em] text-text2">Note (optional, kept in the audit log)</span>
         <input v-model="note" class="field" maxlength="500" autocomplete="off" />
       </label>
     </template>
