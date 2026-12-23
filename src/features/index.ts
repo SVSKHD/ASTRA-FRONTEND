@@ -9,6 +9,7 @@ import { install as bubbles } from './bubbles'
 import { install as v4 } from './v4'
 import { install as timeline } from './timeline'
 import { install as chat } from './chat'
+import { install as places } from './places'
 
 export function installFeatures() {
   todo()
@@ -21,4 +22,5 @@ export function installFeatures() {
   v4()
   timeline()
   chat()
+  places()
 }

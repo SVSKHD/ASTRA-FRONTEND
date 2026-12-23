@@ -80,6 +80,29 @@ Architecture in ARCHITECTURE.md, contract in `docs/fitness-api.md`.
   AI suggestions never change a routine or schedule without approval. No medical, diet or rehab advice.
 - No exercise photos (free-exercise-db images are unlicensed); no openGym code or media (AGPL,
   proprietary media). The body map is our own SVG.
+- **3D movements** (`features/fitness/three/`, docs in `docs/fitness/3d.md`): only our own assets,
+  built in Blender by `tools/fitness3d/`. Muscles always come from the exercise's catalogue entry;
+  never show activation intensities. A movement maps only to exercises it shows exactly, and shows in
+  the app only after an approving review of its exact clip hash (Fitness settings → 3D movements).
+  Never claim coverage for an exercise without its own reviewed movement. three.js stays in the lazy
+  `engine` chunk; the viewer renders only while something moves, stops when hidden, frees everything
+  on close and falls back to still frames without WebGL.
+
+## Places to Visit & trips (Timeline → Places)
+
+Architecture in ARCHITECTURE.md, contract in `docs/places-api.md`.
+
+- Real saved records only: no sample places, ratings or hours. Ratings, reviews and opening hours
+  appear only when the provider gave them; distances and travel times are labelled estimates.
+- Never invent a date or time: places without a day stay under Unscheduled; moving a stop to
+  another day clears its time.
+- Provider keys (Google) stay in Aureon; the browser loads photos through Aureon's photo route.
+  Show the provider attribution and each photo's credit. No scraping, no stored Google photos.
+- The Trip Assistant runs only when the person taps an action; suggestions are verified with the
+  place-data provider and stay proposals until added. Show real run data (model, tokens, cost; unknown
+  stays unknown). Ordering and conflicts are arithmetic, never AI.
+- Calendar events and reminders made from a trip are linked by id and moved on reschedule, never
+  duplicated. No polling and no AI while Places is closed.
 
 ## UI
 

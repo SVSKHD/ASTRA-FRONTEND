@@ -1,6 +1,46 @@
 {
   "components": {
     "schemas": {
+      "AcceptItem": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "key": {
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "AcceptItem",
+        "type": "object"
+      },
       "AccountCreate": {
         "properties": {
           "account_id": {
@@ -19256,6 +19296,68 @@
         "title": "Page[OrderOut]",
         "type": "object"
       },
+      "Page_PlaceCollectionOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceCollectionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[PlaceCollectionOut]",
+        "type": "object"
+      },
+      "Page_PlaceOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[PlaceOut]",
+        "type": "object"
+      },
       "Page_PluginOut_": {
         "properties": {
           "items": {
@@ -19752,6 +19854,37 @@
         "title": "Page[SignalOut]",
         "type": "object"
       },
+      "Page_SuggestionRunOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionRunOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[SuggestionRunOut]",
+        "type": "object"
+      },
       "Page_TrackedOperationOut_": {
         "properties": {
           "items": {
@@ -19781,6 +19914,37 @@
           "offset"
         ],
         "title": "Page[TrackedOperationOut]",
+        "type": "object"
+      },
+      "Page_TripOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TripOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[TripOut]",
         "type": "object"
       },
       "Page_WorkflowSummaryOut_": {
@@ -20004,6 +20168,1826 @@
           "reconciliation"
         ],
         "title": "PaperSummaryOut",
+        "type": "object"
+      },
+      "PhotoAttribution": {
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "author_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Url"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "license_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Url"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "PhotoAttribution",
+        "type": "object"
+      },
+      "PhotoPreview": {
+        "properties": {
+          "attribution": {
+            "$ref": "#/components/schemas/PhotoAttribution"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "google",
+              "commons",
+              "upload"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "temporary; never store it",
+            "title": "Url"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "required": [
+          "key",
+          "source",
+          "attribution"
+        ],
+        "title": "PhotoPreview",
+        "type": "object"
+      },
+      "PhotoRef": {
+        "properties": {
+          "attribution": {
+            "$ref": "#/components/schemas/PhotoAttribution"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "google",
+              "commons",
+              "upload"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "required": [
+          "key",
+          "source",
+          "attribution"
+        ],
+        "title": "PhotoRef",
+        "type": "object"
+      },
+      "PlaceBulkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "archive",
+              "unarchive",
+              "delete",
+              "favorite",
+              "unfavorite",
+              "pin",
+              "unpin",
+              "add_to_collection",
+              "remove_from_collection"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "collection_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collection Id"
+          },
+          "ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids",
+          "action"
+        ],
+        "title": "PlaceBulkIn",
+        "type": "object"
+      },
+      "PlaceBulkOut": {
+        "properties": {
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updated"
+        ],
+        "title": "PlaceBulkOut",
+        "type": "object"
+      },
+      "PlaceCollectionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "cover_place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Place Id"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          }
+        },
+        "required": [
+          "client_id",
+          "name"
+        ],
+        "title": "PlaceCollectionIn",
+        "type": "object"
+      },
+      "PlaceCollectionOut": {
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "cover_place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Place Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place_count": {
+            "title": "Place Count",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "name",
+          "icon",
+          "cover_place_id",
+          "position",
+          "place_count",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PlaceCollectionOut",
+        "type": "object"
+      },
+      "PlaceCollectionPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "cover_place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Place Id"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "PlaceCollectionPatch",
+        "type": "object"
+      },
+      "PlaceCreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "collection_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Collection Ids",
+            "type": "array"
+          },
+          "favorite": {
+            "default": false,
+            "title": "Favorite",
+            "type": "boolean"
+          },
+          "manual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceManualIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacePreviewIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "client_id"
+        ],
+        "title": "PlaceCreateIn",
+        "type": "object"
+      },
+      "PlaceDayTime": {
+        "properties": {
+          "day": {
+            "description": "0 = Sunday (Google's convention)",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Day",
+            "type": "integer"
+          },
+          "time": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "time"
+        ],
+        "title": "PlaceDayTime",
+        "type": "object"
+      },
+      "PlaceLatLng": {
+        "additionalProperties": false,
+        "properties": {
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lng": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lng",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "PlaceLatLng",
+        "type": "object"
+      },
+      "PlaceManualIn": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "categories": {
+            "default": [],
+            "items": {
+              "maxLength": 80,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Categories",
+            "type": "array"
+          },
+          "category": {
+            "default": "other",
+            "enum": [
+              "temple",
+              "restaurant",
+              "cafe",
+              "attraction",
+              "museum",
+              "park",
+              "beach",
+              "viewpoint",
+              "nature",
+              "resort",
+              "hotel",
+              "shopping",
+              "nightlife",
+              "historic",
+              "religious",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "maps_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maps Url"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PlaceManualIn",
+        "type": "object"
+      },
+      "PlaceOpeningHours": {
+        "properties": {
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/PlacePeriod"
+            },
+            "maxItems": 50,
+            "title": "Periods",
+            "type": "array"
+          },
+          "weekday_text": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 14,
+            "title": "Weekday Text",
+            "type": "array"
+          }
+        },
+        "title": "PlaceOpeningHours",
+        "type": "object"
+      },
+      "PlaceOut": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "canonical_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Url"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "category": {
+            "enum": [
+              "temple",
+              "restaurant",
+              "cafe",
+              "attraction",
+              "museum",
+              "park",
+              "beach",
+              "viewpoint",
+              "nature",
+              "resort",
+              "hotel",
+              "shopping",
+              "nightlife",
+              "historic",
+              "religious",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "collection_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Collection Ids",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "favorite": {
+            "title": "Favorite",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_visited_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Visited On"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "maps_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maps Url"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Note Ids",
+            "type": "array"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "opening_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceOpeningHours"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoRef"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "pinned": {
+            "title": "Pinned",
+            "type": "boolean"
+          },
+          "provider": {
+            "enum": [
+              "google",
+              "osm",
+              "manual"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "provider_place_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Place Id"
+          },
+          "provider_stale": {
+            "title": "Provider Stale",
+            "type": "boolean"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "rating_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Count"
+          },
+          "refreshed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refreshed At"
+          },
+          "trip_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Trip Ids",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "visit_count": {
+            "title": "Visit Count",
+            "type": "integer"
+          },
+          "visited": {
+            "title": "Visited",
+            "type": "boolean"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "name",
+          "category",
+          "categories",
+          "address",
+          "lat",
+          "lng",
+          "maps_url",
+          "canonical_url",
+          "provider",
+          "provider_place_id",
+          "photos",
+          "rating",
+          "rating_count",
+          "opening_hours",
+          "website",
+          "phone",
+          "attribution",
+          "refreshed_at",
+          "provider_stale",
+          "notes",
+          "favorite",
+          "pinned",
+          "archived",
+          "visited",
+          "last_visited_on",
+          "visit_count",
+          "collection_ids",
+          "note_ids",
+          "trip_ids",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PlaceOut",
+        "type": "object"
+      },
+      "PlacePatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "temple",
+                  "restaurant",
+                  "cafe",
+                  "attraction",
+                  "museum",
+                  "park",
+                  "beach",
+                  "viewpoint",
+                  "nature",
+                  "resort",
+                  "hotel",
+                  "shopping",
+                  "nightlife",
+                  "historic",
+                  "religious",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "favorite": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Favorite"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "note_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Ids"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "pinned": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinned"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "PlacePatchIn",
+        "type": "object"
+      },
+      "PlacePeriod": {
+        "properties": {
+          "close": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceDayTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "open": {
+            "$ref": "#/components/schemas/PlaceDayTime"
+          }
+        },
+        "required": [
+          "open"
+        ],
+        "title": "PlacePeriod",
+        "type": "object"
+      },
+      "PlacePreview": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "canonical_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Url"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "category": {
+            "enum": [
+              "temple",
+              "restaurant",
+              "cafe",
+              "attraction",
+              "museum",
+              "park",
+              "beach",
+              "viewpoint",
+              "nature",
+              "resort",
+              "hotel",
+              "shopping",
+              "nightlife",
+              "historic",
+              "religious",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "exact",
+              "nearby",
+              "parsed"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "maps_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maps Url"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "opening_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceOpeningHours"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoPreview"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "provider": {
+            "enum": [
+              "google",
+              "osm",
+              "manual"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "provider_place_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Place Id"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "rating_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Count"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "provider",
+          "provider_place_id",
+          "name",
+          "category",
+          "categories",
+          "address",
+          "lat",
+          "lng",
+          "maps_url",
+          "canonical_url",
+          "photos",
+          "rating",
+          "rating_count",
+          "opening_hours",
+          "website",
+          "phone",
+          "attribution",
+          "duplicate_of",
+          "confidence"
+        ],
+        "title": "PlacePreview",
+        "type": "object"
+      },
+      "PlacePreviewIn": {
+        "additionalProperties": false,
+        "description": "A preview as resolve/search answered it, sent back to save it. The server prefers its\nown copy (kept for an hour after the lookup); this one is used, sanitised, otherwise.",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "canonical_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Url"
+          },
+          "categories": {
+            "default": [],
+            "items": {
+              "maxLength": 80,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Categories",
+            "type": "array"
+          },
+          "category": {
+            "default": "other",
+            "enum": [
+              "temple",
+              "restaurant",
+              "cafe",
+              "attraction",
+              "museum",
+              "park",
+              "beach",
+              "viewpoint",
+              "nature",
+              "resort",
+              "hotel",
+              "shopping",
+              "nightlife",
+              "historic",
+              "religious",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "exact",
+                  "nearby",
+                  "parsed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "maps_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maps Url"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "opening_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceOpeningHours"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "photos": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 10,
+            "title": "Photos",
+            "type": "array"
+          },
+          "provider": {
+            "enum": [
+              "google",
+              "osm"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "provider_place_id": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Provider Place Id",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "rating_count": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Count"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "provider",
+          "provider_place_id",
+          "name"
+        ],
+        "title": "PlacePreviewIn",
+        "type": "object"
+      },
+      "PlaceProvidersGoogle": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "routes_enabled": {
+            "title": "Routes Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "routes_enabled"
+        ],
+        "title": "PlaceProvidersGoogle",
+        "type": "object"
+      },
+      "PlaceProvidersOsm": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "PlaceProvidersOsm",
+        "type": "object"
+      },
+      "PlaceProvidersOut": {
+        "properties": {
+          "attribution": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Attribution",
+            "type": "object"
+          },
+          "google": {
+            "$ref": "#/components/schemas/PlaceProvidersGoogle"
+          },
+          "osm": {
+            "$ref": "#/components/schemas/PlaceProvidersOsm"
+          }
+        },
+        "required": [
+          "google",
+          "osm",
+          "attribution"
+        ],
+        "title": "PlaceProvidersOut",
+        "type": "object"
+      },
+      "PlaceResolveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "PlaceResolveIn",
+        "type": "object"
+      },
+      "PlaceResolveOut": {
+        "properties": {
+          "preview": {
+            "$ref": "#/components/schemas/PlacePreview"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "preview",
+          "provider"
+        ],
+        "title": "PlaceResolveOut",
+        "type": "object"
+      },
+      "PlaceSearchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 10,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "near": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceLatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "q": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Q",
+            "type": "string"
+          },
+          "radius_km": {
+            "default": 10,
+            "exclusiveMinimum": 0.0,
+            "maximum": 50.0,
+            "title": "Radius Km",
+            "type": "number"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "PlaceSearchIn",
+        "type": "object"
+      },
+      "PlaceSearchOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlacePreview"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "provider"
+        ],
+        "title": "PlaceSearchOut",
+        "type": "object"
+      },
+      "PlaceVisitIn": {
+        "additionalProperties": false,
+        "properties": {
+          "trip_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Id"
+          },
+          "visited_on": {
+            "format": "date",
+            "title": "Visited On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "visited_on"
+        ],
+        "title": "PlaceVisitIn",
+        "type": "object"
+      },
+      "PlacesDeleteDataIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "title": "Confirm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "PlacesDeleteDataIn",
+        "type": "object"
+      },
+      "PlacesDeleteDataOut": {
+        "properties": {
+          "deleted": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Deleted",
+            "type": "object"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "title": "PlacesDeleteDataOut",
         "type": "object"
       },
       "PluginDetailOut": {
@@ -28741,6 +30725,82 @@
         "title": "RuntimeStep",
         "type": "object"
       },
+      "ScheduleStop": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "duration_min": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Min"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "position": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "planned",
+                  "visited",
+                  "skipped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "required": [
+          "id",
+          "day",
+          "position"
+        ],
+        "title": "ScheduleStop",
+        "type": "object"
+      },
       "ScheduledIn": {
         "additionalProperties": false,
         "properties": {
@@ -32933,6 +34993,328 @@
         "title": "StockSignalsPage",
         "type": "object"
       },
+      "StopIn": {
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "duration_min": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Min"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacePreviewIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "required": [
+          "client_id"
+        ],
+        "title": "StopIn",
+        "type": "object"
+      },
+      "StopOut": {
+        "properties": {
+          "calendar_doc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Doc Id"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "duration_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Min"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "place_id": {
+            "format": "uuid",
+            "title": "Place Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "reminder_doc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminder Doc Id"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "visited",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "trip_id": {
+            "format": "uuid",
+            "title": "Trip Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "trip_id",
+          "place_id",
+          "day",
+          "position",
+          "time",
+          "duration_min",
+          "status",
+          "note",
+          "calendar_doc_id",
+          "reminder_doc_id",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "StopOut",
+        "type": "object"
+      },
+      "StopPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "calendar_doc_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Doc Id"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "duration_min": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Min"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reminder_doc_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminder Doc Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "planned",
+                  "visited",
+                  "skipped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "StopPatch",
+        "type": "object"
+      },
       "StoredPolicyOut": {
         "properties": {
           "allow_self_approval": {
@@ -33235,6 +35617,575 @@
           "ranked"
         ],
         "title": "SubstitutionResult",
+        "type": "object"
+      },
+      "SuggestCancelOut": {
+        "properties": {
+          "cancel_requested": {
+            "title": "Cancel Requested",
+            "type": "boolean"
+          },
+          "run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuggestionRunOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cancel_requested",
+          "run"
+        ],
+        "title": "SuggestCancelOut",
+        "type": "object"
+      },
+      "SuggestIn": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "missed_places",
+              "nearby",
+              "hidden_gems",
+              "temples",
+              "food",
+              "family",
+              "review_itinerary",
+              "optimize_order",
+              "closed_alternatives",
+              "conflicts",
+              "fill_days",
+              "custom"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "client_id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "instructions": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Instructions",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fast",
+                  "capable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "radius_km": {
+            "default": 15,
+            "exclusiveMinimum": 0.0,
+            "maximum": 50.0,
+            "title": "Radius Km",
+            "type": "number"
+          }
+        },
+        "required": [
+          "client_id",
+          "action"
+        ],
+        "title": "SuggestIn",
+        "type": "object"
+      },
+      "Suggestion": {
+        "properties": {
+          "accepted_stop_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Stop Id"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "estimate": {
+            "title": "Estimate",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/PlacePreview"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "relevance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevance"
+          },
+          "suggested_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Day"
+          },
+          "suggested_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuggestionWindow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "travel_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel Min"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "verified",
+          "preview",
+          "reason",
+          "relevance",
+          "suggested_day",
+          "suggested_window",
+          "distance_km",
+          "travel_min",
+          "estimate",
+          "accepted_stop_id"
+        ],
+        "title": "Suggestion",
+        "type": "object"
+      },
+      "SuggestionAcceptIn": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AcceptItem"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SuggestionAcceptIn",
+        "type": "object"
+      },
+      "SuggestionOrder": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "stop_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Stop Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "day",
+          "stop_ids"
+        ],
+        "title": "SuggestionOrder",
+        "type": "object"
+      },
+      "SuggestionRunOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "missed_places",
+              "nearby",
+              "hidden_gems",
+              "temples",
+              "food",
+              "family",
+              "review_itinerary",
+              "optimize_order",
+              "closed_alternatives",
+              "conflicts",
+              "fill_days",
+              "custom"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "ai_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Reason"
+          },
+          "ai_required": {
+            "title": "Ai Required",
+            "type": "boolean"
+          },
+          "ai_used": {
+            "title": "Ai Used",
+            "type": "boolean"
+          },
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/TripConflict"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "correlation_id": {
+            "format": "uuid",
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "order": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionOrder"
+            },
+            "title": "Order",
+            "type": "array"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "trip_id": {
+            "format": "uuid",
+            "title": "Trip Id",
+            "type": "string"
+          },
+          "unverified": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionUnverified"
+            },
+            "title": "Unverified",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "trip_id",
+          "action",
+          "instructions",
+          "status",
+          "ai_used",
+          "ai_reason",
+          "ai_required",
+          "model",
+          "input_tokens",
+          "output_tokens",
+          "cost_usd",
+          "duration_ms",
+          "error",
+          "correlation_id",
+          "run_id",
+          "steps",
+          "review",
+          "suggestions",
+          "unverified",
+          "conflicts",
+          "order",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "SuggestionRunOut",
+        "type": "object"
+      },
+      "SuggestionStep": {
+        "properties": {
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "python",
+              "ai",
+              "provider"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "skipped",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "status",
+          "duration_ms",
+          "note"
+        ],
+        "title": "SuggestionStep",
+        "type": "object"
+      },
+      "SuggestionUnverified": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "reason"
+        ],
+        "title": "SuggestionUnverified",
+        "type": "object"
+      },
+      "SuggestionWindow": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "SuggestionWindow",
         "type": "object"
       },
       "SyncRunOut": {
@@ -34996,6 +37947,1273 @@
           "entries"
         ],
         "title": "TreeOut",
+        "type": "object"
+      },
+      "TripAiActions": {
+        "properties": {
+          "closed_alternatives": {
+            "default": false,
+            "title": "Closed Alternatives",
+            "type": "boolean"
+          },
+          "conflicts": {
+            "default": false,
+            "title": "Conflicts",
+            "type": "boolean"
+          },
+          "custom": {
+            "default": false,
+            "title": "Custom",
+            "type": "boolean"
+          },
+          "family": {
+            "default": false,
+            "title": "Family",
+            "type": "boolean"
+          },
+          "fill_days": {
+            "default": false,
+            "title": "Fill Days",
+            "type": "boolean"
+          },
+          "food": {
+            "default": false,
+            "title": "Food",
+            "type": "boolean"
+          },
+          "hidden_gems": {
+            "default": false,
+            "title": "Hidden Gems",
+            "type": "boolean"
+          },
+          "missed_places": {
+            "default": false,
+            "title": "Missed Places",
+            "type": "boolean"
+          },
+          "nearby": {
+            "default": false,
+            "title": "Nearby",
+            "type": "boolean"
+          },
+          "optimize_order": {
+            "default": false,
+            "title": "Optimize Order",
+            "type": "boolean"
+          },
+          "review_itinerary": {
+            "default": false,
+            "title": "Review Itinerary",
+            "type": "boolean"
+          },
+          "temples": {
+            "default": false,
+            "title": "Temples",
+            "type": "boolean"
+          }
+        },
+        "title": "TripAiActions",
+        "type": "object"
+      },
+      "TripAiActionsPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "closed_alternatives": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Alternatives"
+          },
+          "conflicts": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflicts"
+          },
+          "custom": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family"
+          },
+          "fill_days": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fill Days"
+          },
+          "food": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food"
+          },
+          "hidden_gems": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden Gems"
+          },
+          "missed_places": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missed Places"
+          },
+          "nearby": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nearby"
+          },
+          "optimize_order": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimize Order"
+          },
+          "review_itinerary": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Itinerary"
+          },
+          "temples": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temples"
+          }
+        },
+        "title": "TripAiActionsPatch",
+        "type": "object"
+      },
+      "TripAiBudget": {
+        "properties": {
+          "limit_usd": {
+            "title": "Limit Usd",
+            "type": "number"
+          },
+          "spent_usd": {
+            "title": "Spent Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "spent_usd",
+          "limit_usd"
+        ],
+        "title": "TripAiBudget",
+        "type": "object"
+      },
+      "TripAiPreferencesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TripAiActionsPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "consent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fast",
+                  "capable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "title": "TripAiPreferencesIn",
+        "type": "object"
+      },
+      "TripAiPreferencesOut": {
+        "properties": {
+          "actions": {
+            "$ref": "#/components/schemas/TripAiActions"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/TripAiBudget"
+          },
+          "consent": {
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "consented_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consented At"
+          },
+          "enabled_globally": {
+            "title": "Enabled Globally",
+            "type": "boolean"
+          },
+          "model": {
+            "enum": [
+              "fast",
+              "capable"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "models": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Models",
+            "type": "object"
+          }
+        },
+        "required": [
+          "enabled_globally",
+          "consent",
+          "consented_at",
+          "actions",
+          "model",
+          "models",
+          "budget"
+        ],
+        "title": "TripAiPreferencesOut",
+        "type": "object"
+      },
+      "TripConflict": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "kind": {
+            "enum": [
+              "overlap",
+              "outside_trip",
+              "closed",
+              "overfull_day",
+              "tight_transfer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "stop_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Stop Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "stop_ids",
+          "day",
+          "message"
+        ],
+        "title": "TripConflict",
+        "type": "object"
+      },
+      "TripDetail": {
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/TripConflict"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "cover_place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Place Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "destinations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Destinations",
+            "type": "array"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Note Ids",
+            "type": "array"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceOut"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "start_location": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Location"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "active",
+              "completed",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stop_count": {
+            "title": "Stop Count",
+            "type": "integer"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/StopOut"
+            },
+            "title": "Stops",
+            "type": "array"
+          },
+          "task_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Task Ids",
+            "type": "array"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "visited_count": {
+            "title": "Visited Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "name",
+          "description",
+          "notes",
+          "destinations",
+          "start_date",
+          "end_date",
+          "timezone",
+          "start_location",
+          "cover_place_id",
+          "status",
+          "completed_at",
+          "note_ids",
+          "task_ids",
+          "stop_count",
+          "visited_count",
+          "version",
+          "created_at",
+          "updated_at",
+          "stops",
+          "places",
+          "conflicts"
+        ],
+        "title": "TripDetail",
+        "type": "object"
+      },
+      "TripDuplicateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "client_id",
+          "name"
+        ],
+        "title": "TripDuplicateIn",
+        "type": "object"
+      },
+      "TripIn": {
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "cover_place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Place Id"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "destinations": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destinations"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Ids"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "start_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TripLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "planned",
+                  "active",
+                  "completed",
+                  "archived"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "task_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Ids"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          }
+        },
+        "required": [
+          "client_id",
+          "name"
+        ],
+        "title": "TripIn",
+        "type": "object"
+      },
+      "TripLeg": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "distance_km": {
+            "title": "Distance Km",
+            "type": "number"
+          },
+          "estimate": {
+            "title": "Estimate",
+            "type": "boolean"
+          },
+          "from_stop": {
+            "format": "uuid",
+            "title": "From Stop",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "haversine",
+              "google_routes"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "to_stop": {
+            "format": "uuid",
+            "title": "To Stop",
+            "type": "string"
+          },
+          "travel_min": {
+            "title": "Travel Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_stop",
+          "to_stop",
+          "day",
+          "distance_km",
+          "travel_min",
+          "estimate",
+          "method"
+        ],
+        "title": "TripLeg",
+        "type": "object"
+      },
+      "TripLocation": {
+        "additionalProperties": false,
+        "properties": {
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lng": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lng",
+            "type": "number"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "TripLocation",
+        "type": "object"
+      },
+      "TripOut": {
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "cover_place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Place Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "destinations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Destinations",
+            "type": "array"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Note Ids",
+            "type": "array"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "start_location": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Location"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "active",
+              "completed",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stop_count": {
+            "title": "Stop Count",
+            "type": "integer"
+          },
+          "task_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Task Ids",
+            "type": "array"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "visited_count": {
+            "title": "Visited Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "name",
+          "description",
+          "notes",
+          "destinations",
+          "start_date",
+          "end_date",
+          "timezone",
+          "start_location",
+          "cover_place_id",
+          "status",
+          "completed_at",
+          "note_ids",
+          "task_ids",
+          "stop_count",
+          "visited_count",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TripOut",
+        "type": "object"
+      },
+      "TripPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "cover_place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Place Id"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "destinations": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destinations"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "note_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Ids"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "start_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TripLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "planned",
+                  "active",
+                  "completed",
+                  "archived"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "task_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Ids"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "TripPatch",
+        "type": "object"
+      },
+      "TripRouteOut": {
+        "properties": {
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/TripLeg"
+            },
+            "title": "Legs",
+            "type": "array"
+          },
+          "order_suggestion": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Order Suggestion",
+            "type": "array"
+          }
+        },
+        "required": [
+          "legs",
+          "order_suggestion"
+        ],
+        "title": "TripRouteOut",
+        "type": "object"
+      },
+      "TripScheduleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleStop"
+            },
+            "maxItems": 500,
+            "title": "Stops",
+            "type": "array"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "stops"
+        ],
+        "title": "TripScheduleIn",
         "type": "object"
       },
       "Universe": {
@@ -72097,6 +76315,1255 @@
         }
       }
     },
+    "/api/v1/places": {
+      "get": {
+        "description": "Your places. `sort`: recent (pinned first), name, rating, visited (last visit).",
+        "operationId": "list_places_api_v1_places_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Archived"
+            }
+          },
+          {
+            "in": "query",
+            "name": "collection_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Collection Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "favorite",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Favorite"
+            }
+          },
+          {
+            "in": "query",
+            "name": "visited",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Visited"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "recent",
+              "enum": [
+                "recent",
+                "name",
+                "rating",
+                "visited"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PlaceOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "List Places",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "client_id",
+            "name",
+            "categories",
+            "address",
+            "lat"
+          ],
+          "danger": "none",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List places",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      },
+      "post": {
+        "description": "Saves a preview (from resolve / search; the server's own copy is used when it still has\nit) or a manual place. 409 duplicate_place with `place_id` when it is already saved (same\nprovider place, or the same name within 75 m).",
+        "operationId": "create_place_api_v1_places_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Create Place",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Create place",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/places/bulk": {
+      "post": {
+        "description": "One action on many of your places; ids that are not yours are ignored. `updated` is how\nmany rows changed.",
+        "operationId": "bulk_api_v1_places_bulk_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceBulkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceBulkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Bulk",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": null,
+          "kind": "form",
+          "label": "Bulk",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/places/collections": {
+      "get": {
+        "description": "Your collections by position.",
+        "operationId": "list_collections_api_v1_places_collections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PlaceCollectionOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Collections",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "client_id",
+            "name",
+            "icon",
+            "cover_place_id",
+            "position"
+          ],
+          "danger": "none",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List collections",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      },
+      "post": {
+        "operationId": "create_collection_api_v1_places_collections_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceCollectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCollectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Create Collection",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Create collection",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/places/collections/{collection_id}": {
+      "delete": {
+        "description": "The collection goes; its places stay.",
+        "operationId": "delete_collection_api_v1_places_collections__collection_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete Collection",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": null,
+          "kind": "action",
+          "label": "Delete collection",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      },
+      "patch": {
+        "operationId": "patch_collection_api_v1_places_collections__collection_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceCollectionPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCollectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Patch Collection",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Patch collection",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/places/data": {
+      "delete": {
+        "description": "Deletes every places row of yours. `confirm` must be exactly \"delete all my places\".\nAudited (counts only).",
+        "operationId": "delete_data_api_v1_places_data_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacesDeleteDataIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacesDeleteDataOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete Data",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": null,
+          "kind": "action",
+          "label": "Delete data",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/places/export": {
+      "get": {
+        "description": "Every places row of yours (places, collections, visits, trips, stops, Trip Assistant\nruns and preferences) as a JSON download. PLACES_EXPORT_PER_HOUR; audited (counts only).",
+        "operationId": "export_api_v1_places_export_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Export",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Export",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/places/providers": {
+      "get": {
+        "description": "Which place providers this server uses, and the attribution text to show.",
+        "operationId": "providers_api_v1_places_providers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceProvidersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Providers",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Providers",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/places/resolve": {
+      "post": {
+        "description": "A pasted Google Maps link \u2192 a preview (not saved). Short links are expanded by reading\nonly their Location header (allow-listed hosts, public addresses, at most 5 hops); the\nMaps page itself is never fetched. 422 invalid_url / unsupported_url, 400\nurl_not_allowed, 422 resolve_failed, 424 provider_not_configured / provider_unavailable\nwith `detail.parsed` ({name, lat, lng, maps_url}) to prefill a manual place.",
+        "operationId": "resolve_api_v1_places_resolve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceResolveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceResolveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "424": {
+            "description": "Failed Dependency"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Resolve",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": null,
+          "kind": "form",
+          "label": "Resolve",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/places/search": {
+      "post": {
+        "description": "An explicit search (no type-ahead): previews, not saved. Google Text Search (biased\nto `near`), else Nominatim (bounded to `near` \u00b1 radius_km).",
+        "operationId": "search_api_v1_places_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceSearchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceSearchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "424": {
+            "description": "Failed Dependency"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Search",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": [
+            "provider_place_id",
+            "name",
+            "categories",
+            "address",
+            "lat",
+            "lng"
+          ],
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "name",
+          "kind": "form",
+          "label": "Search",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/places/{place_id}": {
+      "delete": {
+        "description": "Also removes the place from your collections and trips (their stops).",
+        "operationId": "delete_place_api_v1_places__place_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "place_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete Place",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": null,
+          "kind": "action",
+          "label": "Delete place",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      },
+      "get": {
+        "description": "A Google place older than PLACES_GOOGLE_REFRESH_DAYS is refreshed first when a key is\nset (best effort).",
+        "operationId": "get_place_api_v1_places__place_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "place_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Get Place",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "detail",
+          "label": "Get place",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      },
+      "patch": {
+        "description": "Needs the `version` you last read: 409 stale_version (`detail.current`) otherwise.",
+        "operationId": "patch_place_api_v1_places__place_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "place_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacePatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Patch Place",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Patch place",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/places/{place_id}/photos/{key}": {
+      "get": {
+        "description": "302 to a fresh photo URL: Google's photoUri asked for now (never stored; cached an\nhour at most), or the Commons thumb. Google photo bytes never pass through Aureon.",
+        "operationId": "photo_api_v1_places__place_id__photos__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "place_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "w",
+            "required": false,
+            "schema": {
+              "default": 800,
+              "maximum": 4800,
+              "minimum": 16,
+              "title": "W",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "424": {
+            "description": "Failed Dependency"
+          }
+        },
+        "summary": "Photo",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Photo",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/places/{place_id}/refresh": {
+      "post": {
+        "description": "Re-reads the place from its provider (your name, notes and links are kept).",
+        "operationId": "refresh_place_api_v1_places__place_id__refresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "place_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "424": {
+            "description": "Failed Dependency"
+          }
+        },
+        "summary": "Refresh Place",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "action",
+          "label": "Refresh place",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/places/{place_id}/visits": {
+      "delete": {
+        "operationId": "delete_visit_api_v1_places__place_id__visits_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "place_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "visited_on",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Visited On",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete Visit",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "action",
+          "label": "Delete visit",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      },
+      "post": {
+        "description": "Records a visit on `visited_on` (one per day; a repeat is a no-op).",
+        "operationId": "add_visit_api_v1_places__place_id__visits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "place_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Place Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceVisitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Add Visit",
+        "tags": [
+          "places"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map-pin",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Add visit",
+          "module": "places",
+          "order": 33,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
     "/api/v1/plugins": {
       "get": {
         "description": "Plugins with at least one version matching the filters, by id.",
@@ -76036,6 +81503,1172 @@
             "admin"
           ],
           "title_field": null
+        }
+      }
+    },
+    "/api/v1/trips": {
+      "get": {
+        "operationId": "list_trips_api_v1_trips_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "planned",
+                    "active",
+                    "completed",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TripOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Trips",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "client_id",
+            "name",
+            "description",
+            "notes",
+            "destinations"
+          ],
+          "danger": "none",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List trips",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      },
+      "post": {
+        "operationId": "create_trip_api_v1_trips_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Create Trip",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Create trip",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/trips/ai/preferences": {
+      "get": {
+        "description": "Whether the Trip Assistant is on for everyone, your consent and per-action switches\n(all off until you turn them on), the model tier, and this month's `places` budget spend\n(all users together) against its cap.",
+        "operationId": "get_ai_preferences_api_v1_trips_ai_preferences_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripAiPreferencesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai Preferences",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "personal",
+          "icon": "map",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Get ai preferences",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      },
+      "put": {
+        "description": "Changes only what is sent. Withdrawing consent stops every AI action at once; the\nswitches are kept for when you consent again.",
+        "operationId": "put_ai_preferences_api_v1_trips_ai_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripAiPreferencesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripAiPreferencesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Put Ai Preferences",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": null,
+          "kind": "form",
+          "label": "Put ai preferences",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}": {
+      "delete": {
+        "description": "The trip, its stops and its suggestion runs go; the places stay saved.",
+        "operationId": "delete_trip_api_v1_trips__trip_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete Trip",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": null,
+          "kind": "action",
+          "label": "Delete trip",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      },
+      "get": {
+        "description": "The trip, its stops (by day, unscheduled last; then position), the places they use and\nthe deterministic conflicts.",
+        "operationId": "get_trip_api_v1_trips__trip_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Get Trip",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "detail",
+          "label": "Get trip",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      },
+      "patch": {
+        "description": "Needs `version`. `status: completed` stamps completed_at.",
+        "operationId": "patch_trip_api_v1_trips__trip_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Patch Trip",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Patch trip",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}/destinations": {
+      "post": {
+        "description": "Adds a saved place, or saves a preview (reusing a duplicate you already saved) and\nadds it. `day` and `time` only as sent; the stop goes last on its day.",
+        "operationId": "add_destination_api_v1_trips__trip_id__destinations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Add Destination",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Add destination",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}/destinations/{stop_id}": {
+      "delete": {
+        "operationId": "delete_destination_api_v1_trips__trip_id__destinations__stop_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stop_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete Destination",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": null,
+          "kind": "action",
+          "label": "Delete destination",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      },
+      "patch": {
+        "description": "Needs the stop's `version`. A new `day` moves it to the end of that day (`null` =\nunscheduled); `null` clears time, duration and the workspace ids.",
+        "operationId": "patch_destination_api_v1_trips__trip_id__destinations__stop_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stop_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Patch Destination",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Patch destination",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}/duplicate": {
+      "post": {
+        "description": "Stops are copied. With `start_date`, days shift by the same offset; otherwise every\nstop becomes unscheduled. Workspace links are not copied.",
+        "operationId": "duplicate_trip_api_v1_trips__trip_id__duplicate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripDuplicateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Duplicate Trip",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Duplicate trip",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}/route": {
+      "get": {
+        "description": "Legs between consecutive stops (each day, or `day`), always `estimate: true` with the\nmethod (haversine; google_routes when PLACES_ROUTES_ENABLED and a key). order_suggestion:\nnearest neighbour + 2-opt, deterministic.",
+        "operationId": "route_api_v1_trips__trip_id__route_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripRouteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Route",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "personal",
+          "icon": "map",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Route",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}/schedule": {
+      "put": {
+        "description": "Bulk reorder or move; the trip's `version` guards the order (409 stale_version).",
+        "operationId": "put_schedule_api_v1_trips__trip_id__schedule_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Put Schedule",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Put schedule",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}/suggest": {
+      "post": {
+        "description": "One synchronous suggestion run (replaying `client_id` answers the stored run). Errors\nafter the run started carry `detail.run_id` (the run is recorded as failed).",
+        "operationId": "suggest_api_v1_trips__trip_id__suggest_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "424": {
+            "description": "Failed Dependency"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          },
+          "502": {
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "description": "Gateway Timeout"
+          }
+        },
+        "summary": "Suggest",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Suggest",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}/suggest/{run_ref}/cancel": {
+      "post": {
+        "description": "Asks a running suggestion run to stop between steps (a model call in flight finishes).\n`run_ref` is the run id or the `client_id` sent to /suggest (so a run can be cancelled\nbefore its id is known).",
+        "operationId": "cancel_suggest_api_v1_trips__trip_id__suggest__run_ref__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_ref",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "title": "Run Ref",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestCancelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Cancel Suggest",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": null,
+          "kind": "action",
+          "label": "Cancel suggest",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}/suggestions": {
+      "get": {
+        "description": "Past runs of this trip, newest first.",
+        "operationId": "list_suggestions_api_v1_trips__trip_id__suggestions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SuggestionRunOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "List Suggestions",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "client_id",
+            "trip_id",
+            "instructions",
+            "ai_used",
+            "ai_reason"
+          ],
+          "danger": "none",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "list",
+          "label": "List suggestions",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/trips/{trip_id}/suggestions/{run_id}/accept": {
+      "post": {
+        "description": "Saves the picked suggestions (reusing places you already saved) and adds them as\nstops: only the items sent, `day` and `time` only as sent (a suggested day is never\napplied by itself). Accepting an item twice changes nothing.",
+        "operationId": "accept_api_v1_trips__trip_id__suggestions__run_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestionAcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Accept",
+        "tags": [
+          "trips"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "personal",
+          "icon": "map",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Accept",
+          "module": "trips",
+          "order": 34,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "name"
         }
       }
     },

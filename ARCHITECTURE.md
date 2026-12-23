@@ -202,6 +202,43 @@ Sixth main tab (Alt+6), `features/fitness/`. Contract: `docs/fitness-api.md`; de
   sending fitness data, and the workflow's own switch is on. Every call is listed with model, tokens
   and cost. AI never changes a plan by itself.
 - **UI**: `MuscleMap.vue` (own SVG) and `FitChart.vue` (one series, sr-only table) are in /uikit.
+- **3D movements** (`three/`, `docs/fitness/3d.md`): `Exercise3DViewer.vue` with `ExerciseModel`,
+  `EquipmentRenderer`, `MuscleHighlighter` and `ExercisePlaybackControls`; `engine.ts` (three.js, a
+  lazy chunk) caches the figure, clips and equipment from `public/fitness3d/v1` (built by
+  `tools/fitness3d/`), renders on demand, pauses when hidden and disposes on close. `registry.ts` +
+  `movements.json` (versioned) map exercises to clips; a clip shows only with an approving review of
+  its content hash in the synced settings (`fitness3dReview`, `Review3DDialog.vue`). Without WebGL:
+  still frames.
+
+## Places to Visit & trips (Timeline tab)
+
+Third Timeline section (`features/timeline` → `features/places/`), lazy-loaded the first time it
+opens, then kept mounted. Contract: `docs/places-api.md`; Aureon: `docs/50-places.md`.
+
+- **Data lives in Aureon** (`/api/v1/places`, `/api/v1/trips`, schema `places`), per account.
+  `services/places.ts` wraps every route; a missing route sets `placesServer.missing` and the app
+  says "Needs Aureon update". The store (`usePlaces`) loads on first open, re-reads when the page
+  becomes visible or comes back online (other devices), never polls, and resets on sign-out.
+- **Links**: the app only checks that pasted text looks like a Maps link; Aureon validates,
+  follows short-link redirects on an allow-list (SSRF-safe) and resolves the place. A preview is
+  shown before anything is saved; duplicates are refused by provider id and by name + distance.
+- **Engine** (`engine.ts`, pure, unit-tested): trip days, grouping by day, moving and bulk
+  scheduling (positions per day; a moved stop loses its time), local conflict checks,
+  haversine estimates, filters/sections, Maps and directions links.
+- **Planner**: `Carousel` rows per day + Unscheduled; drag by the handle (`useStopDrag`, pointer
+  capture on the handle only, so the row's swipe, page scroll and sheet drag keep their gestures),
+  Alt+arrows from the keyboard; `PUT /schedule` with the trip version (409 → reload).
+- **Workspace links**: Calendar events and reminders per scheduled stop (ids on the stop, updated in
+  place on reschedule), prep to-dos with checklists and linked notes (ids on the trip/place),
+  activity log entries (`place_*`, `trip_*`, category `places`).
+- **Trip Assistant**: explicit runs only (`POST /trips/{id}/suggest`, AbortController + cancel route),
+  gated in Aureon (server switch, consent, per-action switch, budget). The UI shows the request is
+  pending, then the run's recorded steps, model, tokens and cost (null = unknown). Suggestions are
+  provider-verified proposals; accept sends only the picked keys and days.
+- **Voice / Bubbles**: `voice.ts` (English and Telugu), `voiceActions.ts`; adding a place is a
+  proposal. Command bar: `/places`, `/trip <name>`.
+- **UI**: `components/ui/Carousel.vue` and `PlacePhoto.vue` (reserved aspect ratio, lazy, credit)
+  are on /uikit.
 
 ## Build & deploy notice
 

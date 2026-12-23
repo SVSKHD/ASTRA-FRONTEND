@@ -54,3 +54,15 @@ describe('Bubbles: fitness voice commands', () => {
     expect(parseFitness('add a task to call the gym')).toBeNull()
   })
 })
+
+describe('Bubbles: places voice commands', () => {
+  it('places commands come before task creation and never become tasks', async () => {
+    const { parsePlaces, placesIntentChanges } = await import('@/features/places/voice')
+    const i = parsePlaces('add this place to my Goa trip')
+    expect(i).toEqual({ intent: 'add_place_to_trip', trip: 'goa' })
+    // it changes data, so Bubbles proposes it instead of running it
+    expect(placesIntentChanges(i!)).toBe(true)
+    expect(parsePlaces('add milk to my list')).toBeNull()
+    expect(parsePlaces('open places to visit')).toEqual({ intent: 'open_places' })
+  })
+})

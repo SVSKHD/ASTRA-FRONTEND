@@ -19,6 +19,7 @@ const FILTERS: [TimelineFilter, string, string][] = [
   ['github', 'commit', 'GitHub'],
   ['ai', 'cloud', 'Bubbles'],
   ['keys', 'key', 'Keys'],
+  ['places', 'travel_explore', 'Places'],
 ]
 const RANGES: [TimelineRange, string][] = [
   ['all', 'All time'],

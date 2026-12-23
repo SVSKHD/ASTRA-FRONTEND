@@ -58,6 +58,11 @@ export interface AppActions {
   openInbox(): void
   openConnections(): void
   openOrchestration(): void
+  // places & trips (Timeline tab)
+  openPlaces(): void
+  /** open a trip by name or id; a new trip when empty */
+  openTrip(q?: string): void
+  newTrip(o?: { placeIds?: string[] }): void
   /** workflow runtime workspace (Phase 3), optionally on one run or workflow */
   openRuntime(o?: { runId?: string; workflowId?: string }): void
   // shell
@@ -102,6 +107,9 @@ function defaults(): AppActions {
     openInbox: o('inbox'),
     openConnections: o('sync'),
     openOrchestration: o('orch'),
+    openPlaces: () => ui.setTab('timeline'),
+    openTrip: () => ui.open('tripEdit', {}),
+    newTrip: (init) => ui.open('tripEdit', { placeIds: init?.placeIds ?? [] }),
     openRuntime: (p) => ui.open('runtime', { ...(p?.runId ? { runId: p.runId } : {}), ...(p?.workflowId ? { workflowId: p.workflowId } : {}) }),
     openSearch: (q = '') => ui.open('search', { q }),
     openTheme: o('theme'),
@@ -116,6 +124,8 @@ function defaults(): AppActions {
       else if (ref.k === 'agent') ui.open('agents', { sel: ref.id, detail: true, pane: 'activity' })
       else if (ref.k === 'repo') ui.open('gh', { sel: ref.id, detail: true, pane: 'activity' })
       else if (ref.k === 'key' || ref.k === 'keys') a.openKeys()
+      else if (ref.k === 'place') ui.open('place', { id: ref.id })
+      else if (ref.k === 'trip') ui.open('trip', { id: ref.id })
       else if (ref.k === 'project') ws.project(ref.id) ? ui.open('project', { id: ref.id }) : ui.toast('This project was deleted', 'history')
     },
   }

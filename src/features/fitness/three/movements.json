@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "assets": "fitness3d/v1/",
+  "note": "Exercise → 3D movement. Every clip starts as a draft; the app shows it only after a review (Fitness settings → 3D movements) of these exact clip bytes. Muscles always come from the exercise's catalogue entry, never from the clip.",
+  "movements": [
+    { "clip": "squat", "exercises": ["Barbell_Squat"], "camera": [35, 8] },
+    { "clip": "air_squat", "exercises": ["Bodyweight_Squat"], "camera": [35, 8] },
+    { "clip": "rdl", "exercises": ["Romanian_Deadlift"], "camera": [60, 8] },
+    { "clip": "deadlift", "exercises": ["Barbell_Deadlift"], "camera": [55, 8] },
+    { "clip": "bench_press", "exercises": ["Barbell_Bench_Press_-_Medium_Grip"], "camera": [28, 24] },
+    { "clip": "overhead_press", "exercises": ["Standing_Military_Press"], "camera": [35, 5] },
+    { "clip": "db_shoulder_press", "exercises": ["Standing_Dumbbell_Press"], "camera": [30, 5] },
+    { "clip": "barbell_row", "exercises": ["Bent_Over_Barbell_Row"], "camera": [60, 10] },
+    { "clip": "pullup", "exercises": ["Pullups"], "camera": [150, 5] },
+    { "clip": "barbell_curl", "exercises": ["Barbell_Curl"], "camera": [40, 5] },
+    { "clip": "db_curl", "exercises": ["Dumbbell_Bicep_Curl"], "camera": [40, 5] },
+    { "clip": "pushdown", "exercises": ["Triceps_Pushdown"], "camera": [75, 8] },
+    { "clip": "lunge", "exercises": ["Dumbbell_Lunges"], "camera": [70, 8] },
+    { "clip": "pushup", "exercises": ["Pushups"], "camera": [60, 18] },
+    { "clip": "plank", "exercises": ["Plank"], "camera": [60, 18] },
+    { "clip": "calf_raise", "exercises": ["Standing_Dumbbell_Calf_Raise"], "camera": [55, 5] },
+    { "clip": "lateral_raise", "exercises": ["Side_Lateral_Raise"], "camera": [20, 5] }
+  ]
+}

@@ -189,6 +189,7 @@ export type LogType =
   | 'rem_created' | 'rem_done' | 'rem_snoozed' | 'rem_rec'
   | 'agent_run' | 'agent_fail' | 'gh_push' | 'gh_pr' | 'gh_ci'
   | 'ai_accept' | 'ai_merge' | 'voice' | 'key_change'
+  | 'place_saved' | 'place_visited' | 'trip_created' | 'trip_updated' | 'trip_completed' | 'trip_place_added'
 export interface LogEntry {
   id: string
   type: LogType

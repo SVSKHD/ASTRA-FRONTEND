@@ -8,7 +8,7 @@
  * The examples use made-up labels; nothing here reads or changes your workspace.
  * Source files load only when opened (Vite ?raw), so this page costs the app nothing.
  */
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import SwitchToggle from '@/components/ui/SwitchToggle.vue'
 import LiquidIndicator from '@/components/ui/LiquidIndicator.vue'
@@ -36,12 +36,16 @@ import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
 import MuscleMap from '@/features/fitness/MuscleMap.vue'
 import FitChart from '@/features/fitness/FitChart.vue'
+import Carousel from '@/components/ui/Carousel.vue'
+import PlacePhoto from '@/features/places/PlacePhoto.vue'
+/** three.js loads only when the demo below is switched on */
+const Exercise3DViewer = defineAsyncComponent(() => import('@/features/fitness/three/Exercise3DViewer.vue'))
 
 const ui = useUi()
 const theme = useTheme()
 
 /** every component file, as text, loaded on demand */
-const SOURCES = import.meta.glob(['../../components/ui/*.vue', '../integrations/SegPills.vue', '../integrations/MiniDialog.vue', '../v4/SegTabs.vue', '../todo/TodoRow.vue', '../todo/ChecklistEditor.vue', '../writing-assistant/WritingPopover.vue', '../../interaction/*.ts', '../../lib/clipboard.ts', '../fitness/MuscleMap.vue', '../fitness/FitChart.vue'], {
+const SOURCES = import.meta.glob(['../../components/ui/*.vue', '../integrations/SegPills.vue', '../integrations/MiniDialog.vue', '../v4/SegTabs.vue', '../todo/TodoRow.vue', '../todo/ChecklistEditor.vue', '../writing-assistant/WritingPopover.vue', '../../interaction/*.ts', '../../lib/clipboard.ts', '../fitness/MuscleMap.vue', '../fitness/FitChart.vue', '../places/PlacePhoto.vue', '../fitness/three/Exercise3DViewer.vue'], {
   query: '?raw',
   import: 'default',
 }) as Record<string, () => Promise<string>>
@@ -63,6 +67,7 @@ const kitTags = ref<string[]>(['work', 'design'])
 const writing = useWriting()
 const kitText = ref('Please reveiw the frontend intergration before tommorow.')
 const kitMuscle = ref('')
+const kit3d = ref(false)
 const kitChecks = ref<TaskCheck[]>([
   { id: 'k1', t: 'Draft the notes', d: true },
   { id: 'k2', t: 'Get a review', d: false },
@@ -177,6 +182,9 @@ const ENTRIES: Entry[] = [
   { id: 'sandbox', title: 'SandboxFrame', what: 'Runs generated web content (artifacts) in public/sandbox.html inside sandbox="allow-scripts" without allow-same-origin: an opaque origin with no Astra cookies, storage, credentials or parent page, and a CSP with no network. The document arrives by postMessage. If the server does not serve /sandbox.html with its own headers yet, it says so instead of showing a blank frame.', file: 'SandboxFrame.vue', usage: `<SandboxFrame :doc="sandboxDoc(html, { full: true })" title="Counter app preview" />` },
   { id: 'musclemap', title: 'MuscleMap', what: 'Front and back body outline (Spasta\u2019s own drawing, no photos) that colours the 17 muscle groups: primary in the accent, secondary lighter, or a heat map from counts (sets per muscle). Interactive mode makes each muscle a button (keyboard and screen reader too) and emits pick. Theme colours only; still for reduced motion. Used by the Fitness library, exercise detail, workout and dashboard.', file: 'MuscleMap.vue', usage: `<MuscleMap :primary="['chest']" :secondary="['triceps', 'shoulders']" :size="140" />\n<MuscleMap :counts="{ chest: 9, quadriceps: 6 }" />\n<MuscleMap interactive :selected="muscle" @pick="(m) => (muscle = m)" />` },
   { id: 'fitchart', title: 'FitChart', what: 'One series, bars or a line, sized to its container: thin marks, a recessive grid, the value on hover or keyboard focus, and a screen-reader table of every point. Shows its empty text instead of a fake chart when there is nothing recorded. Used for weekly training, strength progression and bodyweight. The values below are examples on this page only.', file: 'FitChart.vue', usage: `<FitChart title="Workouts per week" :points="weeks.map((w) => ({ label: w.week_start.slice(5), value: w.sessions, tip: w.sessions + ' workouts' }))" />\n<FitChart kind="line" title="Bodyweight" :points="pts" empty="No weigh-ins yet" />` },
+  { id: 'carousel', title: 'Carousel', what: 'A sideways row of cards with snap points: a native scroller (touch swipes, trackpads), Previous / Next buttons on pointer devices, \u2190 \u2192 between cards from the keyboard, Home / End. Vertical swipes stay with the page, and the row is data-sheet-nodrag so a sideways swipe in a bottom sheet never drags the sheet. snap="center" makes a gallery (go(i) for dots). Used by Places (dashboard rows, trip days, photo galleries, suggestions).', file: 'Carousel.vue', usage: `<Carousel label="Saved places" :count="list.length">\n  <PlaceCard v-for="p in list" :key="p.id" data-snap :p="p" />\n</Carousel>\n<Carousel ref="gal" label="Photos" snap="center" :gap="0" @index="(i) => (cur = i)">\u2026</Carousel>` },
+  { id: 'placephoto', title: 'PlacePhoto', what: 'A photo whose box is sized before it loads (aspect ratio, no layout jump), lazy and async. A quiet shimmer only while a real image loads; with no photo or a failed one, the category icon on a tint (never a stock image). credit shows the attribution the provider requires (Google author, Commons author and licence) on the photo. The examples below have no image on purpose.', file: 'PlacePhoto.vue', usage: `<PlacePhoto :src="pl.photoUrl(p, 0, 640)" :alt="p.name" :category="p.category" :credit="p.photos[0]?.attribution" ratio="4 / 3" />` },
+  { id: 'viewer3d', title: 'Exercise3DViewer', what: 'A 360\u00b0 interactive 3D view of one exercise: Spasta\u2019s own rigged figure (built in Blender, tools/fitness3d) performing the movement, with the exercise\u2019s catalogue muscles in the accent (primary) and a lighter accent (secondary). Drag to orbit, pinch or scroll to zoom, arrow keys turn, + / \u2212 zoom, Space plays, 0 resets; front, side and back views, 0.5\u00d7 / 1\u00d7 / 1.5\u00d7, auto-rotate and full screen. three.js loads only with a viewer; it renders only while something moves and stops off screen and in background tabs. Without WebGL it shows still frames. Outside review it plays only movements reviewed in Fitness settings \u2192 3D movements (three/registry.ts). The demo is a draft, shown as on the review page.', file: 'Exercise3DViewer.vue', usage: `<Exercise3DViewer :ex-ref="x.ref" :primary="x.primary" :secondary="x.secondary" :name="x.name" @unavailable="showMap = true" />\n<!-- compact, inside a workout card -->\n<Exercise3DViewer :ex-ref="b.ref" :primary="p" :secondary="s" compact :height="250" />\n\n// has a reviewed movement?\nisApproved(movementFor(ref), settings.s.fitness3dReview)` },
   { id: 'scroll', title: 'ScrollArea', what: 'Scrolling body with soft edge fades and up / down arrows when there is more.', file: 'ScrollArea.vue', usage: `<ScrollArea content-class="flex flex-col gap-3 p-4">…long content…</ScrollArea>` },
   { id: 'dialogs', title: 'Dialogs', what: 'GlassDialog for full dialogs (a bottom sheet on phones), MiniDialog for small confirms. Register the name in stores/ui.ts and DialogHost; open with ui.open(name, props). Back / edge swipe closes the top one. On phones the sheet has a grip (SheetGrip + useSheetDrag in interaction/sheetDrag.ts): drag down to close, up to expand, tap to toggle; the header drags too. Custom sheets add the same two lines.', file: 'GlassDialog.vue', usage: `<GlassDialog name="sync" label="Connections" icon="cloud_sync" size="M">\n  …\n  <template #footer="{ close }"><button @click="close">Done</button></template>\n</GlassDialog>\n\n// open it\nui.open('sync')
 
@@ -194,7 +202,7 @@ const drag = useSheetDrag({ panel, enabled: () => ui.mobile, expandable: () => t
 const GROUP: Record<string, Group> = {
   themes: 'Foundations', tokens: 'Foundations', type: 'Foundations', glass: 'Foundations',
   buttons: 'Forms', fields: 'Forms', menuselect: 'Forms', checkbox: 'Forms', segmented: 'Forms', segpills: 'Forms', switch: 'Forms', tagnew: 'Forms', writing: 'Forms',
-  liquid: 'Components', row: 'Components', checklist: 'Components', branchtree: 'Components', swiperow: 'Components', aibubble: 'Components', providerlogo: 'Components', musclemap: 'Components', fitchart: 'Components', sandbox: 'Components', scroll: 'Components',
+  liquid: 'Components', row: 'Components', checklist: 'Components', branchtree: 'Components', swiperow: 'Components', aibubble: 'Components', providerlogo: 'Components', musclemap: 'Components', fitchart: 'Components', carousel: 'Components', placephoto: 'Components', viewer3d: 'Components', sandbox: 'Components', scroll: 'Components',
   dialogs: 'Patterns', feedback: 'Patterns', keyboard: 'Patterns', interaction: 'Patterns',
   map: 'Reference',
 }
@@ -202,7 +210,7 @@ const MAPS: Record<string, string[]> = {
   glass: ['.glass', '.glass-strong'], buttons: ['.btn', '.btn-primary', '.btn-quiet', '.btn-danger', '.icon-btn'], fields: ['.field', '.label'],
   menuselect: ['MenuSelect'], checkbox: ['CheckBox'], segmented: ['SegmentedControl'], segpills: ['SegPills', 'SegTabs'], switch: ['SwitchToggle'], tagnew: ['TagCreate'],
   writing: ['v-writing', 'WritingPopover'], liquid: ['LiquidIndicator'], row: ['TodoRow'], checklist: ['ChecklistEditor'], branchtree: ['BranchTree'], swiperow: ['SwipeRow'],
-  aibubble: ['AIActivityBubble'], providerlogo: ['ProviderLogo'], musclemap: ['MuscleMap'], fitchart: ['FitChart'], sandbox: ['SandboxFrame'], scroll: ['ScrollArea'], dialogs: ['GlassDialog', 'MiniDialog', 'SheetGrip', 'ui.open (dialogs)'],
+  aibubble: ['AIActivityBubble'], providerlogo: ['ProviderLogo'], musclemap: ['MuscleMap'], fitchart: ['FitChart'], carousel: ['Carousel'], placephoto: ['PlacePhoto'], viewer3d: ['Exercise3DViewer'], sandbox: ['SandboxFrame'], scroll: ['ScrollArea'], dialogs: ['GlassDialog', 'MiniDialog', 'SheetGrip', 'ui.open (dialogs)'],
   feedback: ['ui.toast', 'ui.openMenu'], keyboard: ['v-roving'], interaction: ['copyText'],
 }
 for (const e of ENTRIES) {
@@ -493,6 +501,20 @@ const back = () => {
             <div v-else-if="e.id === 'fitchart'" class="grid max-w-[640px] gap-4 sm:grid-cols-2">
               <FitChart title="Example: workouts per week" :points="[3, 4, 2, 5, 4, 3].map((v, i) => ({ label: 'W' + (i + 1), value: v, tip: v + ' workouts' }))" />
               <FitChart kind="line" title="Example: top set" :points="[60, 62.5, 62.5, 65, 67.5].map((v, i) => ({ label: 'S' + (i + 1), value: v, tip: v + ' kg' }))" />
+            </div>
+            <div v-else-if="e.id === 'carousel'" class="max-w-[640px]">
+              <Carousel label="Example cards" :count="8">
+                <div v-for="i in 8" :key="i" data-snap class="grid h-[96px] w-[150px] place-items-center rounded-r2 bg-fill text-[.9em] text-text2">Card {{ i }}</div>
+              </Carousel>
+            </div>
+            <div v-else-if="e.id === 'placephoto'" class="grid max-w-[520px] grid-cols-3 gap-3">
+              <PlacePhoto :src="null" alt="" category="temple" rounded="rounded-r2" />
+              <PlacePhoto :src="null" alt="" category="restaurant" rounded="rounded-r2" />
+              <PlacePhoto :src="null" alt="" category="beach" ratio="1 / 1" rounded="rounded-r2" />
+            </div>
+            <div v-else-if="e.id === 'viewer3d'" class="max-w-[560px]">
+              <Exercise3DViewer v-if="kit3d" ex-ref="cat:Barbell_Squat" :primary="['quadriceps']" :secondary="['calves', 'glutes', 'hamstrings', 'lower back']" name="Barbell Squat" review :height="300" />
+              <button v-else class="btn btn-quiet" @click="kit3d = true"><span class="ms text-[18px]">view_in_ar</span>Load the 3D demo (Barbell Squat, draft)</button>
             </div>
             <div v-else-if="e.id === 'sandbox'" class="h-[120px] max-w-[420px] overflow-hidden rounded-r2 border border-sep">
               <SandboxFrame :doc="kitSandbox" title="Sandbox demo" />

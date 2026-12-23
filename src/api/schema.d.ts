@@ -6610,6 +6610,293 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Places
+         * @description Your places. `sort`: recent (pinned first), name, rating, visited (last visit).
+         */
+        get: operations["list_places_api_v1_places_get"];
+        put?: never;
+        /**
+         * Create Place
+         * @description Saves a preview (from resolve / search; the server's own copy is used when it still has
+         *     it) or a manual place. 409 duplicate_place with `place_id` when it is already saved (same
+         *     provider place, or the same name within 75 m).
+         */
+        post: operations["create_place_api_v1_places_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk
+         * @description One action on many of your places; ids that are not yours are ignored. `updated` is how
+         *     many rows changed.
+         */
+        post: operations["bulk_api_v1_places_bulk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Collections
+         * @description Your collections by position.
+         */
+        get: operations["list_collections_api_v1_places_collections_get"];
+        put?: never;
+        /** Create Collection */
+        post: operations["create_collection_api_v1_places_collections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/collections/{collection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Collection
+         * @description The collection goes; its places stay.
+         */
+        delete: operations["delete_collection_api_v1_places_collections__collection_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Collection */
+        patch: operations["patch_collection_api_v1_places_collections__collection_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/places/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Data
+         * @description Deletes every places row of yours. `confirm` must be exactly "delete all my places".
+         *     Audited (counts only).
+         */
+        delete: operations["delete_data_api_v1_places_data_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export
+         * @description Every places row of yours (places, collections, visits, trips, stops, Trip Assistant
+         *     runs and preferences) as a JSON download. PLACES_EXPORT_PER_HOUR; audited (counts only).
+         */
+        get: operations["export_api_v1_places_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Providers
+         * @description Which place providers this server uses, and the attribution text to show.
+         */
+        get: operations["providers_api_v1_places_providers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve
+         * @description A pasted Google Maps link → a preview (not saved). Short links are expanded by reading
+         *     only their Location header (allow-listed hosts, public addresses, at most 5 hops); the
+         *     Maps page itself is never fetched. 422 invalid_url / unsupported_url, 400
+         *     url_not_allowed, 422 resolve_failed, 424 provider_not_configured / provider_unavailable
+         *     with `detail.parsed` ({name, lat, lng, maps_url}) to prefill a manual place.
+         */
+        post: operations["resolve_api_v1_places_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search
+         * @description An explicit search (no type-ahead): previews, not saved. Google Text Search (biased
+         *     to `near`), else Nominatim (bounded to `near` ± radius_km).
+         */
+        post: operations["search_api_v1_places_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/{place_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Place
+         * @description A Google place older than PLACES_GOOGLE_REFRESH_DAYS is refreshed first when a key is
+         *     set (best effort).
+         */
+        get: operations["get_place_api_v1_places__place_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Place
+         * @description Also removes the place from your collections and trips (their stops).
+         */
+        delete: operations["delete_place_api_v1_places__place_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Place
+         * @description Needs the `version` you last read: 409 stale_version (`detail.current`) otherwise.
+         */
+        patch: operations["patch_place_api_v1_places__place_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/places/{place_id}/photos/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Photo
+         * @description 302 to a fresh photo URL: Google's photoUri asked for now (never stored; cached an
+         *     hour at most), or the Commons thumb. Google photo bytes never pass through Aureon.
+         */
+        get: operations["photo_api_v1_places__place_id__photos__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/{place_id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Place
+         * @description Re-reads the place from its provider (your name, notes and links are kept).
+         */
+        post: operations["refresh_place_api_v1_places__place_id__refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/{place_id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Visit
+         * @description Records a visit on `visited_on` (one per day; a repeat is a no-op).
+         */
+        post: operations["add_visit_api_v1_places__place_id__visits_post"];
+        /** Delete Visit */
+        delete: operations["delete_visit_api_v1_places__place_id__visits_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plugins": {
         parameters: {
             query?: never;
@@ -7591,6 +7878,271 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Trips */
+        get: operations["list_trips_api_v1_trips_get"];
+        put?: never;
+        /** Create Trip */
+        post: operations["create_trip_api_v1_trips_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/ai/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ai Preferences
+         * @description Whether the Trip Assistant is on for everyone, your consent and per-action switches
+         *     (all off until you turn them on), the model tier, and this month's `places` budget spend
+         *     (all users together) against its cap.
+         */
+        get: operations["get_ai_preferences_api_v1_trips_ai_preferences_get"];
+        /**
+         * Put Ai Preferences
+         * @description Changes only what is sent. Withdrawing consent stops every AI action at once; the
+         *     switches are kept for when you consent again.
+         */
+        put: operations["put_ai_preferences_api_v1_trips_ai_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Trip
+         * @description The trip, its stops (by day, unscheduled last; then position), the places they use and
+         *     the deterministic conflicts.
+         */
+        get: operations["get_trip_api_v1_trips__trip_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Trip
+         * @description The trip, its stops and its suggestion runs go; the places stay saved.
+         */
+        delete: operations["delete_trip_api_v1_trips__trip_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Trip
+         * @description Needs `version`. `status: completed` stamps completed_at.
+         */
+        patch: operations["patch_trip_api_v1_trips__trip_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Destination
+         * @description Adds a saved place, or saves a preview (reusing a duplicate you already saved) and
+         *     adds it. `day` and `time` only as sent; the stop goes last on its day.
+         */
+        post: operations["add_destination_api_v1_trips__trip_id__destinations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/destinations/{stop_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Destination */
+        delete: operations["delete_destination_api_v1_trips__trip_id__destinations__stop_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Destination
+         * @description Needs the stop's `version`. A new `day` moves it to the end of that day (`null` =
+         *     unscheduled); `null` clears time, duration and the workspace ids.
+         */
+        patch: operations["patch_destination_api_v1_trips__trip_id__destinations__stop_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Duplicate Trip
+         * @description Stops are copied. With `start_date`, days shift by the same offset; otherwise every
+         *     stop becomes unscheduled. Workspace links are not copied.
+         */
+        post: operations["duplicate_trip_api_v1_trips__trip_id__duplicate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Route
+         * @description Legs between consecutive stops (each day, or `day`), always `estimate: true` with the
+         *     method (haversine; google_routes when PLACES_ROUTES_ENABLED and a key). order_suggestion:
+         *     nearest neighbour + 2-opt, deterministic.
+         */
+        get: operations["route_api_v1_trips__trip_id__route_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Schedule
+         * @description Bulk reorder or move; the trip's `version` guards the order (409 stale_version).
+         */
+        put: operations["put_schedule_api_v1_trips__trip_id__schedule_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest
+         * @description One synchronous suggestion run (replaying `client_id` answers the stored run). Errors
+         *     after the run started carry `detail.run_id` (the run is recorded as failed).
+         */
+        post: operations["suggest_api_v1_trips__trip_id__suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/suggest/{run_ref}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Suggest
+         * @description Asks a running suggestion run to stop between steps (a model call in flight finishes).
+         *     `run_ref` is the run id or the `client_id` sent to /suggest (so a run can be cancelled
+         *     before its id is known).
+         */
+        post: operations["cancel_suggest_api_v1_trips__trip_id__suggest__run_ref__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Suggestions
+         * @description Past runs of this trip, newest first.
+         */
+        get: operations["list_suggestions_api_v1_trips__trip_id__suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/suggestions/{run_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept
+         * @description Saves the picked suggestions (reusing places you already saved) and adds them as
+         *     stops: only the items sent, `day` and `time` only as sent (a suggested day is never
+         *     applied by itself). Accepting an item twice changes nothing.
+         */
+        post: operations["accept_api_v1_trips__trip_id__suggestions__run_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ui/manifest": {
         parameters: {
             query?: never;
@@ -7749,6 +8301,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptItem */
+        AcceptItem: {
+            /** Day */
+            day?: string | null;
+            /** Key */
+            key: string;
+            /** Time */
+            time?: string | null;
+        };
         /** AccountCreate */
         AccountCreate: {
             /** Account Id */
@@ -14062,6 +14623,28 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[PlaceCollectionOut] */
+        Page_PlaceCollectionOut_: {
+            /** Items */
+            items: components["schemas"]["PlaceCollectionOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[PlaceOut] */
+        Page_PlaceOut_: {
+            /** Items */
+            items: components["schemas"]["PlaceOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[PluginOut] */
         Page_PluginOut_: {
             /** Items */
@@ -14238,10 +14821,32 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[SuggestionRunOut] */
+        Page_SuggestionRunOut_: {
+            /** Items */
+            items: components["schemas"]["SuggestionRunOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[TrackedOperationOut] */
         Page_TrackedOperationOut_: {
             /** Items */
             items: components["schemas"]["TrackedOperationOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[TripOut] */
+        Page_TripOut_: {
+            /** Items */
+            items: components["schemas"]["TripOut"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -14328,6 +14933,497 @@ export interface components {
             starting_capital: string;
             /** Unrealized Pnl */
             unrealized_pnl: string;
+        };
+        /** PhotoAttribution */
+        PhotoAttribution: {
+            /** Author */
+            author?: string | null;
+            /** Author Url */
+            author_url?: string | null;
+            /** License */
+            license?: string | null;
+            /** License Url */
+            license_url?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** PhotoPreview */
+        PhotoPreview: {
+            attribution: components["schemas"]["PhotoAttribution"];
+            /** Height */
+            height?: number | null;
+            /** Key */
+            key: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "google" | "commons" | "upload";
+            /**
+             * Url
+             * @description temporary; never store it
+             */
+            url?: string | null;
+            /** Width */
+            width?: number | null;
+        };
+        /** PhotoRef */
+        PhotoRef: {
+            attribution: components["schemas"]["PhotoAttribution"];
+            /** Height */
+            height?: number | null;
+            /** Key */
+            key: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "google" | "commons" | "upload";
+            /** Width */
+            width?: number | null;
+        };
+        /** PlaceBulkIn */
+        PlaceBulkIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "archive" | "unarchive" | "delete" | "favorite" | "unfavorite" | "pin" | "unpin" | "add_to_collection" | "remove_from_collection";
+            /** Collection Id */
+            collection_id?: string | null;
+            /** Ids */
+            ids: string[];
+        };
+        /** PlaceBulkOut */
+        PlaceBulkOut: {
+            /** Updated */
+            updated: number;
+        };
+        /** PlaceCollectionIn */
+        PlaceCollectionIn: {
+            /** Client Id */
+            client_id: string;
+            /** Cover Place Id */
+            cover_place_id?: string | null;
+            /** Icon */
+            icon?: string | null;
+            /** Name */
+            name: string;
+            /** Position */
+            position?: number | null;
+        };
+        /** PlaceCollectionOut */
+        PlaceCollectionOut: {
+            /** Client Id */
+            client_id: string | null;
+            /** Cover Place Id */
+            cover_place_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Icon */
+            icon: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Place Count */
+            place_count: number;
+            /** Position */
+            position: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /** PlaceCollectionPatch */
+        PlaceCollectionPatch: {
+            /** Cover Place Id */
+            cover_place_id?: string | null;
+            /** Icon */
+            icon?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Version */
+            version: number;
+        };
+        /** PlaceCreateIn */
+        PlaceCreateIn: {
+            /** Client Id */
+            client_id: string;
+            /**
+             * Collection Ids
+             * @default []
+             */
+            collection_ids: string[];
+            /**
+             * Favorite
+             * @default false
+             */
+            favorite: boolean;
+            manual?: components["schemas"]["PlaceManualIn"] | null;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            preview?: components["schemas"]["PlacePreviewIn"] | null;
+        };
+        /** PlaceDayTime */
+        PlaceDayTime: {
+            /**
+             * Day
+             * @description 0 = Sunday (Google's convention)
+             */
+            day: number;
+            /** Time */
+            time: string;
+        };
+        /** PlaceLatLng */
+        PlaceLatLng: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
+        /** PlaceManualIn */
+        PlaceManualIn: {
+            /** Address */
+            address?: string | null;
+            /**
+             * Categories
+             * @default []
+             */
+            categories: string[];
+            /**
+             * Category
+             * @default other
+             * @enum {string}
+             */
+            category: "temple" | "restaurant" | "cafe" | "attraction" | "museum" | "park" | "beach" | "viewpoint" | "nature" | "resort" | "hotel" | "shopping" | "nightlife" | "historic" | "religious" | "other";
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+            /** Maps Url */
+            maps_url?: string | null;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone?: string | null;
+            /** Website */
+            website?: string | null;
+        };
+        /** PlaceOpeningHours */
+        PlaceOpeningHours: {
+            /** Periods */
+            periods?: components["schemas"]["PlacePeriod"][];
+            /** Weekday Text */
+            weekday_text?: string[];
+        };
+        /** PlaceOut */
+        PlaceOut: {
+            /** Address */
+            address: string | null;
+            /** Archived */
+            archived: boolean;
+            /** Attribution */
+            attribution: string | null;
+            /** Canonical Url */
+            canonical_url: string | null;
+            /** Categories */
+            categories: string[];
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "temple" | "restaurant" | "cafe" | "attraction" | "museum" | "park" | "beach" | "viewpoint" | "nature" | "resort" | "hotel" | "shopping" | "nightlife" | "historic" | "religious" | "other";
+            /** Client Id */
+            client_id: string | null;
+            /** Collection Ids */
+            collection_ids: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Favorite */
+            favorite: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Visited On */
+            last_visited_on: string | null;
+            /** Lat */
+            lat: number | null;
+            /** Lng */
+            lng: number | null;
+            /** Maps Url */
+            maps_url: string | null;
+            /** Name */
+            name: string;
+            /** Note Ids */
+            note_ids: string[];
+            /** Notes */
+            notes: string;
+            opening_hours: components["schemas"]["PlaceOpeningHours"] | null;
+            /** Phone */
+            phone: string | null;
+            /** Photos */
+            photos: components["schemas"]["PhotoRef"][];
+            /** Pinned */
+            pinned: boolean;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "google" | "osm" | "manual";
+            /** Provider Place Id */
+            provider_place_id: string | null;
+            /** Provider Stale */
+            provider_stale: boolean;
+            /** Rating */
+            rating: number | null;
+            /** Rating Count */
+            rating_count: number | null;
+            /** Refreshed At */
+            refreshed_at: string | null;
+            /** Trip Ids */
+            trip_ids: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+            /** Visit Count */
+            visit_count: number;
+            /** Visited */
+            visited: boolean;
+            /** Website */
+            website: string | null;
+        };
+        /** PlacePatchIn */
+        PlacePatchIn: {
+            /** Archived */
+            archived?: boolean | null;
+            /** Category */
+            category?: ("temple" | "restaurant" | "cafe" | "attraction" | "museum" | "park" | "beach" | "viewpoint" | "nature" | "resort" | "hotel" | "shopping" | "nightlife" | "historic" | "religious" | "other") | null;
+            /** Favorite */
+            favorite?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Note Ids */
+            note_ids?: string[] | null;
+            /** Notes */
+            notes?: string | null;
+            /** Pinned */
+            pinned?: boolean | null;
+            /** Version */
+            version: number;
+        };
+        /** PlacePeriod */
+        PlacePeriod: {
+            close?: components["schemas"]["PlaceDayTime"] | null;
+            open: components["schemas"]["PlaceDayTime"];
+        };
+        /** PlacePreview */
+        PlacePreview: {
+            /** Address */
+            address: string | null;
+            /** Attribution */
+            attribution: string | null;
+            /** Canonical Url */
+            canonical_url: string | null;
+            /** Categories */
+            categories: string[];
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "temple" | "restaurant" | "cafe" | "attraction" | "museum" | "park" | "beach" | "viewpoint" | "nature" | "resort" | "hotel" | "shopping" | "nightlife" | "historic" | "religious" | "other";
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "exact" | "nearby" | "parsed";
+            /** Duplicate Of */
+            duplicate_of: string | null;
+            /** Lat */
+            lat: number | null;
+            /** Lng */
+            lng: number | null;
+            /** Maps Url */
+            maps_url: string | null;
+            /** Name */
+            name: string;
+            opening_hours: components["schemas"]["PlaceOpeningHours"] | null;
+            /** Phone */
+            phone: string | null;
+            /** Photos */
+            photos: components["schemas"]["PhotoPreview"][];
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "google" | "osm" | "manual";
+            /** Provider Place Id */
+            provider_place_id: string | null;
+            /** Rating */
+            rating: number | null;
+            /** Rating Count */
+            rating_count: number | null;
+            /** Website */
+            website: string | null;
+        };
+        /**
+         * PlacePreviewIn
+         * @description A preview as resolve/search answered it, sent back to save it. The server prefers its
+         *     own copy (kept for an hour after the lookup); this one is used, sanitised, otherwise.
+         */
+        PlacePreviewIn: {
+            /** Address */
+            address?: string | null;
+            /** Attribution */
+            attribution?: string | null;
+            /** Canonical Url */
+            canonical_url?: string | null;
+            /**
+             * Categories
+             * @default []
+             */
+            categories: string[];
+            /**
+             * Category
+             * @default other
+             * @enum {string}
+             */
+            category: "temple" | "restaurant" | "cafe" | "attraction" | "museum" | "park" | "beach" | "viewpoint" | "nature" | "resort" | "hotel" | "shopping" | "nightlife" | "historic" | "religious" | "other";
+            /** Confidence */
+            confidence?: ("exact" | "nearby" | "parsed") | null;
+            /** Duplicate Of */
+            duplicate_of?: string | null;
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+            /** Maps Url */
+            maps_url?: string | null;
+            /** Name */
+            name: string;
+            opening_hours?: components["schemas"]["PlaceOpeningHours"] | null;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Photos
+             * @default []
+             */
+            photos: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "google" | "osm";
+            /** Provider Place Id */
+            provider_place_id: string;
+            /** Rating */
+            rating?: number | null;
+            /** Rating Count */
+            rating_count?: number | null;
+            /** Website */
+            website?: string | null;
+        };
+        /** PlaceProvidersGoogle */
+        PlaceProvidersGoogle: {
+            /** Configured */
+            configured: boolean;
+            /** Routes Enabled */
+            routes_enabled: boolean;
+        };
+        /** PlaceProvidersOsm */
+        PlaceProvidersOsm: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** PlaceProvidersOut */
+        PlaceProvidersOut: {
+            /** Attribution */
+            attribution: {
+                [key: string]: string;
+            };
+            google: components["schemas"]["PlaceProvidersGoogle"];
+            osm: components["schemas"]["PlaceProvidersOsm"];
+        };
+        /** PlaceResolveIn */
+        PlaceResolveIn: {
+            /** Url */
+            url: string;
+        };
+        /** PlaceResolveOut */
+        PlaceResolveOut: {
+            preview: components["schemas"]["PlacePreview"];
+            /** Provider */
+            provider: string;
+        };
+        /** PlaceSearchIn */
+        PlaceSearchIn: {
+            /**
+             * Limit
+             * @default 10
+             */
+            limit: number;
+            near?: components["schemas"]["PlaceLatLng"] | null;
+            /** Q */
+            q: string;
+            /**
+             * Radius Km
+             * @default 10
+             */
+            radius_km: number;
+        };
+        /** PlaceSearchOut */
+        PlaceSearchOut: {
+            /** Items */
+            items: components["schemas"]["PlacePreview"][];
+            /** Provider */
+            provider: string;
+        };
+        /** PlaceVisitIn */
+        PlaceVisitIn: {
+            /** Trip Id */
+            trip_id?: string | null;
+            /**
+             * Visited On
+             * Format: date
+             */
+            visited_on: string;
+        };
+        /** PlacesDeleteDataIn */
+        PlacesDeleteDataIn: {
+            /** Confirm */
+            confirm: string;
+        };
+        /** PlacesDeleteDataOut */
+        PlacesDeleteDataOut: {
+            /** Deleted */
+            deleted: {
+                [key: string]: number;
+            };
         };
         /** PluginDetailOut */
         PluginDetailOut: {
@@ -16981,6 +18077,24 @@ export interface components {
             /** Worker Id */
             worker_id?: string | null;
         };
+        /** ScheduleStop */
+        ScheduleStop: {
+            /** Day */
+            day: string | null;
+            /** Duration Min */
+            duration_min?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Position */
+            position: number;
+            /** Status */
+            status?: ("planned" | "visited" | "skipped") | null;
+            /** Time */
+            time?: string | null;
+        };
         /** ScheduledIn */
         ScheduledIn: {
             /** Calendar Doc Id */
@@ -18284,6 +19398,95 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** StopIn */
+        StopIn: {
+            /** Client Id */
+            client_id: string;
+            /** Day */
+            day?: string | null;
+            /** Duration Min */
+            duration_min?: number | null;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Place Id */
+            place_id?: string | null;
+            preview?: components["schemas"]["PlacePreviewIn"] | null;
+            /** Time */
+            time?: string | null;
+        };
+        /** StopOut */
+        StopOut: {
+            /** Calendar Doc Id */
+            calendar_doc_id: string | null;
+            /** Client Id */
+            client_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Day */
+            day: string | null;
+            /** Duration Min */
+            duration_min: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string;
+            /**
+             * Place Id
+             * Format: uuid
+             */
+            place_id: string;
+            /** Position */
+            position: number;
+            /** Reminder Doc Id */
+            reminder_doc_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "visited" | "skipped";
+            /** Time */
+            time: string | null;
+            /**
+             * Trip Id
+             * Format: uuid
+             */
+            trip_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /** StopPatch */
+        StopPatch: {
+            /** Calendar Doc Id */
+            calendar_doc_id?: string | null;
+            /** Day */
+            day?: string | null;
+            /** Duration Min */
+            duration_min?: number | null;
+            /** Note */
+            note?: string | null;
+            /** Reminder Doc Id */
+            reminder_doc_id?: string | null;
+            /** Status */
+            status?: ("planned" | "visited" | "skipped") | null;
+            /** Time */
+            time?: string | null;
+            /** Version */
+            version: number;
+        };
         /** StoredPolicyOut */
         StoredPolicyOut: {
             /** Allow Self Approval */
@@ -18396,6 +19599,175 @@ export interface components {
         SubstitutionResult: {
             /** Ranked */
             ranked: components["schemas"]["RankedOut"][];
+        };
+        /** SuggestCancelOut */
+        SuggestCancelOut: {
+            /** Cancel Requested */
+            cancel_requested: boolean;
+            run: components["schemas"]["SuggestionRunOut"] | null;
+        };
+        /** SuggestIn */
+        SuggestIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "missed_places" | "nearby" | "hidden_gems" | "temples" | "food" | "family" | "review_itinerary" | "optimize_order" | "closed_alternatives" | "conflicts" | "fill_days" | "custom";
+            /** Client Id */
+            client_id: string;
+            /** Day */
+            day?: string | null;
+            /**
+             * Instructions
+             * @default
+             */
+            instructions: string;
+            /** Model */
+            model?: ("fast" | "capable") | null;
+            /**
+             * Radius Km
+             * @default 15
+             */
+            radius_km: number;
+        };
+        /** Suggestion */
+        Suggestion: {
+            /** Accepted Stop Id */
+            accepted_stop_id: string | null;
+            /** Distance Km */
+            distance_km: number | null;
+            /** Estimate */
+            estimate: boolean;
+            /** Key */
+            key: string;
+            preview: components["schemas"]["PlacePreview"];
+            /** Reason */
+            reason: string;
+            /** Relevance */
+            relevance: number | null;
+            /** Suggested Day */
+            suggested_day: string | null;
+            suggested_window: components["schemas"]["SuggestionWindow"] | null;
+            /** Travel Min */
+            travel_min: number | null;
+            /** Verified */
+            verified: boolean;
+        };
+        /** SuggestionAcceptIn */
+        SuggestionAcceptIn: {
+            /** Items */
+            items: components["schemas"]["AcceptItem"][];
+        };
+        /** SuggestionOrder */
+        SuggestionOrder: {
+            /** Day */
+            day: string | null;
+            /** Stop Ids */
+            stop_ids: string[];
+        };
+        /** SuggestionRunOut */
+        SuggestionRunOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "missed_places" | "nearby" | "hidden_gems" | "temples" | "food" | "family" | "review_itinerary" | "optimize_order" | "closed_alternatives" | "conflicts" | "fill_days" | "custom";
+            /** Ai Reason */
+            ai_reason: string | null;
+            /** Ai Required */
+            ai_required: boolean;
+            /** Ai Used */
+            ai_used: boolean;
+            /** Client Id */
+            client_id: string;
+            /** Conflicts */
+            conflicts: components["schemas"]["TripConflict"][];
+            /**
+             * Correlation Id
+             * Format: uuid
+             */
+            correlation_id: string;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Input Tokens */
+            input_tokens: number | null;
+            /** Instructions */
+            instructions: string;
+            /** Model */
+            model: string | null;
+            /** Order */
+            order: components["schemas"]["SuggestionOrder"][];
+            /** Output Tokens */
+            output_tokens: number | null;
+            /** Review */
+            review: string | null;
+            /** Run Id */
+            run_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "succeeded" | "failed" | "cancelled";
+            /** Steps */
+            steps: components["schemas"]["SuggestionStep"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["Suggestion"][];
+            /**
+             * Trip Id
+             * Format: uuid
+             */
+            trip_id: string;
+            /** Unverified */
+            unverified: components["schemas"]["SuggestionUnverified"][];
+        };
+        /** SuggestionStep */
+        SuggestionStep: {
+            /** Duration Ms */
+            duration_ms: number;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "python" | "ai" | "provider";
+            /** Note */
+            note: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "succeeded" | "failed" | "skipped" | "cancelled";
+        };
+        /** SuggestionUnverified */
+        SuggestionUnverified: {
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+        };
+        /** SuggestionWindow */
+        SuggestionWindow: {
+            /** End */
+            end: string;
+            /** Start */
+            start: string;
         };
         /** SyncRunOut */
         SyncRunOut: {
@@ -18897,6 +20269,382 @@ export interface components {
             sha: string | null;
             /** Truncated */
             truncated: boolean;
+        };
+        /** TripAiActions */
+        TripAiActions: {
+            /**
+             * Closed Alternatives
+             * @default false
+             */
+            closed_alternatives: boolean;
+            /**
+             * Conflicts
+             * @default false
+             */
+            conflicts: boolean;
+            /**
+             * Custom
+             * @default false
+             */
+            custom: boolean;
+            /**
+             * Family
+             * @default false
+             */
+            family: boolean;
+            /**
+             * Fill Days
+             * @default false
+             */
+            fill_days: boolean;
+            /**
+             * Food
+             * @default false
+             */
+            food: boolean;
+            /**
+             * Hidden Gems
+             * @default false
+             */
+            hidden_gems: boolean;
+            /**
+             * Missed Places
+             * @default false
+             */
+            missed_places: boolean;
+            /**
+             * Nearby
+             * @default false
+             */
+            nearby: boolean;
+            /**
+             * Optimize Order
+             * @default false
+             */
+            optimize_order: boolean;
+            /**
+             * Review Itinerary
+             * @default false
+             */
+            review_itinerary: boolean;
+            /**
+             * Temples
+             * @default false
+             */
+            temples: boolean;
+        };
+        /** TripAiActionsPatch */
+        TripAiActionsPatch: {
+            /** Closed Alternatives */
+            closed_alternatives?: boolean | null;
+            /** Conflicts */
+            conflicts?: boolean | null;
+            /** Custom */
+            custom?: boolean | null;
+            /** Family */
+            family?: boolean | null;
+            /** Fill Days */
+            fill_days?: boolean | null;
+            /** Food */
+            food?: boolean | null;
+            /** Hidden Gems */
+            hidden_gems?: boolean | null;
+            /** Missed Places */
+            missed_places?: boolean | null;
+            /** Nearby */
+            nearby?: boolean | null;
+            /** Optimize Order */
+            optimize_order?: boolean | null;
+            /** Review Itinerary */
+            review_itinerary?: boolean | null;
+            /** Temples */
+            temples?: boolean | null;
+        };
+        /** TripAiBudget */
+        TripAiBudget: {
+            /** Limit Usd */
+            limit_usd: number;
+            /** Spent Usd */
+            spent_usd: number;
+        };
+        /** TripAiPreferencesIn */
+        TripAiPreferencesIn: {
+            actions?: components["schemas"]["TripAiActionsPatch"] | null;
+            /** Consent */
+            consent?: boolean | null;
+            /** Model */
+            model?: ("fast" | "capable") | null;
+        };
+        /** TripAiPreferencesOut */
+        TripAiPreferencesOut: {
+            actions: components["schemas"]["TripAiActions"];
+            budget: components["schemas"]["TripAiBudget"];
+            /** Consent */
+            consent: boolean;
+            /** Consented At */
+            consented_at: string | null;
+            /** Enabled Globally */
+            enabled_globally: boolean;
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "fast" | "capable";
+            /** Models */
+            models: {
+                [key: string]: string | null;
+            };
+        };
+        /** TripConflict */
+        TripConflict: {
+            /** Day */
+            day: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "overlap" | "outside_trip" | "closed" | "overfull_day" | "tight_transfer";
+            /** Message */
+            message: string;
+            /** Stop Ids */
+            stop_ids: string[];
+        };
+        /** TripDetail */
+        TripDetail: {
+            /** Client Id */
+            client_id: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Conflicts */
+            conflicts: components["schemas"]["TripConflict"][];
+            /** Cover Place Id */
+            cover_place_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /** Destinations */
+            destinations: string[];
+            /** End Date */
+            end_date: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Note Ids */
+            note_ids: string[];
+            /** Notes */
+            notes: string;
+            /** Places */
+            places: components["schemas"]["PlaceOut"][];
+            /** Start Date */
+            start_date: string | null;
+            /** Start Location */
+            start_location: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "active" | "completed" | "archived";
+            /** Stop Count */
+            stop_count: number;
+            /** Stops */
+            stops: components["schemas"]["StopOut"][];
+            /** Task Ids */
+            task_ids: string[];
+            /** Timezone */
+            timezone: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+            /** Visited Count */
+            visited_count: number;
+        };
+        /** TripDuplicateIn */
+        TripDuplicateIn: {
+            /** Client Id */
+            client_id: string;
+            /** Name */
+            name: string;
+            /** Start Date */
+            start_date?: string | null;
+        };
+        /** TripIn */
+        TripIn: {
+            /** Client Id */
+            client_id: string;
+            /** Cover Place Id */
+            cover_place_id?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Destinations */
+            destinations?: string[] | null;
+            /** End Date */
+            end_date?: string | null;
+            /** Name */
+            name: string;
+            /** Note Ids */
+            note_ids?: string[] | null;
+            /** Notes */
+            notes?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+            start_location?: components["schemas"]["TripLocation"] | null;
+            /** Status */
+            status?: ("planned" | "active" | "completed" | "archived") | null;
+            /** Task Ids */
+            task_ids?: string[] | null;
+            /** Timezone */
+            timezone?: string | null;
+        };
+        /** TripLeg */
+        TripLeg: {
+            /** Day */
+            day: string | null;
+            /** Distance Km */
+            distance_km: number;
+            /** Estimate */
+            estimate: boolean;
+            /**
+             * From Stop
+             * Format: uuid
+             */
+            from_stop: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "haversine" | "google_routes";
+            /**
+             * To Stop
+             * Format: uuid
+             */
+            to_stop: string;
+            /** Travel Min */
+            travel_min: number;
+        };
+        /** TripLocation */
+        TripLocation: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+        };
+        /** TripOut */
+        TripOut: {
+            /** Client Id */
+            client_id: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Cover Place Id */
+            cover_place_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /** Destinations */
+            destinations: string[];
+            /** End Date */
+            end_date: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Note Ids */
+            note_ids: string[];
+            /** Notes */
+            notes: string;
+            /** Start Date */
+            start_date: string | null;
+            /** Start Location */
+            start_location: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "active" | "completed" | "archived";
+            /** Stop Count */
+            stop_count: number;
+            /** Task Ids */
+            task_ids: string[];
+            /** Timezone */
+            timezone: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+            /** Visited Count */
+            visited_count: number;
+        };
+        /** TripPatch */
+        TripPatch: {
+            /** Cover Place Id */
+            cover_place_id?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Destinations */
+            destinations?: string[] | null;
+            /** End Date */
+            end_date?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Note Ids */
+            note_ids?: string[] | null;
+            /** Notes */
+            notes?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+            start_location?: components["schemas"]["TripLocation"] | null;
+            /** Status */
+            status?: ("planned" | "active" | "completed" | "archived") | null;
+            /** Task Ids */
+            task_ids?: string[] | null;
+            /** Timezone */
+            timezone?: string | null;
+            /** Version */
+            version: number;
+        };
+        /** TripRouteOut */
+        TripRouteOut: {
+            /** Legs */
+            legs: components["schemas"]["TripLeg"][];
+            /** Order Suggestion */
+            order_suggestion: string[];
+        };
+        /** TripScheduleIn */
+        TripScheduleIn: {
+            /** Stops */
+            stops: components["schemas"]["ScheduleStop"][];
+            /** Version */
+            version: number;
         };
         /** Universe */
         Universe: {
@@ -35333,6 +37081,800 @@ export interface operations {
             };
         };
     };
+    list_places_api_v1_places_get: {
+        parameters: {
+            query?: {
+                archived?: boolean | null;
+                collection_id?: string | null;
+                favorite?: boolean | null;
+                visited?: boolean | null;
+                q?: string | null;
+                sort?: "recent" | "name" | "rating" | "visited";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PlaceOut_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_place_api_v1_places_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    bulk_api_v1_places_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceBulkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceBulkOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_collections_api_v1_places_collections_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PlaceCollectionOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_collection_api_v1_places_collections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceCollectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceCollectionOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_collection_api_v1_places_collections__collection_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_collection_api_v1_places_collections__collection_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceCollectionPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceCollectionOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_data_api_v1_places_data_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacesDeleteDataIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacesDeleteDataOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    export_api_v1_places_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    providers_api_v1_places_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceProvidersOut"];
+                };
+            };
+        };
+    };
+    resolve_api_v1_places_resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceResolveOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed Dependency */
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    search_api_v1_places_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceSearchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSearchOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed Dependency */
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_place_api_v1_places__place_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_place_api_v1_places__place_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_place_api_v1_places__place_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacePatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    photo_api_v1_places__place_id__photos__key__get: {
+        parameters: {
+            query?: {
+                w?: number;
+            };
+            header?: never;
+            path: {
+                place_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Failed Dependency */
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    refresh_place_api_v1_places__place_id__refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed Dependency */
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_visit_api_v1_places__place_id__visits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceVisitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_visit_api_v1_places__place_id__visits_delete: {
+        parameters: {
+            query: {
+                visited_on: string;
+            };
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_plugins_api_v1_plugins_get: {
         parameters: {
             query?: {
@@ -37022,6 +39564,776 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    list_trips_api_v1_trips_get: {
+        parameters: {
+            query?: {
+                status?: ("planned" | "active" | "completed" | "archived") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_TripOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_trip_api_v1_trips_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_ai_preferences_api_v1_trips_ai_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripAiPreferencesOut"];
+                };
+            };
+        };
+    };
+    put_ai_preferences_api_v1_trips_ai_preferences_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripAiPreferencesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripAiPreferencesOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_trip_api_v1_trips__trip_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_trip_api_v1_trips__trip_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_trip_api_v1_trips__trip_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_destination_api_v1_trips__trip_id__destinations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_destination_api_v1_trips__trip_id__destinations__stop_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+                stop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_destination_api_v1_trips__trip_id__destinations__stop_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+                stop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    duplicate_trip_api_v1_trips__trip_id__duplicate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripDuplicateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    route_api_v1_trips__trip_id__route_get: {
+        parameters: {
+            query?: {
+                day?: string | null;
+            };
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRouteOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_schedule_api_v1_trips__trip_id__schedule_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripScheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    suggest_api_v1_trips__trip_id__suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionRunOut"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed Dependency */
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Gateway Timeout */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancel_suggest_api_v1_trips__trip_id__suggest__run_ref__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+                run_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestCancelOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_suggestions_api_v1_trips__trip_id__suggestions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_SuggestionRunOut_"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accept_api_v1_trips__trip_id__suggestions__run_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionAcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
