@@ -9,3 +9,14 @@ interface ImportMetaEnv {
 
 /** Build identity, injected by vite.config.ts (also served as /version.json). */
 declare const __BUILD__: { id: string; sha: string; message: string; builtAt: string }
+
+/** Where each shared component, global class and directive is used (component-map.ts). */
+declare module 'virtual:component-map' {
+  const map: {
+    name: string
+    kind: 'component' | 'class' | 'directive' | 'api'
+    file?: string
+    uses: { file: string; n: number }[]
+  }[]
+  export default map
+}

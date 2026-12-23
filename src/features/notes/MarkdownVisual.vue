@@ -7,7 +7,7 @@
  * "1. " numbers, "[] " or "[ ] " checklist, "> " quote; "```" + Enter code block, "---" + Enter rule.
  * Pasting Markdown pastes it formatted.
  */
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { editorToMd, mdToEditor, type VisualCmd } from './mdVisual'
 
 const props = defineProps<{ modelValue: string; placeholder?: string; /** writing assistant editor id (explicit opt-in) */ writing?: string }>()
@@ -337,9 +337,13 @@ function cmd(c: VisualCmd) {
       break
     }
     case 'link': {
-      const url = window.prompt('Link address', 'https://')
-      if (url && /^(https?:|mailto:|#)/.test(url.trim())) document.execCommand('createLink', false, url.trim())
-      break
+      // ask in the app's own field (never the browser prompt), keeping the selection for later
+      const s = sel()
+      linkRange = s?.rangeCount ? s.getRangeAt(0).cloneRange() : null
+      linkUrl.value = 'https://'
+      linking.value = true
+      void nextTick(() => linkInput.value?.select())
+      return
     }
     case 'hr':
       document.execCommand('insertHorizontalRule')
@@ -348,10 +352,43 @@ function cmd(c: VisualCmd) {
   fixTasks()
   save()
 }
+/* link: the app's inline field instead of window.prompt */
+const linking = ref(false)
+const linkUrl = ref('')
+const linkInput = ref<HTMLInputElement | null>(null)
+const linkErr = ref('')
+let linkRange: Range | null = null
+function applyLink() {
+  const url = linkUrl.value.trim()
+  if (!/^(https?:\/\/\S+|mailto:\S+|#\S*)$/.test(url)) return void (linkErr.value = 'Use a web address (https://…), mailto: or #section')
+  el.value?.focus()
+  const s = sel()
+  if (linkRange && s) {
+    s.removeAllRanges()
+    s.addRange(linkRange)
+  }
+  if (s && !s.isCollapsed) document.execCommand('createLink', false, url)
+  else document.execCommand('insertHTML', false, `<a href="${url.replace(/"/g, '&quot;')}">${url.replace(/[<&]/g, (c) => (c === '<' ? '&lt;' : '&amp;'))}</a>`)
+  closeLink()
+  fixTasks()
+  saveSoon()
+}
+function closeLink() {
+  linking.value = false
+  linkErr.value = ''
+  linkRange = null
+}
+
 defineExpose({ cmd, save })
 </script>
 
 <template>
+  <form v-if="linking" class="mb-2 flex flex-wrap items-center gap-2" aria-label="Add a link" @submit.prevent="applyLink" @keydown.esc.stop.prevent="closeLink">
+    <input ref="linkInput" v-model="linkUrl" type="url" inputmode="url" autocomplete="off" aria-label="Link address" class="field min-w-[200px] flex-1" @input="linkErr = ''" />
+    <button type="button" class="btn btn-quiet" @click="closeLink">Cancel</button>
+    <button type="submit" class="btn btn-primary">Add link</button>
+    <span v-if="linkErr" role="alert" class="w-full text-[.82em] text-bad">{{ linkErr }}</span>
+  </form>
   <div
     ref="el"
     contenteditable="true"

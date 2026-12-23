@@ -166,7 +166,7 @@ function cancel(e: PointerEvent) {
       <span class="ms text-[22px]">chevron_left</span>
     </button>
     <div class="week-viewport min-w-0 flex-1" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="cancel" @click.capture="clickCapture">
-      <div ref="track" role="tablist" aria-label="Week" class="has-liquid relative grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1">
+      <div ref="track" v-roving role="tablist" aria-label="Week" class="has-liquid relative grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1">
       <!-- one pill that glides to the selected day -->
       <LiquidIndicator variant="solid" />
       <button
