@@ -1,4 +1,5 @@
 import { mailApprove } from '@/features/v4/mail'
+import { describeIntent, parseFitness } from '@/features/fitness/voice'
 import { useMockAdapters } from '@/api/client'
 import { ChatError, chatErrorText, streamChat } from '@/services/aiChat'
 import { speechSupported, startRecognition, speak, stopSpeaking, type Recognizer } from './speech'
@@ -316,6 +317,17 @@ export const useBubbles = defineStore('bubbles', () => {
         say: `Add “${title}” to ${relDate(ui.selDate)}?`,
         proposal: { items: [{ i: 'add_task', t: 'New task', sub: title + ' · ' + relDate(ui.selDate) }], run: () => useActions().quickAdd(title) },
       }
+    // fitness: deterministic workout commands (features/fitness/voice.ts); no AI
+    const fi = parseFitness(text)
+    if (fi) {
+      const go = () => import('@/features/fitness/voiceActions').then((m) => m.runFitnessIntent(fi)).then((msg) => ui.toast(msg, 'fitness_center'))
+      const changes = fi.intent === 'log_reps' || fi.intent === 'log_set' || fi.intent === 'start_workout' || fi.intent === 'complete_workout'
+      if (!changes) {
+        void go()
+        return { say: describeIntent(fi) + '.' }
+      }
+      return { say: describeIntent(fi) + '?', proposal: { items: [{ i: 'fitness_center', t: 'Fitness', sub: describeIntent(fi) }], run: () => void go() } }
+    }
     if (/task|పని|tasks/.test(t))
       return {
         say:
@@ -329,7 +341,7 @@ export const useBubbles = defineStore('bubbles', () => {
         say: `Switch the theme to ${THEMES[th].name}?`,
         proposal: { items: [{ i: 'palette', t: 'Change theme', sub: THEMES[th].name }], run: () => useTheme().patch({ id: th, auto: false }) },
       }
-    return { fallback: true, say: 'In this prototype I can read today’s tasks, check emails that need attention, move a task with a reminder, add a task, or change the theme.' }
+    return { fallback: true, say: 'I can read today’s tasks, check emails that need attention, move a task with a reminder, add a task, change the theme, or run your workout (“start my workout”, “log 12 reps”, “rest 60”).' }
   }
 
   /**

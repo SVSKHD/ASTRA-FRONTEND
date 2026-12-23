@@ -44,3 +44,13 @@ describe('voice: create-task requests are not answered with a task count', () =>
     expect(createTaskTitle('what tasks are open')).toBeNull()
   })
 })
+
+describe('Bubbles: fitness voice commands', () => {
+  it('a workout command is not mistaken for a task', async () => {
+    const { parseFitness } = await import('@/features/fitness/voice')
+    const { createTaskTitle } = await import('./store')
+    expect(createTaskTitle('log 12 reps')).toBeNull()
+    expect(parseFitness('log 12 reps')).toEqual({ intent: 'log_reps', reps: 12 })
+    expect(parseFitness('add a task to call the gym')).toBeNull()
+  })
+})

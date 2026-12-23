@@ -70,6 +70,17 @@ Architecture in ARCHITECTURE.md, contract in `docs/ai-workspace-api.md`.
   Never execute generated backend code.
 - A missing Aureon route shows "needs a server update" for that action; never fake success.
 
+## Fitness tab
+
+Architecture in ARCHITECTURE.md, contract in `docs/fitness-api.md`.
+
+- Every number comes from logged sets: no estimated 1RMs, no sample data, no "record" for a first
+  set. A missing Aureon route shows "needs a server update".
+- Fitness records go to an AI provider only with the person's consent and the workflow switched on;
+  AI suggestions never change a routine or schedule without approval. No medical, diet or rehab advice.
+- No exercise photos (free-exercise-db images are unlicensed); no openGym code or media (AGPL,
+  proprietary media). The body map is our own SVG.
+
 ## UI
 
 - **Before any UI work, open `/uikit`** (signed in; `/ui` redirects there): Spasta's design system
@@ -80,7 +91,7 @@ Architecture in ARCHITECTURE.md, contract in `docs/ai-workspace-api.md`.
   `component-map.test.ts` fails the build on a browser `<select>`, native checkbox / radio or
   `window.prompt` / `confirm`.
 - **Keyboard:** every row of tabs takes `v-roving` (← → / Home / End, one tab stop); the main tabs
-  open with Alt+1…5.
+  open with Alt+1…6.
 - Panel radius is `rounded-r1` (also `rounded-r2`, `rounded-r3`). Never `rounded-r`: that is
   Tailwind's "right side only, 4px" and squares the right corners.
 - Polish on top of the existing design; don't restyle it. Prototype-only text (hints for the
