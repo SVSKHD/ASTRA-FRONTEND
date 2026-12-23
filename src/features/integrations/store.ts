@@ -47,7 +47,7 @@ export const useIntegrations = defineStore('integrations', () => {
   const now = ref(Date.now())
 
   // ── agents ──
-  const agSel = ref<string | undefined>('a1')
+  const agSel = ref<string | undefined>(undefined) // none: the dialog shows the first agent Aureon reports
   const agPane = ref<AgentPane>('activity')
   const agDetail = ref(false)
 
@@ -74,6 +74,11 @@ export const useIntegrations = defineStore('integrations', () => {
   let tickers = 0
   let timer: ReturnType<typeof setInterval> | undefined
   function agTick() {
+    now.value = Date.now()
+    // expire revealed values
+    for (const [id, r] of Object.entries(ks.reveal)) if (r.until <= now.value) delete ks.reveal[id]
+    // Aureon mode: status and progress come only from Aureon (polled while open); nothing is simulated
+    if (!useMockAdapters()) return
     let done: Agent | null = null
     const next = ws.agents.map((a) => {
       if (a.status !== 'running') return a
@@ -85,9 +90,6 @@ export const useIntegrations = defineStore('integrations', () => {
       return { ...a, progress: p }
     })
     ws.agents = next
-    now.value = Date.now()
-    // expire revealed values
-    for (const [id, r] of Object.entries(ks.reveal)) if (r.until <= now.value) delete ks.reveal[id]
     const d = done as Agent | null
     if (d) setTimeout(() => ws.addLog('agent_run', d.name + ' finished', { k: 'agent', id: d.id }, 'Completed'), 0)
   }

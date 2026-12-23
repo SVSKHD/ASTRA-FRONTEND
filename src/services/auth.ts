@@ -3,7 +3,7 @@ import { seedSessions } from '@/data/seed'
 import type { SessionInfo, UserInfo } from '@/types'
 
 type AureonUser = Schemas['UserOut']
-type AureonSession = Schemas['SessionOut']
+type AureonSession = Schemas['app__schemas__auth__SessionOut']
 
 export interface AuthService {
   login(email: string, password: string): Promise<UserInfo>

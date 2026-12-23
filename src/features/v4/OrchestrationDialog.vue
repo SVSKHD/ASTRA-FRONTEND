@@ -1,66 +1,41 @@
 <script setup lang="ts">
 import { useIntegrations } from '@/features/integrations/store'
 /**
- * Orchestration: draws only the relationships Aureon reports — the API → scheduler,
- * a scheduled job's agent (scheduler → agent) and the agent name on each AI gateway
- * call (agent → Claude gateway), plus vault/approval use. Moving lines mean a run is
- * active. Below 1100px the graph and the detail panel stack and scroll together.
+ * Orchestration: draws only what Aureon reports (see orchGraph.ts) — agents from the registry,
+ * scheduler → agent for a scheduled job's agent, agent → approval engine for a waiting Claude
+ * approval. Node states come from the registry and /api/health/ready; anything Aureon doesn't
+ * report is shown as unknown. Moving lines mean a run is active. Below 1100px the graph and the
+ * detail panel stack and scroll together.
  */
 import { computed } from 'vue'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
-import { agentsService } from '@/services/agents'
+import { useAureon } from '@/stores/aureon'
 import { useTheme } from '@/stores/theme'
 import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
 import type { Agent } from '@/types'
+import { buildGraph, type GNode } from './orchGraph'
 import { useV4 } from './store'
 
 const ui = useUi()
 const ws = useWorkspace()
 const theme = useTheme()
 const v4 = useV4()
+const aureon = useAureon()
 
 const narrow = computed(() => ui.width < 1100)
 const motionOn = computed(() => theme.motion > 0 && !ui.prefersReducedMotion)
 
-/** agents whose runs call the Claude gateway / read scoped secrets (sample registry data) */
-const AI: Record<string, 1> = { a2: 1, a4: 1, a7: 1 }
-const VA: Record<string, 1> = { a1: 1, a4: 1, a5: 1 }
-
-interface GNode {
-  id: string
-  x: number
-  y: number
-  l: string
-  i: string
-  sub: string
-  st: string
-  a?: Agent
-}
-const nodes = computed<GNode[]>(() => {
-  const ag = ws.agents
-  const n = ag.length
-  return [
-    { id: 'api', x: 13, y: 30, l: 'Aureon API', i: 'dns', sub: 'FastAPI · /api', st: 'ok' },
-    { id: 'sch', x: 13, y: 70, l: 'Scheduler', i: 'schedule', sub: 'Cron jobs', st: 'ok' },
-    ...ag.map((a, i) => ({ id: a.id, x: 50, y: 7 + i * (86 / Math.max(1, n - 1)), l: a.name, i: a.icon, sub: a.type || '', st: a.status, a })),
-    { id: 'gw', x: 85, y: 22, l: 'Claude gateway', i: 'neurology', sub: 'AI provider', st: 'ok' },
-    { id: 'apr', x: 85, y: 52, l: 'Approval engine', i: 'verified', sub: 'Human sign-off', st: 'ok' },
-    { id: 'vault', x: 85, y: 82, l: 'Settings vault', i: 'key', sub: 'Scoped secrets', st: 'ok' },
-  ]
-})
+/** Nodes, states and lines come only from Aureon (orchGraph.ts); missing data shows as unknown. */
+const graph = computed(() =>
+  buildGraph({ agents: ws.agents, ready: aureon.ready, reachable: aureon.reachable, integrations: aureon.integrations, approvals: v4.approvals }),
+)
+const nodes = computed<GNode[]>(() => graph.value.nodes)
 const byId = computed(() => Object.fromEntries(nodes.value.map((x) => [x.id, x])) as Record<string, GNode>)
-const sel = computed(() => v4.orchSel || 'a1')
+const sel = computed(() => (v4.orchSel && byId.value[v4.orchSel] ? v4.orchSel : 'api'))
 
 const edges = computed(() => {
-  const E: [string, string, boolean][] = [['api', 'sch', false]]
-  ws.agents.forEach((a) => {
-    const run = a.status === 'running'
-    if (a.schedule) E.push(['sch', a.id, run])
-    if (AI[a.id]) E.push([a.id, 'gw', run])
-    if (VA[a.id]) E.push([a.id, 'vault', false])
-    if (a.id === 'a3') E.push([a.id, 'apr', false])
-  })
+  const E = graph.value.edges
   const P = byId.value
   return E.filter(([f, t]) => P[f] && P[t]).map(([f, t, act], i) => {
     const A = P[f]
@@ -79,14 +54,15 @@ const edges = computed(() => {
   })
 })
 
-const DOT: Record<string, string> = { running: 'var(--ok)', ok: 'var(--ok)', failed: 'var(--bad)', disconnected: 'var(--bad)', paused: 'var(--warn)' }
+const DOT: Record<string, string> = { running: 'var(--ok)', ok: 'var(--ok)', failed: 'var(--bad)', disconnected: 'var(--bad)', paused: 'var(--warn)', degraded: 'var(--warn)' }
+const STATE_TEXT: Record<string, string> = { ok: 'Healthy', degraded: 'Degraded', failed: 'Failing', unknown: 'Unknown · Aureon doesn’t report this' }
 
 const INF: Record<string, [string, string]> = {
   api: ['The FastAPI app. Agents register here and report a heartbeat.', 'GET /api/agents · GET /api/system/status'],
-  sch: ['Runs scheduled jobs. Each job names one agent; that link is what the lines show.', 'GET /api/scheduler/jobs · POST …/jobs/{id}/run'],
-  gw: ['Every Claude call goes through the gateway and is tagged with the calling agent and its budget.', 'GET /api/ai/usage'],
-  apr: ['Risky actions wait here for a human approval, with password re-auth.', 'GET /api/v1/approvals/inbox'],
-  vault: ['Secrets agents need are read on the server. They never reach the browser, Gmail or Bubbles.', 'GET /api/v1/settings (masked)'],
+  sch: ['Runs scheduled jobs. Each job names one agent; that link is what the lines show. Its state is the scheduler agent’s heartbeat in the registry.', 'GET /api/scheduler/jobs · POST …/jobs/{id}/run'],
+  gw: ['Every Claude call goes through the gateway and is counted against a budget. Its state is the claude agent’s heartbeat, or the Claude API check.', 'GET /api/ai/usage'],
+  apr: ['Risky actions wait here for a human approval, with password re-auth. A line means a Claude approval for that agent is waiting. Aureon reports no health for the engine itself.', 'GET /api/v1/approvals/inbox'],
+  vault: ['Secrets agents need are read on the server. They never reach the browser, Gmail or Bubbles. Aureon reports no health or per-agent reads for it, so no lines are drawn.', 'GET /api/v1/settings (masked)'],
 }
 const node = computed(() => byId.value[sel.value] || byId.value.api)
 const agent = computed(() => node.value.a)
@@ -105,6 +81,7 @@ const rows = computed(() => {
   return r
 })
 const running = computed(() => ws.agents.filter((x) => x.status === 'running').length + ' running now')
+const sysState = computed(() => STATE_TEXT[node.value.st] || node.value.st)
 
 type Act = 'start' | 'pause' | 'resume'
 /** Same actions as the Agents dialog (live Aureon calls in Aureon mode). */
@@ -128,7 +105,7 @@ const bodyClass = computed(() =>
         <span class="ms text-[24px] text-accent">account_tree</span>
         <div class="flex min-w-0 flex-1 flex-col">
           <span class="text-[1.05em] font-[680]">Orchestration</span>
-          <span class="truncate text-[.74em] text-text2">{{ running }} · sample registry data</span>
+          <span class="truncate text-[.74em] text-text2">{{ running }} · Aureon agent registry</span>
         </div>
         <button aria-label="Close" data-tip="Close" class="or-close" @click="close"><span class="ms text-[20px]">close</span></button>
       </div>
@@ -176,7 +153,7 @@ const bodyClass = computed(() =>
         </button>
       </div>
       <span class="px-[18px] pb-3.5 text-[.74em] leading-normal text-text2 [text-wrap:pretty]">
-        Lines come from fields Aureon reports: a scheduled job’s agent, and the agent name on each AI gateway call. Moving lines mean a run is active now. Aureon doesn’t model agent-to-agent handoffs or shared memory, so none are drawn.
+        Lines come only from fields Aureon reports: a scheduled job’s agent, and the agent named on a waiting Claude approval. Moving lines mean a run is active now. Aureon doesn’t report agent-to-agent handoffs, per-agent gateway calls or vault reads, so none are drawn.
       </span>
     </div>
 
@@ -186,6 +163,7 @@ const bodyClass = computed(() =>
         <span class="text-[.78em] text-text2">{{ agent ? (agent.type || '') + ' agent' : node.sub }}</span>
       </div>
       <span v-if="!agent" class="text-[.84em] leading-normal [text-wrap:pretty]">{{ INF[node.id][0] }}</span>
+      <span v-if="!agent" class="text-[.8em] text-text2">State: {{ sysState }}</span>
       <template v-else>
         <div class="flex flex-col overflow-hidden rounded-r2 bg-fill">
           <div v-for="[k, v] in rows" :key="k" class="flex gap-2.5 border-b border-sep px-2.5 py-2 text-[.8em]">
@@ -199,7 +177,7 @@ const bodyClass = computed(() =>
         </div>
         <span class="text-[.74em] leading-normal text-text2">Aureon supports pause, resume and run-now for admins. Creating, deleting or restarting agents isn’t in its API.</span>
       </template>
-      <code class="font-mono text-[.72em] text-text2 [overflow-wrap:anywhere]">{{ agent ? 'GET /api/agents/' + agent.id + ' · …/runs · …/logs' : INF[node.id][1] }}</code>
+      <code class="font-mono text-[.72em] text-text2 [overflow-wrap:anywhere]">{{ agent ? 'GET /api/agents/' + agent.id + ' · …/runs · …/logs' : INF[node.id]?.[1] }}</code>
     </div>
   </GlassDialog>
 </template>

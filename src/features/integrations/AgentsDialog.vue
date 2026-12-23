@@ -7,7 +7,7 @@ import { useMockAdapters } from '@/api/client'
  * Aureon endpoint yet and are marked Proposed.
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { agentsService, type LogRow, type RunRow } from '@/services/agents'
+import { agentsService, type ActivityRow, type LogRow, type RunRow } from '@/services/agents'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
 import SegPills from './SegPills.vue'
@@ -113,10 +113,17 @@ const stats = computed(() => {
     { k: 'Progress', v: hasProg(a) ? pct(a) : '—' },
   ]
 })
+const ACT_ICON: Record<string, string> = { agent_paused: 'pause', agent_resumed: 'play_arrow', scheduled_job_run: 'play_circle', scheduled_job_pause: 'pause_circle', scheduled_job_resume: 'play_circle' }
+/**
+ * Activity: in Aureon mode, the agent's audit trail (GET /api/v1/audit/events, admin-only):
+ * every pause, resume and run-now Aureon recorded, by whom. Mock mode keeps this session's log.
+ */
 const tl = computed(() =>
-  ws.log
-    .filter((l) => l.ref && l.ref.k === 'agent' && l.ref.id === agent.value?.id)
-    .map((l) => ({ id: l.id, icon: TIMELINE_TYPES[l.type]?.i || 'smart_toy', title: l.title, sub: l.meta, right: fmtStamp(l.at) })),
+  agent.value?.live
+    ? (liveActivity.value || []).map((e) => ({ id: String(e.id), icon: ACT_ICON[e.type] || 'history', title: e.title, sub: 'by ' + e.by + ' · Aureon audit', right: fmtStamp(e.at) }))
+    : ws.log
+        .filter((l) => l.ref && l.ref.k === 'agent' && l.ref.id === agent.value?.id)
+        .map((l) => ({ id: l.id, icon: TIMELINE_TYPES[l.type]?.i || 'smart_toy', title: l.title, sub: l.meta, right: fmtStamp(l.at) })),
 )
 const sampleLogs = computed(() => {
   const a = agent.value!
@@ -141,20 +148,22 @@ const sampleHist = [
 
 /** Aureon mode: real logs and run history for the selected agent, read when the pane opens. */
 const liveLogs = ref<LogRow[] | null>(null)
+const liveActivity = ref<ActivityRow[] | null>(null)
 const liveRuns = ref<RunRow[] | null>(null)
 const liveErr = ref('')
 const liveBusy = ref(false)
 async function loadLive() {
   const a = agent.value
-  if (!a?.live || (st.agPane !== 'logs' && st.agPane !== 'history')) return
+  if (!a?.live) return
   liveBusy.value = true
   liveErr.value = ''
   try {
     if (st.agPane === 'logs') liveLogs.value = await agentsService.logs(a.id)
-    else liveRuns.value = await agentsService.runs(a.id)
+    else if (st.agPane === 'history') liveRuns.value = await agentsService.runs(a.id)
+    else liveActivity.value = await agentsService.activity(a.id, (a.jobId as string | null | undefined) ?? null)
   } catch (e) {
     const code = (e as { status?: number }).status
-    liveErr.value = code === 403 ? 'Logs are admin-only in Aureon.' : (e as Error).message || 'Couldn’t load from Aureon'
+    liveErr.value = code === 403 ? (st.agPane === 'activity' ? 'Aureon’s audit trail is admin-only.' : 'Logs are admin-only in Aureon.') : (e as Error).message || 'Couldn’t load from Aureon'
   } finally {
     liveBusy.value = false
   }
@@ -162,6 +171,7 @@ async function loadLive() {
 watch(() => [agent.value?.id, st.agPane], () => {
   liveLogs.value = null
   liveRuns.value = null
+  liveActivity.value = null
   void loadLive()
 }, { immediate: true })
 const lvColor = (lv: string) => (lv === 'ERROR' || lv === 'CRITICAL' ? 'var(--bad)' : lv === 'WARN' || lv === 'WARNING' ? 'var(--warn)' : 'var(--text3)')
@@ -177,6 +187,7 @@ const liveNote = computed(() => {
   if (liveErr.value) return liveErr.value
   if (st.agPane === 'logs' && liveLogs.value && !liveLogs.value.length) return 'No log lines yet.'
   if (st.agPane === 'history' && liveRuns.value && !liveRuns.value.length) return 'No runs yet.'
+  if (st.agPane === 'activity' && liveActivity.value && !liveActivity.value.length) return 'Aureon has no recorded actions for this agent.'
   return ''
 })
 const panes: { k: AgentPane; l: string }[] = [
@@ -295,14 +306,14 @@ const isMock = useMockAdapters()
           </div>
           <SegPills v-model="st.agPane" :options="panes" label="Agent panes" track-class="self-start" />
           <div v-if="st.agPane === 'activity'" class="flex flex-col gap-0.5">
-            <div v-if="!tl.length" class="py-2 text-[.86em] text-text3">No recent activity in this session.</div>
+            <div v-if="!tl.length && !agent.live" class="py-2 text-[.86em] text-text3">No recent activity in this session.</div>
             <div v-for="t in tl" :key="t.id" class="flex items-center gap-2.5 border-b border-sep py-2 text-[.86em]">
               <span class="ms text-[17px] text-text2">{{ t.icon }}</span>
               <span class="flex min-w-0 flex-1 flex-col"><span>{{ t.title }}</span><span class="text-[.86em] text-text3">{{ t.sub }}</span></span>
               <span class="text-[.86em] text-text3">{{ t.right }}</span>
             </div>
           </div>
-          <div v-if="liveNote && st.agPane !== 'activity'" class="py-3 text-center text-[.84em] text-text2">{{ liveNote }}</div>
+          <div v-if="liveNote" class="py-3 text-center text-[.84em] text-text2">{{ liveNote }}</div>
           <div v-if="st.agPane === 'logs' && logs.length" class="overflow-x-auto rounded-r3 bg-fill p-3 font-mono text-[.76em] leading-[1.7] [scrollbar-width:none]">
             <div v-for="(l, i) in logs" :key="i" class="flex gap-2.5 whitespace-nowrap">
               <span class="text-text3">{{ l.t }}</span><span class="w-11" :style="{ color: l.c }">{{ l.lv }}</span><span>{{ l.m }}</span>

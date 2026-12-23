@@ -12,8 +12,12 @@ import type { AureonApproval } from '@/types'
  * `failed` outcome as done.
  */
 export interface ApprovalOutcome {
-  /** executed: done · pending: needs more approvals · failed / invalidated: not done */
-  status: 'executed' | 'pending' | 'failed' | 'invalidated'
+  /**
+   * executed: done · pending: needs more approvals · failed / invalidated: not done ·
+   * unconfirmed: Aureon answered with a status that doesn't say the action ran (for example
+   * `approved` without an execution result); never shown as done, re-read from Aureon instead.
+   */
+  status: 'executed' | 'pending' | 'failed' | 'invalidated' | 'unconfirmed'
   /** why it wasn't done, readable */
   reason: string
 }
@@ -46,6 +50,26 @@ export function toUiApproval(x: InboxItem): AureonApproval {
 }
 
 type AiApproval = Schemas['app__api__v1__ai__ApprovalOut']
+type EngineApproval = Schemas['app__schemas__approvals__ApprovalOut']
+
+const unconfirmed = (status: string): ApprovalOutcome => ({
+  status: 'unconfirmed',
+  reason: `Aureon recorded the approval but reports it as “${status || 'unknown'}”, not done. Check its status again before relying on it.`,
+})
+/** The engine's answer to POST …/approve, exactly as reported (only `executed` is done). */
+export function engineOutcome(out: Pick<EngineApproval, 'status' | 'result' | 'received_approvals' | 'required_approvals'>): ApprovalOutcome {
+  if (out.status === 'executed') return { status: 'executed', reason: '' }
+  if (out.status === 'failed') return { status: 'failed', reason: resultReason(out.result) }
+  if (out.status === 'pending') return { status: 'pending', reason: `${out.received_approvals} of ${out.required_approvals} approvals so far` }
+  if (out.status === 'invalidated') return { status: 'invalidated', reason: 'It changed since the request was made, so Aureon did nothing. Ask again.' }
+  return unconfirmed(out.status)
+}
+/** A Claude tool-call approval after the decision (app/ai/approvals.py: executed | failed | …). */
+export function aiOutcome(x: Pick<AiApproval, 'status' | 'error'>): ApprovalOutcome {
+  if (x.status === 'executed') return { status: 'executed', reason: '' }
+  if (x.status === 'failed') return { status: 'failed', reason: x.error || 'Aureon recorded a failure without a reason.' }
+  return unconfirmed(x.status)
+}
 /** Claude tool-call approvals share the inbox; their ids are prefixed so decisions route back. */
 const AI = 'ai:'
 export function toUiAiApproval(x: AiApproval): AureonApproval {
@@ -73,8 +97,7 @@ const live: ApprovalsService = {
   },
   async approve(id, auth) {
     if (id.startsWith(AI)) {
-      must(await aureon.POST('/api/ai/approvals/{approval_id}', { params: { path: { approval_id: id.slice(AI.length) } }, body: { action: 'approve', password: auth.password ?? null } }))
-      return { status: 'executed', reason: '' }
+      return aiOutcome(must(await aureon.POST('/api/ai/approvals/{approval_id}', { params: { path: { approval_id: id.slice(AI.length) } }, body: { action: 'approve', password: auth.password ?? null } })))
     }
     const r = await aureon.POST('/api/v1/approvals/{approval_id}/approve', {
       params: { path: { approval_id: id } },
@@ -83,10 +106,7 @@ const live: ApprovalsService = {
     // the target changed since the request (e.g. new commits on the branch): nothing was done
     if (r.response.status === 409 && errCode(r.error) === 'approval_invalidated')
       return { status: 'invalidated', reason: 'It changed since the request was made, so Aureon did nothing. Ask again.' }
-    const out = must(r)
-    if (out.status === 'failed') return { status: 'failed', reason: resultReason(out.result) }
-    if (out.status === 'pending') return { status: 'pending', reason: `${out.received_approvals} of ${out.required_approvals} approvals so far` }
-    return { status: 'executed', reason: '' }
+    return engineOutcome(must(r))
   },
   async get(id) {
     const x = must(await aureon.GET('/api/v1/approvals/{approval_id}', { params: { path: { approval_id: id } } }))

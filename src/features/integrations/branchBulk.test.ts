@@ -119,6 +119,17 @@ describe('delete in one step (confirm with the password)', () => {
     expect(approve).toHaveBeenCalledWith('ap-feat', { password: 'pw' })
     expect(B.isPending(repo, 'feat')).toBe(false)
   })
+  it('an answer that doesn’t say it ran is kept open for the next check, never shown as deleted', async () => {
+    vi.spyOn(approvalsService, 'approve').mockResolvedValue({ status: 'unconfirmed', reason: 'reported as approved' })
+    // the branch still exists on GitHub, so the open request stays
+    vi.spyOn(githubService, 'branches').mockResolvedValue([{ name: 'feat' }] as never)
+    vi.spyOn(approvalsService, 'get').mockResolvedValue({ status: 'approved', reason: '', expiresAt: '2999-01-01T00:00:00Z' })
+    const B = useBranches()
+    const out = await B.deleteNow(repo, 'feat', 'pw')
+    expect(out.status).toBe('unconfirmed')
+    expect(B.isPending(repo, 'feat')).toBe(true)
+    expect(useUi().toastState?.msg).toMatch(/wasn’t deleted/)
+  })
   it('a wrong password takes the filed request back and throws for the form', async () => {
     vi.spyOn(approvalsService, 'approve').mockRejectedValue(Object.assign(new Error('password not accepted'), { code: 'reauth_failed' }))
     const deny = vi.spyOn(approvalsService, 'deny').mockResolvedValue()
