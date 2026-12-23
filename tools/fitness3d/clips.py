@@ -100,6 +100,8 @@ PLANK_FLOOR = [("foot_L", "tail", (None, 1.45, 0.02)), ("foot_R", "tail", (None,
                ("forearm_L", "head", (None, None, 0.045)), ("forearm_R", "head", (None, None, 0.045))]
 PULLUP_GRIP = [("hand_L", 0.5, (None, -0.03, 2.255)), ("hand_R", 0.5, (None, -0.03, 2.255))]
 LUNGE_FEET = {"foot_L": (0.11, -0.26, 0.09), "foot_R": (-0.11, 0.40, 0.15)}
+LUNGE_BACK = (-0.11, -0.07, 0.177)  # back ankle with the heel up 45° and the toes where they stood
+CALF_BLOCK = [("foot_L", "tail", (None, -0.13, 0.125)), ("foot_R", "tail", (None, -0.13, 0.125))]
 PUSHUP_HANDS = {"hand_L": (0.29, 0.0, 0.05), "hand_R": (-0.29, 0.0, 0.05)}  # then hold the wrists still
 
 CLIPS: dict[str, dict] = {
@@ -186,15 +188,24 @@ CLIPS: dict[str, dict] = {
         "target": (0, -0.2, 1.1),
     },
     "lunge": {
-        "title": "Dumbbell lunge (static split)",
-        # feet stay put (front flat, back on the ball of the foot); the hips drop between them
+        "title": "Dumbbell lunge",
+        # step forward with the left leg, lower until the back knee nears the floor, push back
         "keys": loop(
-            (0, pose(plant=False, legs={"L": {"thigh": 25, "knee": 15}, "R": {"thigh": -20, "knee": 15, "toe": 40}}, hips_loc=(0, 0.06, -0.1), ik=LUNGE_FEET)),
-            (1.2, pose(plant=False, legs={"L": {"thigh": 80, "knee": 85}, "R": {"thigh": -10, "knee": 95, "toe": 40}}, hips_loc=(0, 0.07, -0.44), ik=LUNGE_FEET)),
-            (2.4, pose(plant=False, legs={"L": {"thigh": 25, "knee": 15}, "R": {"thigh": -20, "knee": 15, "toe": 40}}, hips_loc=(0, 0.06, -0.1), ik=LUNGE_FEET)),
+            (0, pose(plant=False, arm=4, ik={"foot_L": "rest", "foot_R": "rest"})),
+            (0.4, pose(plant=False, arm=4, legs={"L": {"thigh": 40, "knee": 45}, "R": {"thigh": -8, "knee": 10, "toe": 15}},
+                       hips_loc=(0, -0.1, -0.03), ik={"foot_L": (0.11, -0.3, 0.2), "foot_R": (-0.11, 0.0, 0.11)})),
+            (0.8, pose(plant=False, arm=4, legs={"L": {"thigh": 35, "knee": 30}, "R": {"thigh": -20, "knee": 25, "toe": 45}},
+                       hips_loc=(0, -0.24, -0.14), ik={"foot_L": (0.11, -0.6, 0.09), "foot_R": LUNGE_BACK})),
+            (1.6, pose(plant=False, arm=4, legs={"L": {"thigh": 80, "knee": 85}, "R": {"thigh": -10, "knee": 95, "toe": 45}},
+                       hips_loc=(0, -0.26, -0.45), ik={"foot_L": (0.11, -0.6, 0.09), "foot_R": LUNGE_BACK})),
+            (2.4, pose(plant=False, arm=4, legs={"L": {"thigh": 35, "knee": 30}, "R": {"thigh": -20, "knee": 25, "toe": 45}},
+                       hips_loc=(0, -0.24, -0.14), ik={"foot_L": (0.11, -0.6, 0.09), "foot_R": LUNGE_BACK})),
+            (2.8, pose(plant=False, arm=4, legs={"L": {"thigh": 40, "knee": 45}, "R": {"thigh": -8, "knee": 10, "toe": 15}},
+                       hips_loc=(0, -0.1, -0.03), ik={"foot_L": (0.11, -0.3, 0.2), "foot_R": (-0.11, 0.0, 0.11)})),
+            (3.2, pose(plant=False, arm=4, ik={"foot_L": "rest", "foot_R": "rest"})),
         ),
         "equipment": DB,
-        "target": (0, 0, 0.8),
+        "target": (0, -0.2, 0.8),
     },
     "pushup": {
         "title": "Push-up",
@@ -219,9 +230,11 @@ CLIPS: dict[str, dict] = {
         "target": (0, 0.5, 0.25),
     },
     "calf_raise": {
-        "title": "Standing calf raise",
-        "keys": loop((0, pose()), (0.9, pose(toe=32)), (1.8, pose())),
-        "target": (0, 0, 0.5),
+        "title": "Standing dumbbell calf raise",
+        # balls of the feet on a low block, heels below it, rise onto the toes
+        "keys": loop((0, pose(toe=-12, arm=4, contacts=CALF_BLOCK)), (0.9, pose(toe=32, arm=4, contacts=CALF_BLOCK)), (1.8, pose(toe=-12, arm=4, contacts=CALF_BLOCK))),
+        "equipment": DB + [{"model": "step", "loc": (0, -0.17, 0)}],
+        "target": (0, 0, 0.9),
     },
     "lateral_raise": {
         "title": "Dumbbell lateral raise",

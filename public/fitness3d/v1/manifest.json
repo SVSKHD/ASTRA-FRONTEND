@@ -333,8 +333,8 @@
    "title": "Cable triceps pushdown"
   },
   "lunge": {
-   "frames": 72,
-   "duration": 2.4,
+   "frames": 96,
+   "duration": 3.2,
    "contact_error_cm": 0.0,
    "equipment": [
     {
@@ -351,9 +351,9 @@
    "target": [
     0,
     0.8,
-    0
+    0.2
    ],
-   "title": "Dumbbell lunge (static split)"
+   "title": "Dumbbell lunge"
   },
   "pushup": {
    "frames": 72,
@@ -383,13 +383,29 @@
    "frames": 54,
    "duration": 1.8,
    "contact_error_cm": 0.0,
-   "equipment": [],
+   "equipment": [
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_0",
+     "bone": "hand_L"
+    },
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_1",
+     "bone": "hand_R"
+    },
+    {
+     "model": "step",
+     "node": "eq_step_2",
+     "bone": null
+    }
+   ],
    "target": [
     0,
-    0.5,
+    0.9,
     0
    ],
-   "title": "Standing calf raise"
+   "title": "Standing dumbbell calf raise"
   },
   "lateral_raise": {
    "frames": 66,
@@ -422,6 +438,7 @@
   "cable_handle",
   "cable_stack",
   "dumbbell",
-  "pullup_bar"
+  "pullup_bar",
+  "step"
  ]
 }

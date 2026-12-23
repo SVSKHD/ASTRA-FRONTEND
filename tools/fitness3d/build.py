@@ -499,8 +499,14 @@ def build_clip(rig: bpy.types.Object, cid: str, spec: dict) -> dict:
             loc, pivot, err = solve_contacts(rig, quats, cons, loc, a["pivot"] or b["pivot"])
             worst = max(worst, err)
         _apply(rig, quats, loc, pivot)
-        for end, tgt in (a["ik"] if t < 0.5 else b["ik"]).items():
-            worst = max(worst, ik_two_bone(rig, end, tgt))
+        # IK targets present in both keys glide between them (a stepping foot); others switch midway
+        ik = {e: (a["ik"][e].lerp(b["ik"][e], t) if e in b["ik"] else a["ik"][e]) for e in a["ik"]} if t < 0.5 else \
+             {e: (a["ik"][e].lerp(b["ik"][e], t) if e in a["ik"] else b["ik"][e]) for e in b["ik"]}
+        for end, tgt in ik.items():
+            miss = ik_two_bone(rig, end, tgt)
+            if miss > 0.01 and os.environ.get("F3D_DEBUG"):
+                print(f"  {cid} f{f} {end}: {miss * 100:.1f} cm out of reach")
+            worst = max(worst, miss)
         _place_props(rig, spec)
         for pb in rig.pose.bones:
             pb.keyframe_insert("rotation_quaternion", frame=f)
