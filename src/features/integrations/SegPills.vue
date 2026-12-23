@@ -9,7 +9,7 @@ const model = defineModel<K>({ required: true })
 </script>
 
 <template>
-  <div role="tablist" :aria-label="label" class="flex rounded-[10px] bg-fill p-0.5 has-liquid relative" :class="trackClass">
+  <div v-roving role="tablist" :aria-label="label" class="flex rounded-[10px] bg-fill p-0.5 has-liquid relative" :class="trackClass">
     <LiquidIndicator />
     <button
       v-for="o in options"

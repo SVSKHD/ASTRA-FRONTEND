@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import { execSync } from 'node:child_process'
 import type { Plugin } from 'vite'
+import { componentMap } from './component-map'
 
 /**
  * Build identity: embedded in the bundle (__BUILD__) and written to /version.json, so a running
@@ -30,7 +31,7 @@ const versionFile = (): Plugin => ({
 })
 
 export default defineConfig({
-  plugins: [vue(), versionFile()],
+  plugins: [vue(), versionFile(), componentMap(fileURLToPath(new URL('./src', import.meta.url)))],
   define: { __BUILD__: JSON.stringify(BUILD) },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
