@@ -42,7 +42,7 @@ describe('exercise catalogue', async () => {
     expect(within('curl', 'calf', 1)).toBe(false)
     const r = search(items, { ...emptyFilters(), q: 'barbel sqaut' }, new Set())
     expect(r.fuzzy).toBe(true)
-    expect(r[0].name).toMatch(/Barbell .*Squat/)
+    expect(r[0].name).toBe('Barbell Squat')
     expect(search(items, { ...emptyFilters(), q: 'barbell squat' }, new Set()).fuzzy).toBeUndefined()
   })
 })

@@ -168,14 +168,17 @@ export function search(items: CatalogueItem[], f: Filters, favs: Set<string>): C
       (!f.facet || facetsOf(x).includes(f.facet)),
   )
   const q = words.join(' ')
-  const rank = (list: CatalogueItem[]) =>
+  const rank = (list: CatalogueItem[], fuzzy = false) =>
     list
       .map((x) => {
         const n = x.name.toLowerCase()
-        const score = !q ? 0 : n.startsWith(q) ? 3 : n.includes(q) ? 2 : words.every((w) => n.includes(w)) ? 1 : 0
+        const nw = n.split(/[^a-z0-9]+/).filter(Boolean)
+        // close spellings: how many typed words are (close to) words of the name itself
+        const score = fuzzy ? words.filter((w) => n.includes(w) || near(w, nw)).length : !q ? 0 : n.startsWith(q) ? 3 : n.includes(q) ? 2 : words.every((w) => n.includes(w)) ? 1 : 0
         return { x, score: score + (f.muscle && x.primary.includes(f.muscle) ? 0.5 : 0) + (x.custom ? 0.25 : 0) }
       })
-      .sort((a, b) => b.score - a.score || a.x.name.localeCompare(b.x.name))
+      // for close spellings, fewer extra words is the closer match
+      .sort((a, b) => b.score - a.score || (fuzzy ? a.x.name.length - b.x.name.length : 0) || a.x.name.localeCompare(b.x.name))
       .map((o) => o.x)
   const exact = rank(words.length ? pool.filter((x) => words.every((w) => x.hay.includes(w))) : pool)
   if (exact.length || !words.length) return exact
@@ -184,6 +187,7 @@ export function search(items: CatalogueItem[], f: Filters, favs: Set<string>): C
       const hw = x.hay.split(/[^a-z0-9]+/).filter(Boolean)
       return words.every((w) => x.hay.includes(w) || near(w, hw))
     }),
+    true,
   )
   if (close.length) close.fuzzy = true
   return close
