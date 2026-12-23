@@ -1,0 +1,427 @@
+{
+ "version": 1,
+ "fps": 30,
+ "bones": [
+  "hips",
+  "spine",
+  "chest",
+  "neck",
+  "head",
+  "clavicle_L",
+  "upperarm_L",
+  "forearm_L",
+  "hand_L",
+  "thigh_L",
+  "shin_L",
+  "foot_L",
+  "clavicle_R",
+  "upperarm_R",
+  "forearm_R",
+  "hand_R",
+  "thigh_R",
+  "shin_R",
+  "foot_R",
+  "prop_0",
+  "prop_1"
+ ],
+ "muscles": [
+  "abdominals",
+  "abductors",
+  "adductors",
+  "biceps",
+  "calves",
+  "chest",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lats",
+  "lower back",
+  "middle back",
+  "neck",
+  "quadriceps",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "regions": {
+  "n_pelvis": null,
+  "n_waist": null,
+  "n_ribcage": null,
+  "n_head": null,
+  "n_jaw": null,
+  "m_neck": "neck",
+  "m_abdominals": "abdominals",
+  "m_abdominals_obl_L": "abdominals",
+  "m_chest_L": "chest",
+  "m_traps_L": "traps",
+  "m_lats_L": "lats",
+  "m_middle_back_L": "middle back",
+  "m_lower_back_L": "lower back",
+  "m_glutes_L": "glutes",
+  "m_abductors_L": "abductors",
+  "m_shoulders_L": "shoulders",
+  "m_biceps_L": "biceps",
+  "m_triceps_L": "triceps",
+  "n_upperarm_L": null,
+  "m_forearms_L": "forearms",
+  "n_elbow_L": null,
+  "n_hand_L": null,
+  "m_quadriceps_L": "quadriceps",
+  "m_hamstrings_L": "hamstrings",
+  "m_adductors_L": "adductors",
+  "n_knee_L": null,
+  "m_calves_L": "calves",
+  "n_shin_L": null,
+  "n_foot_L": null,
+  "m_abdominals_obl_R": "abdominals",
+  "m_chest_R": "chest",
+  "m_traps_R": "traps",
+  "m_lats_R": "lats",
+  "m_middle_back_R": "middle back",
+  "m_lower_back_R": "lower back",
+  "m_glutes_R": "glutes",
+  "m_abductors_R": "abductors",
+  "m_shoulders_R": "shoulders",
+  "m_biceps_R": "biceps",
+  "m_triceps_R": "triceps",
+  "n_upperarm_R": null,
+  "m_forearms_R": "forearms",
+  "n_elbow_R": null,
+  "n_hand_R": null,
+  "m_quadriceps_R": "quadriceps",
+  "m_hamstrings_R": "hamstrings",
+  "m_adductors_R": "adductors",
+  "n_knee_R": null,
+  "m_calves_R": "calves",
+  "n_shin_R": null,
+  "n_foot_R": null
+ },
+ "clips": {
+  "squat": {
+   "frames": 75,
+   "duration": 2.5,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "barbell",
+     "node": "eq_barbell_0",
+     "bone": "chest"
+    }
+   ],
+   "target": [
+    0,
+    0.95,
+    0
+   ],
+   "title": "Barbell back squat"
+  },
+  "air_squat": {
+   "frames": 72,
+   "duration": 2.4,
+   "contact_error_cm": 0.0,
+   "equipment": [],
+   "target": [
+    0,
+    0.9,
+    0
+   ],
+   "title": "Bodyweight squat"
+  },
+  "rdl": {
+   "frames": 84,
+   "duration": 2.8,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "barbell",
+     "node": "eq_barbell_0",
+     "bone": "prop_0"
+    }
+   ],
+   "target": [
+    0,
+    0.85,
+    0
+   ],
+   "title": "Romanian deadlift"
+  },
+  "deadlift": {
+   "frames": 78,
+   "duration": 2.6,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "barbell",
+     "node": "eq_barbell_0",
+     "bone": "prop_0"
+    }
+   ],
+   "target": [
+    0,
+    0.75,
+    0
+   ],
+   "title": "Barbell deadlift"
+  },
+  "bench_press": {
+   "frames": 78,
+   "duration": 2.6,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "barbell",
+     "node": "eq_barbell_0",
+     "bone": "prop_0"
+    },
+    {
+     "model": "bench",
+     "node": "eq_bench_1",
+     "bone": null
+    }
+   ],
+   "target": [
+    0,
+    0.7,
+    -0.3
+   ],
+   "title": "Barbell bench press"
+  },
+  "overhead_press": {
+   "frames": 72,
+   "duration": 2.4,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "barbell",
+     "node": "eq_barbell_0",
+     "bone": "prop_0"
+    }
+   ],
+   "target": [
+    0,
+    1.15,
+    0
+   ],
+   "title": "Standing overhead press"
+  },
+  "db_shoulder_press": {
+   "frames": 72,
+   "duration": 2.4,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_0",
+     "bone": "hand_L"
+    },
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_1",
+     "bone": "hand_R"
+    }
+   ],
+   "target": [
+    0,
+    1.15,
+    0
+   ],
+   "title": "Dumbbell shoulder press"
+  },
+  "barbell_row": {
+   "frames": 66,
+   "duration": 2.2,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "barbell",
+     "node": "eq_barbell_0",
+     "bone": "prop_0"
+    }
+   ],
+   "target": [
+    0,
+    0.9,
+    0
+   ],
+   "title": "Bent-over barbell row"
+  },
+  "pullup": {
+   "frames": 78,
+   "duration": 2.6,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "pullup_bar",
+     "node": "eq_pullup_bar_0",
+     "bone": null
+    }
+   ],
+   "target": [
+    0,
+    1.5,
+    0
+   ],
+   "title": "Pull-up"
+  },
+  "barbell_curl": {
+   "frames": 66,
+   "duration": 2.2,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "barbell",
+     "node": "eq_barbell_0",
+     "bone": "prop_0"
+    }
+   ],
+   "target": [
+    0,
+    1.05,
+    0
+   ],
+   "title": "Barbell curl"
+  },
+  "db_curl": {
+   "frames": 66,
+   "duration": 2.2,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_0",
+     "bone": "hand_L"
+    },
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_1",
+     "bone": "hand_R"
+    }
+   ],
+   "target": [
+    0,
+    1.05,
+    0
+   ],
+   "title": "Dumbbell curl"
+  },
+  "pushdown": {
+   "frames": 60,
+   "duration": 2.0,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "cable_handle",
+     "node": "eq_cable_handle_0",
+     "bone": "prop_0"
+    },
+    {
+     "model": "cable",
+     "node": "eq_cable_1",
+     "bone": "prop_1"
+    },
+    {
+     "model": "cable_stack",
+     "node": "eq_cable_stack_2",
+     "bone": null
+    }
+   ],
+   "target": [
+    0,
+    1.1,
+    0.2
+   ],
+   "title": "Cable triceps pushdown"
+  },
+  "lunge": {
+   "frames": 72,
+   "duration": 2.4,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_0",
+     "bone": "hand_L"
+    },
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_1",
+     "bone": "hand_R"
+    }
+   ],
+   "target": [
+    0,
+    0.8,
+    0
+   ],
+   "title": "Dumbbell lunge (static split)"
+  },
+  "pushup": {
+   "frames": 72,
+   "duration": 2.4,
+   "contact_error_cm": 0.29,
+   "equipment": [],
+   "target": [
+    0,
+    0.35,
+    -0.5
+   ],
+   "title": "Push-up"
+  },
+  "plank": {
+   "frames": 120,
+   "duration": 4.0,
+   "contact_error_cm": 0.01,
+   "equipment": [],
+   "target": [
+    0,
+    0.25,
+    -0.5
+   ],
+   "title": "Forearm plank (hold)"
+  },
+  "calf_raise": {
+   "frames": 54,
+   "duration": 1.8,
+   "contact_error_cm": 0.0,
+   "equipment": [],
+   "target": [
+    0,
+    0.5,
+    0
+   ],
+   "title": "Standing calf raise"
+  },
+  "lateral_raise": {
+   "frames": 66,
+   "duration": 2.2,
+   "contact_error_cm": 0.0,
+   "equipment": [
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_0",
+     "bone": "hand_L"
+    },
+    {
+     "model": "dumbbell",
+     "node": "eq_dumbbell_1",
+     "bone": "hand_R"
+    }
+   ],
+   "target": [
+    0,
+    1.15,
+    0
+   ],
+   "title": "Dumbbell lateral raise"
+  }
+ },
+ "equipment": [
+  "barbell",
+  "bench",
+  "cable",
+  "cable_handle",
+  "cable_stack",
+  "dumbbell",
+  "pullup_bar"
+ ]
+}
