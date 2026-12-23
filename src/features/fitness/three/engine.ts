@@ -15,10 +15,10 @@
 import {
   ACESFilmicToneMapping,
   AnimationAction,
+  Box3,
   AnimationClip,
   AnimationMixer,
   CanvasTexture,
-  Clock,
   Color,
   DirectionalLight,
   HemisphereLight,
@@ -34,8 +34,10 @@ import {
   Scene,
   SkinnedMesh,
   SRGBColorSpace,
+  Sphere,
   Spherical,
   Texture,
+  Timer,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -90,13 +92,19 @@ export function detectQuality(): Quality {
   return 'medium'
 }
 
+let hasWebgl: boolean | null = null
+/** checked once per page; the probe context is released at once (browsers cap live contexts) */
 export function webglAvailable(): boolean {
+  if (hasWebgl !== null) return hasWebgl
   try {
     const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null
+    hasWebgl = !!gl
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
   } catch {
-    return false
+    hasWebgl = false
   }
+  return hasWebgl
 }
 
 const PIXEL_RATIO: Record<Quality, number> = { low: 1, medium: 1.5, high: 2 }
@@ -133,12 +141,20 @@ export class ExerciseScene {
   private mixer: AnimationMixer | null = null
   private action: AnimationAction | null = null
   private props: Object3D[] = []
-  private clock = new Clock(false)
+  private timer = new Timer()
   private raf = 0
+  private looping = false
   private visible = true
   private playing = false
   private speed = 1
   private target = new Vector3(0, 0.95, 0)
+  /** everything the movement sweeps through (figure over the rep, plus equipment): the camera frames it */
+  private bounds = new Sphere(new Vector3(0, 0.95, 0), 1.2)
+  private box = new Box3(new Vector3(-0.5, 0, -0.4), new Vector3(0.5, 1.9, 0.4))
+  private touched = false
+  /** CSS pixels at the bottom covered by the control bar: the movement is centred above it */
+  private inset = 0
+  private size = new Vector2(1, 1)
   private defaultView: [number, number] = [35, 8]
   private tween: { from: Spherical; to: Spherical; t: number } | null = null
   private slow = 0
@@ -159,19 +175,14 @@ export class ExerciseScene {
     this.renderer.toneMappingExposure = 1.05
     this.renderer.setClearColor(0x000000, 0)
 
-    this.scene.add(new HemisphereLight(0xffffff, 0x8a8f99, 1.1))
-    const key = new DirectionalLight(0xffffff, 2.1)
+    this.scene.add(new HemisphereLight(0xffffff, 0x7a808c, 0.85))
+    const key = new DirectionalLight(0xffffff, 2.5)
     key.position.set(2.5, 4, 3)
     const rim = new DirectionalLight(0xdfe8ff, 1.3)
     rim.position.set(-3, 2.5, -3)
-    this.scene.add(key, rim)
-    if (this.quality !== 'low') {
-      const pm = new PMREMGenerator(this.renderer)
-      this.envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture
-      this.scene.environment = this.envTex
-      this.scene.environmentIntensity = 0.45
-      pm.dispose()
-    }
+    const fill = new DirectionalLight(0xffffff, 0.7)
+    fill.position.set(-2.5, 1.2, 2.5)
+    this.scene.add(key, rim, fill)
     this.ground = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }))
     this.ground.rotation.x = -Math.PI / 2
     this.ground.position.y = 0.002
@@ -187,7 +198,7 @@ export class ExerciseScene {
     this.controls.maxPolarAngle = 172 * DEG
     this.controls.rotateSpeed = 0.8
     this.controls.autoRotateSpeed = 1.6
-    this.controls.addEventListener('start', () => (this.tween = null))
+    this.controls.addEventListener('start', () => ((this.tween = null), (this.touched = true)))
     this.controls.addEventListener('change', () => this.kick())
   }
 
@@ -200,13 +211,62 @@ export class ExerciseScene {
     if (this.disposed) return meta
     if (!this.figure) this.mountFigure(fig)
     this.mountClip(clip.animations[0], meta)
-    this.target.set(meta.target[0], meta.target[1], meta.target[2])
-    this.controls.target.copy(this.target)
     this.defaultView = camera ?? [35, 8]
-    this.view('default', false)
-    this.fitGround(meta)
+    this.frame(meta)
     this.kick()
+    this.environment()
     return meta
+  }
+
+  /**
+   * Soft studio reflections on capable devices only, built after the first frame is on screen
+   * (the pre-pass costs tens of milliseconds on a GPU and seconds in software rendering).
+   */
+  private environment() {
+    if (this.quality !== 'high' || this.envTex) return
+    const run = () => {
+      if (this.disposed || this.envTex) return
+      const pm = new PMREMGenerator(this.renderer)
+      this.envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture
+      pm.dispose()
+      this.scene.environment = this.envTex
+      this.scene.environmentIntensity = 0.45
+      this.kick()
+    }
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
+    if (idle) idle(run, { timeout: 1500 })
+    else setTimeout(run, 300)
+  }
+
+  /**
+   * Measure the space the movement uses (the figure at several points of the rep, and the
+   * equipment) and aim the camera and the contact shadow at it, unless the person has already
+   * moved the camera.
+   */
+  private frame(meta: ManifestClip) {
+    if (!this.figure || !this.mixer || !this.action) return
+    const box = new Box3()
+    const keep = this.action.time
+    const d = this.action.getClip().duration
+    for (const t of [0, d * 0.25, meta.peak ?? d / 2, d * 0.75]) {
+      this.mixer.setTime(t)
+      this.figure.updateMatrixWorld(true)
+      for (const m of this.meshes) {
+        m.computeBoundingSphere()
+        const sp = m.boundingSphere!.clone().applyMatrix4(m.matrixWorld)
+        box.expandByPoint(sp.center.clone().addScalar(sp.radius)).expandByPoint(sp.center.clone().addScalar(-sp.radius))
+      }
+      for (const p of this.props) box.union(new Box3().setFromObject(p))
+    }
+    this.mixer.setTime(keep)
+    box.getBoundingSphere(this.bounds)
+    this.box.copy(box)
+    this.target.copy(this.bounds.center)
+    const size = box.getSize(new Vector3())
+    this.ground.scale.set(Math.max(0.9, size.x * 0.9), Math.max(0.9, size.z * 1.1), 1)
+    this.ground.position.set(this.bounds.center.x, 0.002, this.bounds.center.z)
+    this.controls.maxDistance = Math.max(8, this.fitDistance() * 1.8)
+    if (!this.touched) this.view('default', false)
   }
 
   private mountFigure(fig: GLTF) {
@@ -264,15 +324,9 @@ export class ExerciseScene {
       holder.add(parts[i].scene.clone())
       this.props.push(holder)
     })
+    this.frame(meta)
     this.kick()
     return meta.equipment.map((e) => e.model)
-  }
-
-  private fitGround(meta: ManifestClip) {
-    // a soft contact shadow under the body: wider for lying and hanging movements
-    const lying = meta.target[1] < 0.5
-    this.ground.scale.set(lying ? 1.2 : 1.1, lying ? 2.2 : 1.1, 1)
-    this.ground.position.set(meta.target[0], 0.002, lying ? meta.target[2] : 0)
   }
 
   // ---------------------------------------------------------------- look
@@ -319,6 +373,8 @@ export class ExerciseScene {
     const ndc = new Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1)
     const ray = new Raycaster()
     ray.setFromCamera(ndc, this.camera)
+    // a skinned mesh caches its bounds from the pose of its first pick: refresh them for this frame
+    for (const m of this.meshes) m.computeBoundingSphere()
     const hit = ray.intersectObjects([...this.meshes, ...this.props], true)[0]
     const mu = hit && (hit.object as SkinnedMesh).userData?.muscle
     return typeof mu === 'string' && mu ? mu : null
@@ -327,12 +383,11 @@ export class ExerciseScene {
   // ---------------------------------------------------------------- playback
   play() {
     this.playing = true
-    this.clock.start()
+    this.timer.reset() // no jump for the time spent paused
     this.kick()
   }
   pause() {
     this.playing = false
-    this.clock.stop()
     this.kick()
   }
   get isPlaying() {
@@ -365,7 +420,7 @@ export class ExerciseScene {
 
   view(v: View, animate = true) {
     const [az, el] = v === 'default' ? this.defaultView : [VIEW_AZ[v], v === 'side' ? 6 : 8]
-    const dist = this.fitDistance()
+    const dist = this.fitDistance(az, el)
     const to = new Spherical(dist, (90 - el) * DEG, az * DEG)
     if (!animate || this.reduced) {
       this.tween = null
@@ -383,13 +438,27 @@ export class ExerciseScene {
     this.kick()
   }
 
-  private fitDistance(): number {
-    // the whole movement fits: about 2.3 m tall standing, 2.2 m long lying
-    const h = 2.3
-    const fov = this.camera.fov * DEG
-    const byHeight = h / 2 / Math.tan(fov / 2)
-    const byWidth = byHeight / Math.min(1, this.camera.aspect)
-    return Math.min(7.5, Math.max(byHeight, byWidth * 0.72)) * 1.04
+  /** distance at which the movement's box fills the view from this direction (azimuth, elevation) */
+  private fitDistance(az = this.defaultView[0], el = this.defaultView[1]): number {
+    // the free space round the target, as tangents of half-angles (see resize: inset)
+    const t = Math.tan((this.camera.fov * DEG) / 2)
+    const ins = Math.min(this.inset, this.size.y * 0.4)
+    const full = this.size.y + ins
+    const tv = (t * (this.size.y - ins)) / full
+    const th = (t * this.size.x) / full
+    const back = new Vector3().setFromSpherical(new Spherical(1, (90 - el) * DEG, az * DEG)) // target → camera
+    const right = new Vector3(0, 1, 0).cross(back).normalize()
+    const up = back.clone().cross(right).normalize()
+    const c = this.box.getCenter(new Vector3())
+    // each corner of the box must fall inside the view: offset / tangent, plus how far that corner
+    // stands out towards the camera
+    let d = 0
+    for (let i = 0; i < 8; i++) {
+      const p = new Vector3(i & 1 ? this.box.max.x : this.box.min.x, i & 2 ? this.box.max.y : this.box.min.y, i & 4 ? this.box.max.z : this.box.min.z).sub(c)
+      const z = p.dot(back)
+      d = Math.max(d, (Math.abs(p.dot(right)) * 1.06) / th + z, (Math.abs(p.dot(up)) * 1.06) / tv + z)
+    }
+    return Math.min(9, Math.max(1.6, d))
   }
 
   rotateBy(dAz: number, dEl: number) {
@@ -409,11 +478,22 @@ export class ExerciseScene {
   }
 
   // ---------------------------------------------------------------- frames
+  setInset(px: number) {
+    this.inset = Math.max(0, px)
+    this.resize(this.size.x, this.size.y)
+  }
+
   resize(w: number, h: number) {
     if (!w || !h) return
+    this.size.set(w, h)
     this.renderer.setSize(w, h, false)
-    this.camera.aspect = w / h
+    // render the lower part of a taller frame: the target sits in the middle of the free space
+    const ins = Math.min(this.inset, h * 0.4)
+    this.camera.aspect = w / (h + ins)
+    if (ins) this.camera.setViewOffset(w, h + ins, 0, ins, w, h)
+    else this.camera.clearViewOffset()
     this.camera.updateProjectionMatrix()
+    if (!this.touched && !this.tween && this.figure) this.view('default', false) // keep the movement framed
     this.kick()
   }
 
@@ -422,9 +502,8 @@ export class ExerciseScene {
     if (!v) {
       cancelAnimationFrame(this.raf)
       this.raf = 0
-      this.clock.stop()
     } else {
-      if (this.playing) this.clock.start()
+      this.timer.reset() // continue where it stopped, no jump for the hidden time
       this.kick()
     }
   }
@@ -432,6 +511,8 @@ export class ExerciseScene {
   /** ask for a frame; the loop keeps going only while something moves */
   kick() {
     if (this.raf || !this.visible || this.disposed) return
+    if (!this.looping) this.timer.reset() // the loop was idle: the next delta starts now
+    this.looping = true
     this.raf = requestAnimationFrame(this.tick)
   }
 
@@ -439,7 +520,8 @@ export class ExerciseScene {
     this.raf = 0
     if (this.disposed || !this.visible) return
     const t0 = performance.now()
-    const dt = Math.min(0.1, this.clock.running ? this.clock.getDelta() : 0)
+    this.timer.update()
+    const dt = Math.min(0.1, this.timer.getDelta())
     if (this.playing && this.mixer) this.mixer.update(dt)
     let moving = this.playing || this.controls.autoRotate
     if (this.tween) {
@@ -451,13 +533,13 @@ export class ExerciseScene {
       if (this.tween.t >= 1) this.tween = null
       moving = true
     }
-    if (this.controls.autoRotate && !this.clock.running) this.clock.start()
     const changed = this.controls.update(dt || 1 / 60)
     this.renderer.render(this.scene, this.camera)
     this.frames++
     this.onFrame?.()
     this.adapt(performance.now() - t0)
     if (moving || changed) this.kick()
+    else this.looping = false
   }
 
   /** step quality down after sustained slow frames (CPU time per frame, not refresh rate) */
@@ -488,8 +570,18 @@ export class ExerciseScene {
     ground.dispose()
     this.ground.geometry.dispose()
     this.envTex?.dispose()
-    // figure and equipment geometry is shared by every viewer through the asset cache: its GPU
-    // copies in this context go with the context itself (below); the cached data stays for reuse
+    // Geometry and equipment materials are shared through the asset cache. The renderer hooks a
+    // 'dispose' listener on everything it uploads, and only dispose() unhooks it, so without this
+    // every closed viewer (renderer and WebGL context) stays reachable from the cache. Disposing
+    // drops GPU copies only: the data stays, and any other open viewer re-uploads on its next frame.
+    const seen = new Set<{ dispose: () => void }>()
+    this.scene.traverse((o) => {
+      const m = o as Mesh & Partial<SkinnedMesh>
+      if (m.geometry) seen.add(m.geometry)
+      for (const mat of [m.material ?? []].flat()) seen.add(mat)
+      if (m.isSkinnedMesh) m.skeleton?.dispose()
+    })
+    for (const x of seen) x.dispose()
     this.scene.clear()
     this.renderer.renderLists.dispose()
     this.renderer.dispose()

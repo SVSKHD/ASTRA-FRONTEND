@@ -16,7 +16,7 @@ import { loadInstructions, MUSCLE_LABEL } from '../catalogue'
 import type { Muscle } from '../types'
 import { coverage, loadManifest, MOVEMENTS, reviewMatches, type Manifest, type Movement } from './registry'
 
-const Viewer3D = defineAsyncComponent(() => import('./Exercise3DViewer.vue'))
+const Exercise3DViewer = defineAsyncComponent(() => import('./Exercise3DViewer.vue'))
 const s = useSettings()
 const ui = useUi()
 const fit = useFitness()
@@ -107,7 +107,7 @@ const label = (mu: string) => MUSCLE_LABEL[mu as Muscle] ?? mu
 
     <!-- one movement -->
     <template v-else-if="ex">
-      <Viewer3D :key="current.clip" :ex-ref="ex.ref" :primary="ex.primary" :secondary="ex.secondary" :name="ex.name" review :height="320" />
+      <Exercise3DViewer :key="current.clip" :ex-ref="ex.ref" :primary="ex.primary" :secondary="ex.secondary" :name="ex.name" review :height="320" />
       <section class="flex flex-col gap-1.5">
         <h3 class="label m-0">Written technique</h3>
         <p v-if="steps === null" class="m-0 text-[.86em] text-text3">Loading…</p>

@@ -77,10 +77,13 @@ function palette() {
   const el = root.value
   if (!el || !engine.value) return
   const dark = theme.dark
+  // primary: the theme accent; secondary: halfway between the accent and the body colour, so
+  // it reads as "also worked" in every theme; everything else: a quiet neutral
+  const neutral = dark ? '#555a66' : '#c4c8d0'
   engine.value.setPalette({
     primary: cssHex(el, 'var(--accent)'),
-    secondary: cssHex(el, `color-mix(in oklch, var(--accent) 45%, ${dark ? '#2a2d35' : '#f4f5f7'})`),
-    neutral: dark ? '#5f6470' : '#c9cdd5',
+    secondary: cssHex(el, `color-mix(in oklch, var(--accent) 50%, ${neutral})`),
+    neutral,
     dark,
   })
 }
@@ -95,6 +98,7 @@ function onLoaded(m: ManifestClip) {
   }
   state.value = 'ready'
   palette()
+  engine.value?.setInset(58) // the floating control bar (48 px + margin)
   emit('ready', m)
 }
 

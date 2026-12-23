@@ -24,7 +24,7 @@ import type { SetType, WorkoutSet } from '../types'
 import { isApproved, movementFor } from '../three/registry'
 
 /** loads three.js only when a 3D movement is opened */
-const Viewer3D = defineAsyncComponent(() => import('../three/Exercise3DViewer.vue'))
+const Exercise3DViewer = defineAsyncComponent(() => import('../three/Exercise3DViewer.vue'))
 
 const ui = useUi()
 const s = useSettings()
@@ -352,7 +352,7 @@ const plannedToday = computed(() => fit.today.filter((x) => x.kind === 'workout'
           </button>
           <button class="icon-btn" :aria-label="`Swap ${b.name}`" data-tip="Swap exercise" @click="swap(b)"><span class="ms text-[20px]">swap_horiz</span></button>
         </header>
-        <Viewer3D
+        <Exercise3DViewer
           v-if="i === cursor && open3d === b.position && fit.item(b.ref)"
           :key="b.ref"
           :ex-ref="b.ref"

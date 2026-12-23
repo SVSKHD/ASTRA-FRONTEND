@@ -18,7 +18,7 @@ import type { Equipment } from '../types'
 import { isApproved, movementFor } from '../three/registry'
 
 /** the 3D viewer and three.js load only when a reviewed movement is shown */
-const Viewer3D = defineAsyncComponent(() => import('../three/Exercise3DViewer.vue'))
+const Exercise3DViewer = defineAsyncComponent(() => import('../three/Exercise3DViewer.vue'))
 
 const props = defineProps<{ exRef: string }>()
 const ui = useUi()
@@ -88,7 +88,7 @@ function addTo(e: MouseEvent) {
     <template v-else>
       <div v-if="has3d && !no3d" class="flex flex-col gap-2">
         <SegmentedControl v-model="view" :options="[{ k: '3d', l: '3D movement', i: 'view_in_ar' }, { k: 'map', l: 'Muscle map', i: 'accessibility_new' }]" label="Exercise view" small class="self-start" />
-        <Viewer3D v-if="show3d" :key="x.ref" :ex-ref="x.ref" :primary="x.primary" :secondary="x.secondary" :name="x.name" @unavailable="on3dUnavailable" />
+        <Exercise3DViewer v-if="show3d" :key="x.ref" :ex-ref="x.ref" :primary="x.primary" :secondary="x.secondary" :name="x.name" @unavailable="on3dUnavailable" />
       </div>
       <div class="flex flex-wrap items-center justify-center gap-5">
         <MuscleMap v-if="!show3d" :primary="x.primary" :secondary="x.secondary" :size="200" />
