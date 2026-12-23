@@ -78,10 +78,11 @@ const all = computed<Record<string, HdrBtn>>(() => {
     mail: { i: 'mail', l: mc ? `Gmail Intelligence · ${mc} to review` : 'Gmail Intelligence', badge: mc ? String(mc) : '', run: () => act.openMail() },
     sync: { i: cs.i, l: 'Connections · ' + cs.l, badge: cs.bad ? '!' : '', run: () => act.openConnections() },
     inbox: { i: 'inbox', l: 'Approval inbox', run: () => act.openInbox() },
+    runtime: { i: 'device_hub', l: 'Workflow runtime', run: () => act.openRuntime() },
     account: { i: 'account_circle', l: 'Account', run: () => act.openAccount() },
   }
 })
-const ORDER = ['bubbles', 'rem', 'search', 'agents', 'mail', 'sync', 'inbox', 'github', 'keys', 'trade', 'roll', 'theme', 'settings', 'account']
+const ORDER = ['bubbles', 'rem', 'search', 'agents', 'mail', 'sync', 'inbox', 'runtime', 'github', 'keys', 'trade', 'roll', 'theme', 'settings', 'account']
 const visible = computed(() => (ui.mobile ? ['bubbles', 'rem', 'account'] : ['bubbles', 'rem', 'search', 'agents', 'mail', 'sync', 'account']))
 function more(e: MouseEvent) {
   const A = all.value

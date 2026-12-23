@@ -58,6 +58,8 @@ export interface AppActions {
   openInbox(): void
   openConnections(): void
   openOrchestration(): void
+  /** workflow runtime workspace (Phase 3), optionally on one run or workflow */
+  openRuntime(o?: { runId?: string; workflowId?: string }): void
   // shell
   openSearch(q?: string): void
   openTheme(): void
@@ -100,6 +102,7 @@ function defaults(): AppActions {
     openInbox: o('inbox'),
     openConnections: o('sync'),
     openOrchestration: o('orch'),
+    openRuntime: (p) => ui.open('runtime', { ...(p?.runId ? { runId: p.runId } : {}), ...(p?.workflowId ? { workflowId: p.workflowId } : {}) }),
     openSearch: (q = '') => ui.open('search', { q }),
     openTheme: o('theme'),
     openSettings: (section = null) => ui.open('settings', { section }),

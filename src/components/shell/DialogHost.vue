@@ -62,6 +62,8 @@ const registry: Record<DialogName, Component> = {
   sync: defineAsyncComponent(() => import('@/features/v4/SyncDialog.vue')),
   orch: defineAsyncComponent(() => import('@/features/v4/OrchestrationDialog.vue')),
   syncLog: defineAsyncComponent(() => import('@/features/v4/SyncLogDialog.vue')),
+  runtime: defineAsyncComponent(() => import('@/features/runtime/RuntimeDialog.vue')),
+  rtConfirm: defineAsyncComponent(() => import('@/features/runtime/RuntimeConfirmDialog.vue')),
   project: defineAsyncComponent(() => import('@/features/projects/ProjectDialog.vue')),
   projPick: defineAsyncComponent(() => import('@/features/projects/ProjectPickDialog.vue')),
 }

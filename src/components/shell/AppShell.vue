@@ -150,14 +150,19 @@ onMounted(() => {
   uninstallPress = installPress(document.body)
   unbindHistory = bindDialogHistory(ui)
   setTimeout(prewarm, 1500)
-  // deep link: /?view=sync-log opens Sync activity once signed in
+  // deep links, once signed in: /?view=sync-log opens Sync activity;
   try {
-    if (new URLSearchParams(location.search).get('view') === 'sync-log') {
+    // /?view=runtime[&run=<id>] opens the workflow runtime workspace (on that run)
+    const q = new URLSearchParams(location.search)
+    const view = q.get('view')
+    if (view === 'sync-log' || view === 'runtime') {
+      const run = q.get('run')
       const stop = watch(
         () => auth.signedIn,
         (on) => {
           if (!on) return
-          ui.open('syncLog')
+          if (view === 'sync-log') ui.open('syncLog')
+          else ui.open('runtime', run ? { runId: run } : {})
           stop()
         },
         { immediate: true },
