@@ -203,6 +203,36 @@ Sixth main tab (Alt+6), `features/fitness/`. Contract: `docs/fitness-api.md`; de
   and cost. AI never changes a plan by itself.
 - **UI**: `MuscleMap.vue` (own SVG) and `FitChart.vue` (one series, sr-only table) are in /uikit.
 
+## Places to Visit & trips (Timeline tab)
+
+Third Timeline section (`features/timeline` → `features/places/`), lazy-loaded the first time it
+opens, then kept mounted. Contract: `docs/places-api.md`; Aureon: `docs/50-places.md`.
+
+- **Data lives in Aureon** (`/api/v1/places`, `/api/v1/trips`, schema `places`), per account.
+  `services/places.ts` wraps every route; a missing route sets `placesServer.missing` and the app
+  says "Needs Aureon update". The store (`usePlaces`) loads on first open, re-reads when the page
+  becomes visible or comes back online (other devices), never polls, and resets on sign-out.
+- **Links**: the app only checks that pasted text looks like a Maps link; Aureon validates,
+  follows short-link redirects on an allow-list (SSRF-safe) and resolves the place. A preview is
+  shown before anything is saved; duplicates are refused by provider id and by name + distance.
+- **Engine** (`engine.ts`, pure, unit-tested): trip days, grouping by day, moving and bulk
+  scheduling (positions per day; a moved stop loses its time), local conflict checks,
+  haversine estimates, filters/sections, Maps and directions links.
+- **Planner**: `Carousel` rows per day + Unscheduled; drag by the handle (`useStopDrag`, pointer
+  capture on the handle only, so the row's swipe, page scroll and sheet drag keep their gestures),
+  Alt+arrows from the keyboard; `PUT /schedule` with the trip version (409 → reload).
+- **Workspace links**: Calendar events and reminders per scheduled stop (ids on the stop, updated in
+  place on reschedule), prep to-dos with checklists and linked notes (ids on the trip/place),
+  activity log entries (`place_*`, `trip_*`, category `places`).
+- **Trip Assistant**: explicit runs only (`POST /trips/{id}/suggest`, AbortController + cancel route),
+  gated in Aureon (server switch, consent, per-action switch, budget). The UI shows the request is
+  pending, then the run's recorded steps, model, tokens and cost (null = unknown). Suggestions are
+  provider-verified proposals; accept sends only the picked keys and days.
+- **Voice / Bubbles**: `voice.ts` (English and Telugu), `voiceActions.ts`; adding a place is a
+  proposal. Command bar: `/places`, `/trip <name>`.
+- **UI**: `components/ui/Carousel.vue` and `PlacePhoto.vue` (reserved aspect ratio, lazy, credit)
+  are on /uikit.
+
 ## Build & deploy notice
 
 `stores/deploys.ts` follows Aureon's deploy monitor (`/api/v1/github/actions/monitor`, `/deploys/{run}/progress|logs`). The DevOps SSE stream (`/api/v1/devops/stream`) only triggers a re-read; without it the store polls (4 s while active, 30 s idle, 5 min idle with the stream). A 403 hides it for non-admins. Success is shown only for outcome `completed` (health verified). `stores/version.ts` compares the bundle's `__BUILD__` with `/version.json` (emitted by `vite.config.ts`) and offers an update that flushes workspace sync first and reloads once.

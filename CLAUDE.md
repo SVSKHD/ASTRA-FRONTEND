@@ -81,6 +81,22 @@ Architecture in ARCHITECTURE.md, contract in `docs/fitness-api.md`.
 - No exercise photos (free-exercise-db images are unlicensed); no openGym code or media (AGPL,
   proprietary media). The body map is our own SVG.
 
+## Places to Visit & trips (Timeline → Places)
+
+Architecture in ARCHITECTURE.md, contract in `docs/places-api.md`.
+
+- Real saved records only: no sample places, ratings or hours. Ratings, reviews and opening hours
+  appear only when the provider gave them; distances and travel times are labelled estimates.
+- Never invent a date or time: places without a day stay under Unscheduled; moving a stop to
+  another day clears its time.
+- Provider keys (Google) stay in Aureon; the browser loads photos through Aureon's photo route.
+  Show the provider attribution and each photo's credit. No scraping, no stored Google photos.
+- The Trip Assistant runs only when the person taps an action; suggestions are verified with the
+  place-data provider and stay proposals until added. Show real run data (model, tokens, cost; unknown
+  stays unknown). Ordering and conflicts are arithmetic, never AI.
+- Calendar events and reminders made from a trip are linked by id and moved on reschedule, never
+  duplicated. No polling and no AI while Places is closed.
+
 ## UI
 
 - **Before any UI work, open `/uikit`** (signed in; `/ui` redirects there): Spasta's design system

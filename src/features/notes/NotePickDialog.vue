@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Attach existing notes to a task. For the New task draft (taskId 'new'), pass
- * `selected` (its current note ids) and `onAttach` to receive the picked ids.
+ * `selected` (its current note ids) and `onAttach` to receive the picked ids. Trips and places
+ * use the same way, with `label` naming them.
  */
 import { computed, onMounted, ref } from 'vue'
 import { useUi } from '@/stores/ui'
@@ -12,7 +13,7 @@ import { fmtDate } from '@/lib/date'
 import { NT } from './markdown'
 import { useNotes } from './store'
 
-const props = defineProps<{ taskId?: string; selected?: string[]; onAttach?: (ids: string[]) => void }>()
+const props = defineProps<{ taskId?: string; selected?: string[]; onAttach?: (ids: string[]) => void; label?: string }>()
 const ui = useUi()
 const ws = useWorkspace()
 const notes = useNotes()
@@ -25,7 +26,8 @@ onMounted(() => setTimeout(() => input.value?.focus(), 80))
 const isNew = computed(() => props.taskId === 'new' || !props.taskId)
 const task = computed(() => (isNew.value ? undefined : ws.task(props.taskId)))
 const target = computed(() => (isNew.value ? props.selected || [] : task.value?.noteIds || []))
-const tt = computed(() => (isNew.value ? 'new task' : task.value?.title || 'task'))
+// `label` names a non-task target (a trip or a place) that receives the ids through onAttach
+const tt = computed(() => props.label || (isNew.value ? 'new task' : task.value?.title || 'task'))
 
 const rows = computed(() => {
   const ql = q.value.toLowerCase()

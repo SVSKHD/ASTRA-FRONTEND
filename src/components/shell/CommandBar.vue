@@ -65,6 +65,8 @@ function run(c: string, a = '') {
     case '/inbox': return act.openInbox()
     case '/sync': return act.openConnections()
     case '/account': return act.openAccount()
+    case '/places': return act.openPlaces()
+    case '/trip': return act.openTrip(a)
     default: ui.toast('Unknown command ' + c, 'help')
   }
 }

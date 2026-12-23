@@ -41,7 +41,7 @@ export const COMMANDS = F.CMDS as SlashCommand[]
 
 export interface TimelineType {
   i: string
-  c: 'projects' | 'tasks' | 'notes' | 'calendar' | 'reminders' | 'agents' | 'github' | 'ai' | 'keys'
+  c: 'projects' | 'tasks' | 'notes' | 'calendar' | 'reminders' | 'agents' | 'github' | 'ai' | 'keys' | 'places'
   v: string
 }
 export const TIMELINE_TYPES = F.TLT as Record<LogType, TimelineType>

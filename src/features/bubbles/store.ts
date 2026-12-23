@@ -1,5 +1,6 @@
 import { mailApprove } from '@/features/v4/mail'
 import { describeIntent, parseFitness } from '@/features/fitness/voice'
+import { describePlacesIntent, parsePlaces, placesIntentChanges } from '@/features/places/voice'
 import { useMockAdapters } from '@/api/client'
 import { ChatError, chatErrorText, streamChat } from '@/services/aiChat'
 import { speechSupported, startRecognition, speak, stopSpeaking, type Recognizer } from './speech'
@@ -309,6 +310,17 @@ export const useBubbles = defineStore('bubbles', () => {
           },
         },
       }
+    }
+    // places & trips: deterministic (features/places/voice.ts); it only answers phrases about
+    // places, trips or travel, so it runs before task creation ("add this place to my trip")
+    const pi = parsePlaces(text)
+    if (pi) {
+      const go = () => import('@/features/places/voiceActions').then((m) => m.runPlacesIntent(pi)).then((msg) => ui.toast(msg, 'travel_explore'))
+      if (!placesIntentChanges(pi)) {
+        void go()
+        return { say: describePlacesIntent(pi) + '.' }
+      }
+      return { say: describePlacesIntent(pi) + '?', proposal: { items: [{ i: 'luggage', t: 'Trip', sub: describePlacesIntent(pi) }], run: () => void go() } }
     }
     // creating a task comes before the "how many tasks" answer, which also matches the word "task"
     const title = createTaskTitle(text)
