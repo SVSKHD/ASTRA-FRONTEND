@@ -71,6 +71,7 @@ slug = lambda m: m.replace(" ", "_")  # noqa: E731
 def reset() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     MATS.clear()  # the factory reset freed them
+    PARTS.clear()
     sc = bpy.context.scene
     sc.render.fps = FPS
 
@@ -112,7 +113,7 @@ def mat(name: str, rgb: tuple[float, float, float], rough: float = 0.55, metal: 
 
 
 def ellipsoid(name: str, center: Vector, radii: tuple[float, float, float], axis: Vector | None = None,
-              segs: int = 20, rings: int = 12) -> bpy.types.Object:
+              segs: int = 18, rings: int = 11) -> bpy.types.Object:
     """An ellipsoid with radii (x, along, z); `axis` turns its long (Y) axis to a direction."""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
@@ -618,9 +619,71 @@ def preview(cid: str) -> None:
             bpy.ops.render.render(write_still=True)
 
 
+def stills(out: str) -> None:
+    """The no-WebGL fallback: one image per movement (start and hardest point, side by side), from
+    the movement's own camera angle, with the exercise's catalogue muscles highlighted (orange
+    primary, light orange secondary). Transparent background, so it sits on any theme."""
+    app = os.path.join(os.path.dirname(__file__), "..", "..")
+    movs = json.load(open(os.path.join(app, "src/features/fitness/three/movements.json")))["movements"]
+    cat = {r["id"]: r for r in json.load(open(os.path.join(app, "src/features/fitness/data/exercises.json")))["items"]}
+    os.makedirs(out, exist_ok=True)
+    for mv in movs:
+        cid = mv["clip"]
+        ex = cat[mv["exercises"][0]]
+        reset()
+        rig = make_armature()
+        build_body()
+        skin(rig)
+        prim = mat("primary", (1.0, 0.42, 0.06), rough=0.45)
+        sec = mat("secondary", (1.0, 0.72, 0.48), rough=0.5)
+        for prt in PARTS:
+            if prt["muscle"] in ex["p"] or prt["muscle"] in ex["s"]:
+                prt["obj"].data.materials[0] = prim if prt["muscle"] in ex["p"] else sec
+        spec = CLIPS[cid]
+        build_clip(rig, cid, spec)
+        for eq in add_attach_points(rig, spec):
+            for o in build_equipment(eq["model"]):
+                o.parent = bpy.data.objects[eq["node"]]
+                o.matrix_parent_inverse = Matrix.Identity(4)
+        sc = bpy.context.scene
+        cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+        cam.data.lens = 50
+        sc.collection.objects.link(cam)
+        sc.camera = cam
+        for name, energy, rot in (("key", 3.2, (50, 0, 35)), ("fill", 1.2, (60, 0, -120))):
+            light = bpy.data.objects.new(name, bpy.data.lights.new(name, "SUN"))
+            light.data.energy = energy
+            light.rotation_euler = tuple(math.radians(a) for a in rot)
+            sc.collection.objects.link(light)
+        world = bpy.data.worlds.new("w")
+        world.use_nodes = True
+        world.node_tree.nodes["Background"].inputs[1].default_value = 0.55
+        sc.world = world
+        sc.render.engine = "CYCLES"
+        sc.cycles.samples = 24
+        sc.cycles.device = "CPU"
+        sc.render.film_transparent = True
+        sc.render.resolution_x, sc.render.resolution_y = 300, 360
+        sc.render.image_settings.file_format = "PNG"
+        sc.render.image_settings.color_mode = "RGBA"
+        az, el = (math.radians(a) for a in mv.get("camera", (35, 8)))
+        target = Vector(spec.get("target", (0, 0, 0.95)))
+        d = 3.6
+        cam.location = target + Vector((d * math.sin(az) * math.cos(el), -d * math.cos(az) * math.cos(el), d * math.sin(el)))
+        cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+        frames = [0, round(spec["keys"][1][0] * FPS)]
+        for k, f in enumerate(frames):
+            sc.frame_set(f)
+            sc.render.filepath = os.path.join(out, f".{cid}-{k}.png")
+            bpy.ops.render.render(write_still=True)
+    print("stills ->", out)
+
+
 def main() -> None:
     if PREVIEW:
         return preview(PREVIEW)
+    if "--stills" in sys.argv:
+        return stills(OUT)
     manifest: dict = {"version": 1, "fps": FPS, "bones": list(BONES), "muscles": MUSCLES, "regions": {}, "clips": {}, "equipment": []}
     # figure
     reset()
@@ -638,7 +701,8 @@ def main() -> None:
         export(os.path.join(OUT, "clips", f"{cid}.glb"), [rig, *[bpy.data.objects[p["node"]] for p in points]], animations=True)
         tx, ty, tz = spec.get("target", (0, 0, 0.95))
         # camera look-at point in glTF / three.js axes (Y up, the figure faces +Z)
-        manifest["clips"][cid] = {**meta, "equipment": points, "target": [tx, tz, -ty], "title": spec["title"]}
+        manifest["clips"][cid] = {**meta, "equipment": points, "target": [tx, tz, -ty], "title": spec["title"],
+                                  "peak": spec["keys"][1][0]}  # the hardest point of the rep, for a paused poster
     # equipment
     names = sorted({e["model"] for c in CLIPS.values() for e in c.get("equipment", [])})
     for n in names:

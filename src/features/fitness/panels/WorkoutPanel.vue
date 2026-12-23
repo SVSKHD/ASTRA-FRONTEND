@@ -8,7 +8,7 @@
  * Signature motion: a logged set settles into its exercise and the exercise's muscles light up;
  * the rest ring empties from the real deadline. Ticks only while visible; nothing runs otherwise.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
 import { useUi } from '@/stores/ui'
 import { useSettings } from '@/stores/settings'
@@ -21,6 +21,10 @@ import { runFitnessIntent } from '../voiceActions'
 import { speechSupported, startRecognition, type Recognizer } from '@/features/bubbles/speech'
 import MuscleMap from '../MuscleMap.vue'
 import type { SetType, WorkoutSet } from '../types'
+import { isApproved, movementFor } from '../three/registry'
+
+/** loads three.js only when a 3D movement is opened */
+const Viewer3D = defineAsyncComponent(() => import('../three/Exercise3DViewer.vue'))
 
 const ui = useUi()
 const s = useSettings()
@@ -123,6 +127,10 @@ const blocks = computed<Block[]>(() => {
   })
 })
 const cursor = computed(() => a.value?.state.cursor ?? 0)
+/** the 3D movement open in the current exercise's card (one at a time; closes when the cursor moves) */
+const open3d = ref<number | null>(null)
+const has3d = (ref: string) => s.s.fitness3d && isApproved(movementFor(ref), s.s.fitness3dReview)
+watch(cursor, () => (open3d.value = null))
 const trained = computed(() => {
   const p = new Set<string>()
   for (const b of blocks.value) if (b.done.length) b.primary.forEach((m) => p.add(m))
@@ -331,8 +339,30 @@ const plannedToday = computed(() => fit.today.filter((x) => x.kind === 'workout'
               {{ b.swapped ? `instead of ${fit.nameOf(b.swapped)} · ` : '' }}{{ b.prev.length ? 'Last time: ' + b.prev.map(setLabel).join(', ') : 'No previous record' }}
             </span>
           </button>
+          <button
+            v-if="i === cursor && has3d(b.ref)"
+            class="icon-btn"
+            :class="{ on3d: open3d === b.position }"
+            :aria-pressed="open3d === b.position"
+            :aria-label="`3D movement of ${b.name}`"
+            data-tip="3D movement"
+            @click="open3d = open3d === b.position ? null : b.position"
+          >
+            <span class="ms text-[20px]">view_in_ar</span>
+          </button>
           <button class="icon-btn" :aria-label="`Swap ${b.name}`" data-tip="Swap exercise" @click="swap(b)"><span class="ms text-[20px]">swap_horiz</span></button>
         </header>
+        <Viewer3D
+          v-if="i === cursor && open3d === b.position && fit.item(b.ref)"
+          :key="b.ref"
+          :ex-ref="b.ref"
+          :primary="fit.item(b.ref)!.primary"
+          :secondary="fit.item(b.ref)!.secondary"
+          :name="b.name"
+          compact
+          :height="250"
+          @unavailable="(why: string) => why !== 'webgl' && (open3d = null)"
+        />
 
         <ol v-if="b.done.length" class="m-0 flex list-none flex-col gap-1 p-0" aria-label="Done">
           <li v-for="(st, k) in b.done" :key="st.client_id" class="srow done">
@@ -420,7 +450,8 @@ const plannedToday = computed(() => fit.today.filter((x) => x.kind === 'workout'
   padding: 10px 12px 8px;
   border-bottom: 1px solid var(--sep);
 }
-.live {
+.live,
+.on3d {
   color: var(--accent);
   background: var(--accent-soft);
 }

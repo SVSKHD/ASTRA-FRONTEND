@@ -24,7 +24,7 @@ export type DialogName =
   // AI workspace (Chat tab)
   | 'aiContext' | 'aiVoice' | 'aiExtract' | 'aiChatDel'
   // fitness
-  | 'fitExercise' | 'fitRoutine' | 'fitProgram' | 'fitSchedule' | 'fitSession' | 'fitBody' | 'fitSettings' | 'fitDeleteAll' | 'fitPick' | 'fitCustom'
+  | 'fitExercise' | 'fitRoutine' | 'fitProgram' | 'fitSchedule' | 'fitSession' | 'fitBody' | 'fitSettings' | 'fitDeleteAll' | 'fitPick' | 'fitCustom' | 'fit3dReview'
   // v4
   | 'acct' | 'mail' | 'inbox' | 'sync' | 'orch' | 'syncLog'
 

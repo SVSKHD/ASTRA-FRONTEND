@@ -3,8 +3,9 @@
  * One exercise: muscles, how to do it, your records and progression (from real sets only),
  * alternatives and variations (deterministic), and add-to-workout / add-to-routine.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import GlassDialog from '@/components/ui/GlassDialog.vue'
+import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import { useUi } from '@/stores/ui'
 import { useSettings } from '@/stores/settings'
 import { fmtDate } from '@/lib/date'
@@ -14,6 +15,10 @@ import { fmtDuration, fmtWeight, progression, RECORD_LABEL } from '../engine'
 import MuscleMap from '../MuscleMap.vue'
 import FitChart from '../FitChart.vue'
 import type { Equipment } from '../types'
+import { isApproved, movementFor } from '../three/registry'
+
+/** the 3D viewer and three.js load only when a reviewed movement is shown */
+const Viewer3D = defineAsyncComponent(() => import('../three/Exercise3DViewer.vue'))
 
 const props = defineProps<{ exRef: string }>()
 const ui = useUi()
@@ -47,6 +52,19 @@ const recValue = (r: (typeof recs.value)[number]) =>
   r.kind === 'max_weight' ? fmtWeight(r.value, unit.value) + (r.reps ? ` × ${r.reps}` : '') : r.kind === 'max_volume' ? fmtWeight(r.value, unit.value) : r.kind === 'max_duration' ? fmtDuration(r.value) : `${r.value} reps`
 const open = (ref: string) => ui.open('fitExercise', { exRef: ref })
 
+const has3d = computed(() => s.s.fitness3d && isApproved(movementFor(props.exRef), s.s.fitness3dReview))
+const view = ref<'3d' | 'map'>('3d')
+/** the clip changed since its review, or failed to load: back to the muscle map */
+const no3d = ref(false)
+watch(
+  () => props.exRef,
+  () => ((no3d.value = false), (view.value = '3d')),
+)
+const show3d = computed(() => has3d.value && !no3d.value && view.value === '3d')
+const on3dUnavailable = (why: string) => {
+  if (why !== 'webgl') no3d.value = true // without WebGL the viewer shows still frames instead
+}
+
 function addTo(e: MouseEvent) {
   ui.openMenu(e, [
     ...(fit.active ? [{ icon: 'play_arrow', label: 'Add to the current workout', run: () => (fit.addExercise(props.exRef), ui.close('fitExercise'), (fit.section = 'workout'), ui.toast(`${x.value?.name} added to your workout`, 'add')) }] : []),
@@ -68,8 +86,12 @@ function addTo(e: MouseEvent) {
     </template>
     <p v-if="!x" class="m-0 py-8 text-center text-text3">This exercise is no longer in the library.</p>
     <template v-else>
+      <div v-if="has3d && !no3d" class="flex flex-col gap-2">
+        <SegmentedControl v-model="view" :options="[{ k: '3d', l: '3D movement', i: 'view_in_ar' }, { k: 'map', l: 'Muscle map', i: 'accessibility_new' }]" label="Exercise view" small class="self-start" />
+        <Viewer3D v-if="show3d" :key="x.ref" :ex-ref="x.ref" :primary="x.primary" :secondary="x.secondary" :name="x.name" @unavailable="on3dUnavailable" />
+      </div>
       <div class="flex flex-wrap items-center justify-center gap-5">
-        <MuscleMap :primary="x.primary" :secondary="x.secondary" :size="200" />
+        <MuscleMap v-if="!show3d" :primary="x.primary" :secondary="x.secondary" :size="200" />
         <div class="flex min-w-[180px] flex-1 flex-col gap-2">
           <div class="flex flex-wrap gap-1.5">
             <span v-if="x.force" class="chip cursor-default">{{ x.force }}</span>
