@@ -3254,6 +3254,266 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/builder/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Discover
+         * @description Deterministic discovery for a text (no persistence, no model call).
+         */
+        get: operations["discover_api_v1_builder_capabilities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/plugin-proposals/{plugin_proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plugin Proposal */
+        get: operations["get_plugin_proposal_api_v1_builder_plugin_proposals__plugin_proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/plugin-proposals/{plugin_proposal_id}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate
+         * @description AI writes code for the spec (when allowed); the server builds the manifest and runs
+         *     static validation. Nothing is imported or executed; executable tests stay blocked.
+         */
+        post: operations["generate_api_v1_builder_plugin_proposals__plugin_proposal_id__generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/plugin-proposals/{plugin_proposal_id}/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register
+         * @description Admins only: import a statically validated package as an untrusted registry draft
+         *     (stage sandbox_validation_pending). Activation stays blocked without sandbox evidence.
+         */
+        post: operations["register_api_v1_builder_plugin_proposals__plugin_proposal_id__register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Proposal */
+        get: operations["get_proposal_api_v1_builder_proposals__proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/proposals/{proposal_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revise Proposal
+         * @description A user edit becomes a new immutable revision, validated deterministically.
+         */
+        post: operations["revise_proposal_api_v1_builder_proposals__proposal_id__revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/proposals/{proposal_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Proposal
+         * @description File a `builder.workflow` approval bound to the exact definition, plan, pins,
+         *     permissions and side effects. Another admin approves it on /api/v1/approvals.
+         */
+        post: operations["submit_proposal_api_v1_builder_proposals__proposal_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Requirements */
+        get: operations["list_requirements_api_v1_builder_requirements_get"];
+        put?: never;
+        /**
+         * Create Requirement
+         * @description Resolve a requirement deterministically: reuse, parameters, composition, gaps,
+         *     ambiguity, and whether AI would be needed and why. No model call.
+         */
+        post: operations["create_requirement_api_v1_builder_requirements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/requirements/{requirement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Requirement */
+        get: operations["get_requirement_api_v1_builder_requirements__requirement_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/requirements/{requirement_id}/gaps/{gap_key}/spec": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Spec
+         * @description The deterministic CapabilitySpec of a gap (schemas, limits, no permissions,
+         *     acceptance criteria, examples, what was searched) before any generation.
+         */
+        post: operations["create_spec_api_v1_builder_requirements__requirement_id__gaps__gap_key__spec_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/requirements/{requirement_id}/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Proposal
+         * @description mode=reuse (an approved workflow, 0 AI), compose (deterministic recipe, 0 AI) or ai
+         *     (only when the resolution needs AI and it is allowed; validated by the compiler).
+         */
+        post: operations["create_proposal_api_v1_builder_requirements__requirement_id__proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Status
+         * @description Flags, whether a builder model call would be made for you now (and why not), budget,
+         *     sandbox availability. Never calls a model.
+         */
+        get: operations["get_status_api_v1_builder_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Usage
+         * @description One-time creation cost (builder model calls) vs execution cost of the runs of your
+         *     builder workflows (0 for Python-only runs).
+         */
+        get: operations["get_usage_api_v1_builder_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chart": {
         parameters: {
             query?: never;
@@ -8556,6 +8816,12 @@ export interface components {
             /** Summary */
             summary: string;
         };
+        /**
+         * AiBlock
+         * @description Why AI is needed but will not be used. None = not blocked.
+         * @enum {string}
+         */
+        AiBlock: "request_ai_off" | "builder_ai_disabled" | "ai_paused" | "ai_not_configured" | "budget_exhausted" | "daily_limit";
         /** AiBreakdownOut */
         AiBreakdownOut: {
             /** Cache Read Tokens */
@@ -8633,6 +8899,33 @@ export interface components {
             /** Workflow Version */
             workflow_version: number | null;
         };
+        /** AiDecision */
+        AiDecision: {
+            /** Allowed */
+            allowed: boolean;
+            blocked_by?: components["schemas"]["AiBlock"] | null;
+            /**
+             * Explanation
+             * @default
+             */
+            explanation: string;
+            /** Needed */
+            needed: boolean;
+            /** Reasons */
+            reasons?: components["schemas"]["AiReason"][];
+        };
+        /**
+         * AiMode
+         * @description Per-request choice. `off`: no model call, whatever settings allow.
+         * @enum {string}
+         */
+        AiMode: "off" | "allowed";
+        /**
+         * AiReason
+         * @description Why AI would be needed. Empty list = AI is not needed.
+         * @enum {string}
+         */
+        AiReason: "no_known_pattern" | "ambiguous_requirement" | "novel_composition" | "missing_capability";
         /** AiRuntimeOut */
         AiRuntimeOut: {
             /** Configured */
@@ -8685,6 +8978,18 @@ export interface components {
             kind: string;
             /** Payload */
             payload: string;
+        };
+        /** Ambiguity */
+        Ambiguity: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "workflow" | "capability" | "parameter";
+            /** Message */
+            message: string;
+            /** Options */
+            options: string[];
         };
         /** AnalyticsOut */
         AnalyticsOut: {
@@ -9630,6 +9935,421 @@ export interface components {
             /** Workflow Path */
             workflow_path: string | null;
         };
+        /** BuilderAiCallOut */
+        BuilderAiCallOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Attempt */
+            attempt: number;
+            /** Cost Usd */
+            cost_usd: string | null;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Id */
+            id: number;
+            /** Input Tokens */
+            input_tokens: number | null;
+            /** Model Actual */
+            model_actual: string | null;
+            /** Model Requested */
+            model_requested: string | null;
+            /** Output Tokens */
+            output_tokens: number | null;
+            /** Plugin Proposal Id */
+            plugin_proposal_id: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Purpose */
+            purpose: string;
+            /** Reason */
+            reason: string;
+            /** Result */
+            result: string;
+            /** Retry Count */
+            retry_count: number | null;
+            /** Usage Id */
+            usage_id: number | null;
+            /** Workflow Proposal Id */
+            workflow_proposal_id: string | null;
+        };
+        /** BuilderAiUsageSummaryOut */
+        BuilderAiUsageSummaryOut: {
+            /** Blocked */
+            blocked: number;
+            /** By Purpose */
+            by_purpose?: {
+                [key: string]: number;
+            };
+            /** Calls */
+            calls: number;
+            /** Cost Usd */
+            cost_usd: string | null;
+            /** Input Tokens */
+            input_tokens: number | null;
+            /** Output Tokens */
+            output_tokens: number | null;
+            /** Unknown Cost Calls */
+            unknown_cost_calls: number;
+        };
+        /** BuilderCapabilitySearchOut */
+        BuilderCapabilitySearchOut: {
+            resolution: components["schemas"]["Resolution"];
+        };
+        /** BuilderGraphNodeOut */
+        BuilderGraphNodeOut: {
+            /** Blocked */
+            blocked: boolean;
+            /** Depends On */
+            depends_on: string[];
+            /** Foreach */
+            foreach: boolean;
+            /** Has Condition */
+            has_condition: boolean;
+            /** Key */
+            key: string;
+            /** Level */
+            level: number;
+            /** Name */
+            name: string;
+            /** Plugin */
+            plugin: string;
+        };
+        /** BuilderPluginProposalBrief */
+        BuilderPluginProposalBrief: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Gap Key */
+            gap_key: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Plugin Id */
+            plugin_id: string;
+            /** Revision */
+            revision: number;
+            stage: components["schemas"]["PluginStage"];
+        };
+        /** BuilderPluginProposalOut */
+        BuilderPluginProposalOut: {
+            /** Ai Calls */
+            ai_calls: components["schemas"]["BuilderAiCallOut"][];
+            /** Blocked Reasons */
+            blocked_reasons: string[];
+            /** Bundle Bytes */
+            bundle_bytes: number | null;
+            /** Bundle Sha256 */
+            bundle_sha256: string | null;
+            /**
+             * Created
+             * @default true
+             */
+            created: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error Code */
+            error_code: string | null;
+            /** Files */
+            files: {
+                [key: string]: string;
+            } | null;
+            /** Gap Key */
+            gap_key: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Manifest */
+            manifest: {
+                [key: string]: unknown;
+            } | null;
+            /** Provenance */
+            provenance: {
+                [key: string]: unknown;
+            } | null;
+            /** Registry Lifecycle */
+            registry_lifecycle: string | null;
+            /** Registry Plugin Id */
+            registry_plugin_id: string | null;
+            /** Registry Version */
+            registry_version: string | null;
+            /**
+             * Requirement Id
+             * Format: uuid
+             */
+            requirement_id: string;
+            /** Revision */
+            revision: number;
+            sandbox: components["schemas"]["BuilderSandboxStatusOut"];
+            spec: components["schemas"]["CapabilitySpec"];
+            /** Spec Sha256 */
+            spec_sha256: string;
+            stage: components["schemas"]["PluginStage"];
+            static_report: components["schemas"]["StaticReport"] | null;
+            /** Static Report Verified */
+            static_report_verified: boolean | null;
+        };
+        /** BuilderProposalBrief */
+        BuilderProposalBrief: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            origin: components["schemas"]["ProposalOrigin"];
+            /** Published Version */
+            published_version: number | null;
+            /** Published Workflow Id */
+            published_workflow_id: string | null;
+            /** Revision */
+            revision: number;
+            status: components["schemas"]["ProposalStatus"];
+        };
+        /** BuilderProposalCreateIn */
+        BuilderProposalCreateIn: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "reuse" | "compose" | "ai";
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /** Workflow Id */
+            workflow_id?: string | null;
+            /** Workflow Version */
+            workflow_version?: number | null;
+        };
+        /** BuilderProposalOut */
+        BuilderProposalOut: {
+            /** Ai Calls */
+            ai_calls: components["schemas"]["BuilderAiCallOut"][];
+            /** Approval Request Id */
+            approval_request_id: string | null;
+            /** Approval Status */
+            approval_status: string | null;
+            compile: components["schemas"]["CompileReport"];
+            /**
+             * Created
+             * @default true
+             */
+            created: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Definition */
+            definition: {
+                [key: string]: unknown;
+            };
+            /** Definition Sha256 */
+            definition_sha256: string;
+            /** Edges */
+            edges: {
+                [key: string]: string;
+            }[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nodes */
+            nodes: components["schemas"]["BuilderGraphNodeOut"][];
+            /** Note */
+            note: string | null;
+            origin: components["schemas"]["ProposalOrigin"];
+            /** Parent Id */
+            parent_id: string | null;
+            /** Published Version */
+            published_version: number | null;
+            /** Published Workflow Id */
+            published_workflow_id: string | null;
+            /**
+             * Requirement Id
+             * Format: uuid
+             */
+            requirement_id: string;
+            /** Reused Version */
+            reused_version: number | null;
+            /** Reused Workflow Id */
+            reused_workflow_id: string | null;
+            /** Revision */
+            revision: number;
+            status: components["schemas"]["ProposalStatus"];
+        };
+        /** BuilderProposalRevisionIn */
+        BuilderProposalRevisionIn: {
+            /** Definition */
+            definition?: {
+                [key: string]: unknown;
+            } | null;
+            /** Note */
+            note?: string | null;
+            /** Patch */
+            patch?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** BuilderRequirementIn */
+        BuilderRequirementIn: {
+            /** @default off */
+            ai_mode: components["schemas"]["AiMode"];
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /** Text */
+            text: string;
+        };
+        /** BuilderRequirementOut */
+        BuilderRequirementOut: {
+            ai_mode: components["schemas"]["AiMode"];
+            ai_usage: components["schemas"]["BuilderAiUsageSummaryOut"];
+            /**
+             * Correlation Id
+             * Format: uuid
+             */
+            correlation_id: string;
+            /**
+             * Created
+             * @default true
+             */
+            created: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            outcome: components["schemas"]["Outcome"];
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Plugin Proposals */
+            plugin_proposals: components["schemas"]["BuilderPluginProposalBrief"][];
+            /** Proposals */
+            proposals: components["schemas"]["BuilderProposalBrief"][];
+            /** Requirement Key */
+            requirement_key: string;
+            resolution: components["schemas"]["Resolution"];
+            /** Text */
+            text: string;
+        };
+        /** BuilderRequirementSummaryOut */
+        BuilderRequirementSummaryOut: {
+            ai_mode: components["schemas"]["AiMode"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            outcome: components["schemas"]["Outcome"];
+            /** Requirement Key */
+            requirement_key: string;
+            /** Text */
+            text: string;
+        };
+        /** BuilderSandboxStatusOut */
+        BuilderSandboxStatusOut: {
+            /** Available */
+            available: boolean;
+            /** Reason */
+            reason: string;
+            /**
+             * Required Isolation
+             * @default runsc
+             */
+            required_isolation: string;
+        };
+        /** BuilderSpecIn */
+        BuilderSpecIn: {
+            /** Overrides */
+            overrides?: {
+                [key: string]: unknown;
+            };
+        };
+        /** BuilderStatusOut */
+        BuilderStatusOut: {
+            ai_block: components["schemas"]["AiBlock"] | null;
+            /** Ai Enabled */
+            ai_enabled: boolean;
+            /** Ai Model */
+            ai_model: string | null;
+            /** Budget Spent Usd */
+            budget_spent_usd: string | null;
+            /** Budget Usd */
+            budget_usd: string | null;
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Generated Execution
+             * @default blocked
+             * @constant
+             */
+            generated_execution: "blocked";
+            /** Max Attempts */
+            max_attempts: number;
+            sandbox: components["schemas"]["BuilderSandboxStatusOut"];
+        };
+        /** BuilderSubmitOut */
+        BuilderSubmitOut: {
+            /**
+             * Approval Request Id
+             * Format: uuid
+             */
+            approval_request_id: string;
+            /** Approval Status */
+            approval_status: string;
+            /**
+             * Proposal Id
+             * Format: uuid
+             */
+            proposal_id: string;
+            status: components["schemas"]["ProposalStatus"];
+            /** Workflow Id To Publish */
+            workflow_id_to_publish: string;
+        };
+        /** BuilderUsageOut */
+        BuilderUsageOut: {
+            creation: components["schemas"]["BuilderAiUsageSummaryOut"];
+            execution: components["schemas"]["BuilderAiUsageSummaryOut"];
+            /** Published Workflows */
+            published_workflows: {
+                [key: string]: unknown;
+            }[];
+            /** Runs Counted */
+            runs_counted: number;
+        };
         /** CancelOut */
         CancelOut: {
             /** Cancelled */
@@ -9665,6 +10385,128 @@ export interface components {
             ts: string;
             /** Volume */
             volume: string;
+        };
+        /** CapabilityGap */
+        CapabilityGap: {
+            /** Capability */
+            capability: string;
+            /** Description */
+            description: string;
+            /**
+             * Generation Allowed
+             * @default true
+             */
+            generation_allowed: boolean;
+            /** Input Hint */
+            input_hint?: {
+                [key: string]: unknown;
+            };
+            /** Key */
+            key: string;
+            /** Output Hint */
+            output_hint?: {
+                [key: string]: unknown;
+            };
+            /** Reason */
+            reason: string;
+            /** Refusal */
+            refusal?: string | null;
+            /** Terms */
+            terms?: string[];
+            /** Title */
+            title: string;
+        };
+        /** CapabilityNeed */
+        CapabilityNeed: {
+            /** Capability */
+            capability: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Plugins */
+            plugins?: components["schemas"]["PluginMatch"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "missing" | "blocked";
+            /** Terms */
+            terms: string[];
+        };
+        /**
+         * CapabilitySpec
+         * @description What a missing plugin must do, defined BEFORE any generation (Workstream C, steps 1-8).
+         *
+         *     Built deterministically from a CapabilityGap and the user's edits; AI only writes code
+         *     that satisfies it. Permissions are always empty: generated plugins get no network,
+         *     no filesystem beyond nothing, no secrets, no side effects.
+         */
+        CapabilitySpec: {
+            /** Acceptance Criteria */
+            acceptance_criteria: string[];
+            /** Capabilities */
+            capabilities: string[];
+            /** Category */
+            category: string;
+            /**
+             * Composition Considered
+             * @default
+             */
+            composition_considered: string;
+            /** Config Schema */
+            config_schema?: {
+                [key: string]: unknown;
+            };
+            /** Description */
+            description: string;
+            /** Examples */
+            examples: components["schemas"]["ExampleCase"][];
+            /**
+             * Filesystem
+             * @default none
+             * @constant
+             */
+            filesystem: "none";
+            /** Gap Key */
+            gap_key: string;
+            /** Input Schema */
+            input_schema: {
+                [key: string]: unknown;
+            };
+            limits?: components["schemas"]["LimitsSpec"];
+            /** Name */
+            name: string;
+            /**
+             * Network
+             * @default none
+             * @constant
+             */
+            network: "none";
+            /** Output Schema */
+            output_schema: {
+                [key: string]: unknown;
+            };
+            /** Permissions */
+            permissions?: string[];
+            /** Plugin Id */
+            plugin_id: string;
+            /** Rationale */
+            rationale: string;
+            /** Searched */
+            searched?: string[];
+            /**
+             * Side Effect
+             * @default none
+             * @constant
+             */
+            side_effect: "none";
+            /**
+             * Version
+             * @default 0.1.0
+             */
+            version: string;
         };
         /** CategoryList */
         CategoryList: {
@@ -9898,6 +10740,11 @@ export interface components {
             /** Status */
             status: string;
         };
+        /**
+         * CheckStatus
+         * @enum {string}
+         */
+        CheckStatus: "pass" | "fail" | "blocked";
         /** Claim */
         Claim: {
             /** Worker */
@@ -10072,6 +10919,40 @@ export interface components {
             updated_at?: string | null;
             /** User */
             user?: string | null;
+        };
+        /** CompileProblem */
+        CompileProblem: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Step */
+            step?: string | null;
+        };
+        /** CompileReport */
+        CompileReport: {
+            /** Blocked Steps */
+            blocked_steps?: string[];
+            /** Definition Sha256 */
+            definition_sha256?: string | null;
+            /** Levels */
+            levels?: string[][];
+            /** Ok */
+            ok: boolean;
+            /** Permissions */
+            permissions?: string[];
+            /** Plan Sha256 */
+            plan_sha256?: string | null;
+            /** Plugins */
+            plugins?: string[];
+            /** Problems */
+            problems?: components["schemas"]["CompileProblem"][];
+            /** Python Only */
+            python_only?: boolean | null;
+            /** Side Effects */
+            side_effects?: {
+                [key: string]: string;
+            };
         };
         /** CompleteIn */
         CompleteIn: {
@@ -10889,6 +11770,25 @@ export interface components {
             type: "build.started" | "build.completed" | "build.failed" | "pr.merged" | "deployment.started" | "deployment.completed" | "deployment.failed" | "deployment.rolled_back" | "service.unhealthy" | "service.recovered";
             /** Url */
             url: string | null;
+        };
+        /** ExampleCase */
+        ExampleCase: {
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            };
+            /** Expect */
+            expect?: {
+                [key: string]: unknown;
+            } | null;
+            /** Expect Error */
+            expect_error?: string | null;
+            /** Input */
+            input: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name: string;
         };
         /** ExecutionContractOut */
         ExecutionContractOut: {
@@ -12819,6 +13719,34 @@ export interface components {
              */
             state: "draft" | "validated" | "pending_approval" | "approved" | "active" | "disabled" | "deprecated" | "revoked";
         };
+        /** LimitsSpec */
+        LimitsSpec: {
+            /**
+             * Cpu Seconds
+             * @default 10
+             */
+            cpu_seconds: number;
+            /**
+             * Max Input Bytes
+             * @default 1000000
+             */
+            max_input_bytes: number;
+            /**
+             * Max Output Bytes
+             * @default 1000000
+             */
+            max_output_bytes: number;
+            /**
+             * Memory Mb
+             * @default 128
+             */
+            memory_mb: number;
+            /**
+             * Timeout Seconds
+             * @default 30
+             */
+            timeout_seconds: number;
+        };
         /** LinkCreate */
         LinkCreate: {
             /**
@@ -14269,6 +15197,12 @@ export interface components {
             /** Updated At */
             updated_at: string | null;
         };
+        /**
+         * Outcome
+         * @description What the deterministic resolver concluded (Workstream A).
+         * @enum {string}
+         */
+        Outcome: "reuse_workflow" | "needs_parameters" | "compose" | "ambiguous" | "needs_ai_design" | "capability_gap";
         /** OutputSpec */
         OutputSpec: {
             /**
@@ -14429,6 +15363,17 @@ export interface components {
         Page_BuildOut_: {
             /** Items */
             items: components["schemas"]["BuildOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[BuilderRequirementSummaryOut] */
+        Page_BuilderRequirementSummaryOut_: {
+            /** Items */
+            items: components["schemas"]["BuilderRequirementSummaryOut"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -14933,6 +15878,37 @@ export interface components {
             starting_capital: string;
             /** Unrealized Pnl */
             unrealized_pnl: string;
+        };
+        /** ParamNeed */
+        ParamNeed: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Name */
+            name: string;
+            /** Required */
+            required: boolean;
+            /** Type */
+            type: string;
+        };
+        /** ParamValue */
+        ParamValue: {
+            /** Name */
+            name: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "structured" | "text" | "default";
+            /** Span */
+            span?: [
+                number,
+                number
+            ] | null;
+            /** Value */
+            value?: unknown;
         };
         /** PhotoAttribution */
         PhotoAttribution: {
@@ -15463,6 +16439,38 @@ export interface components {
             /** Versions */
             versions: components["schemas"]["PluginVersionBrief"][];
         };
+        /** PluginMatch */
+        PluginMatch: {
+            /**
+             * Ai Usage
+             * @default none
+             */
+            ai_usage: string;
+            /** Capabilities */
+            capabilities: string[];
+            /** Exact */
+            exact: boolean;
+            /** Execution Mode */
+            execution_mode: string;
+            /** Lifecycle */
+            lifecycle: string;
+            /** Matched */
+            matched: string[];
+            /** Name */
+            name: string;
+            /** Permissions */
+            permissions?: string[];
+            /** Plugin Id */
+            plugin_id: string;
+            /** Ref */
+            ref: string;
+            /** Score */
+            score: number;
+            /** Side Effect */
+            side_effect: string;
+            /** Version */
+            version: string;
+        };
         /** PluginOut */
         PluginOut: {
             /** Author */
@@ -15499,6 +16507,13 @@ export interface components {
             /** Version Count */
             version_count: number;
         };
+        /**
+         * PluginStage
+         * @description Logical stages of a generated capability (Workstream E). Stages after
+         *     `draft_registered` follow the registry lifecycle of the imported draft version.
+         * @enum {string}
+         */
+        PluginStage: "spec_ready" | "generation_failed" | "generated" | "static_failed" | "static_passed" | "draft_registered" | "sandbox_validation_pending" | "sandbox_validation_passed" | "approval_pending" | "approved" | "active" | "rejected" | "superseded" | "disabled" | "deprecated" | "revoked";
         /** PluginUsageOut */
         PluginUsageOut: {
             /** Distinct Runs */
@@ -16092,6 +17107,16 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * ProposalOrigin
+         * @enum {string}
+         */
+        ProposalOrigin: "reuse" | "compose" | "ai" | "edit";
+        /**
+         * ProposalStatus
+         * @enum {string}
+         */
+        ProposalStatus: "invalid" | "valid" | "blocked" | "submitted" | "published" | "rejected" | "invalidated" | "superseded";
         /**
          * ProtectionUpdate
          * @description The body of GitHub's PUT /branches/{branch}/protection, passed through as given.
@@ -17186,6 +18211,36 @@ export interface components {
             pr: components["schemas"]["PullRequestOut"] | null;
             /** Repo */
             repo: string;
+        };
+        /** Resolution */
+        Resolution: {
+            ai: components["schemas"]["AiDecision"];
+            /** Ambiguities */
+            ambiguities?: components["schemas"]["Ambiguity"][];
+            /** Explanation */
+            explanation?: string[];
+            /** Gaps */
+            gaps?: components["schemas"]["CapabilityGap"][];
+            /** Missing Params */
+            missing_params?: components["schemas"]["ParamNeed"][];
+            /** Needs */
+            needs?: components["schemas"]["CapabilityNeed"][];
+            outcome: components["schemas"]["Outcome"];
+            /** Params */
+            params?: components["schemas"]["ParamValue"][];
+            /** Permissions */
+            permissions?: string[];
+            /** Requirement Key */
+            requirement_key: string;
+            /**
+             * Resolver Version
+             * @default 1
+             */
+            resolver_version: string;
+            /** Unmatched Terms */
+            unmatched_terms?: string[];
+            /** Workflows */
+            workflows?: components["schemas"]["WorkflowMatch"][];
         };
         /** RestPolicy */
         RestPolicy: {
@@ -18964,6 +20019,56 @@ export interface components {
             expires_in: number;
             /** Login Url */
             login_url: string;
+        };
+        /** StaticCheck */
+        StaticCheck: {
+            /** Detail */
+            detail?: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name: string;
+            /** Problems */
+            problems?: components["schemas"]["StaticProblem"][];
+            status: components["schemas"]["CheckStatus"];
+        };
+        /** StaticProblem */
+        StaticProblem: {
+            /** Code */
+            code: string;
+            /** Line */
+            line?: number | null;
+            /** Message */
+            message: string;
+            /** Path */
+            path?: string | null;
+        };
+        /** StaticReport */
+        StaticReport: {
+            /** Bundle Sha256 */
+            bundle_sha256: string;
+            /** Checks */
+            checks: components["schemas"]["StaticCheck"][];
+            /** Digest */
+            digest: string;
+            /**
+             * Executable Tests
+             * @default blocked
+             * @enum {string}
+             */
+            executable_tests: "blocked" | "not_required";
+            /**
+             * Executable Tests Reason
+             * @default sandbox_unavailable
+             */
+            executable_tests_reason: string;
+            /** Passed */
+            passed: boolean;
+            /**
+             * Version
+             * @default 1
+             */
+            version: string;
         };
         /** StatsOut */
         StatsOut: {
@@ -21016,6 +22121,36 @@ export interface components {
             version_count: number;
             /** Versions */
             versions: components["schemas"]["WorkflowVersionBrief"][];
+        };
+        /** WorkflowMatch */
+        WorkflowMatch: {
+            /** Inputs */
+            inputs?: components["schemas"]["ParamNeed"][];
+            /** Missing Inputs */
+            missing_inputs?: string[];
+            /** Pattern Id */
+            pattern_id?: string | null;
+            /** Plugins */
+            plugins?: string[];
+            /** Python Only */
+            python_only: boolean;
+            /** Run Inputs */
+            run_inputs?: {
+                [key: string]: unknown;
+            };
+            /** Score */
+            score: number;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "mapping" | "pattern" | "catalogue";
+            /** Workflow Id */
+            workflow_id: string;
         };
         /** WorkflowOut */
         WorkflowOut: {
@@ -29288,6 +30423,711 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+        };
+    };
+    discover_api_v1_builder_capabilities_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderCapabilitySearchOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_plugin_proposal_api_v1_builder_plugin_proposals__plugin_proposal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plugin_proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderPluginProposalOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    generate_api_v1_builder_plugin_proposals__plugin_proposal_id__generate_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                plugin_proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderPluginProposalOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    register_api_v1_builder_plugin_proposals__plugin_proposal_id__register_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                plugin_proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderPluginProposalOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_proposal_api_v1_builder_proposals__proposal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderProposalOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revise_proposal_api_v1_builder_proposals__proposal_id__revisions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuilderProposalRevisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderProposalOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submit_proposal_api_v1_builder_proposals__proposal_id__submit_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderSubmitOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_requirements_api_v1_builder_requirements_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_BuilderRequirementSummaryOut_"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_requirement_api_v1_builder_requirements_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuilderRequirementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderRequirementOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_requirement_api_v1_builder_requirements__requirement_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderRequirementOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_spec_api_v1_builder_requirements__requirement_id__gaps__gap_key__spec_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                requirement_id: string;
+                gap_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuilderSpecIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderPluginProposalOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_proposal_api_v1_builder_requirements__requirement_id__proposals_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuilderProposalCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderProposalOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_status_api_v1_builder_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderStatusOut"];
+                };
+            };
+        };
+    };
+    get_usage_api_v1_builder_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuilderUsageOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

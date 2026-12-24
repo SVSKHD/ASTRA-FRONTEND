@@ -721,6 +721,19 @@
         "title": "AiAnalysisOut",
         "type": "object"
       },
+      "AiBlock": {
+        "description": "Why AI is needed but will not be used. None = not blocked.",
+        "enum": [
+          "request_ai_off",
+          "builder_ai_disabled",
+          "ai_paused",
+          "ai_not_configured",
+          "budget_exhausted",
+          "daily_limit"
+        ],
+        "title": "AiBlock",
+        "type": "string"
+      },
       "AiBreakdownOut": {
         "properties": {
           "cache_read_tokens": {
@@ -996,6 +1009,67 @@
         "title": "AiCallOut",
         "type": "object"
       },
+      "AiDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "blocked_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explanation": {
+            "default": "",
+            "title": "Explanation",
+            "type": "string"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "boolean"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AiReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "needed",
+          "allowed"
+        ],
+        "title": "AiDecision",
+        "type": "object"
+      },
+      "AiMode": {
+        "description": "Per-request choice. `off`: no model call, whatever settings allow.",
+        "enum": [
+          "off",
+          "allowed"
+        ],
+        "title": "AiMode",
+        "type": "string"
+      },
+      "AiReason": {
+        "description": "Why AI would be needed. Empty list = AI is not needed.",
+        "enum": [
+          "no_known_pattern",
+          "ambiguous_requirement",
+          "novel_composition",
+          "missing_capability"
+        ],
+        "title": "AiReason",
+        "type": "string"
+      },
       "AiRuntimeOut": {
         "properties": {
           "configured": {
@@ -1132,6 +1206,38 @@
           "payload"
         ],
         "title": "AlertIn",
+        "type": "object"
+      },
+      "Ambiguity": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "workflow",
+              "capability",
+              "parameter"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "message",
+          "options"
+        ],
+        "title": "Ambiguity",
         "type": "object"
       },
       "AnalyticsOut": {
@@ -3881,6 +3987,1225 @@
         "title": "BuildOut",
         "type": "object"
       },
+      "BuilderAiCallOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "model_actual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Actual"
+          },
+          "model_requested": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Requested"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "plugin_proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plugin Proposal Id"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "result": {
+            "title": "Result",
+            "type": "string"
+          },
+          "retry_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry Count"
+          },
+          "usage_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage Id"
+          },
+          "workflow_proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Proposal Id"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "purpose",
+          "reason",
+          "provider",
+          "model_requested",
+          "model_actual",
+          "attempt",
+          "retry_count",
+          "result",
+          "error_code",
+          "duration_ms",
+          "input_tokens",
+          "output_tokens",
+          "cost_usd",
+          "usage_id",
+          "workflow_proposal_id",
+          "plugin_proposal_id"
+        ],
+        "title": "BuilderAiCallOut",
+        "type": "object"
+      },
+      "BuilderAiUsageSummaryOut": {
+        "properties": {
+          "blocked": {
+            "title": "Blocked",
+            "type": "integer"
+          },
+          "by_purpose": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Purpose",
+            "type": "object"
+          },
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "unknown_cost_calls": {
+            "title": "Unknown Cost Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calls",
+          "blocked",
+          "input_tokens",
+          "output_tokens",
+          "cost_usd",
+          "unknown_cost_calls"
+        ],
+        "title": "BuilderAiUsageSummaryOut",
+        "type": "object"
+      },
+      "BuilderCapabilitySearchOut": {
+        "properties": {
+          "resolution": {
+            "$ref": "#/components/schemas/Resolution"
+          }
+        },
+        "required": [
+          "resolution"
+        ],
+        "title": "BuilderCapabilitySearchOut",
+        "type": "object"
+      },
+      "BuilderGraphNodeOut": {
+        "properties": {
+          "blocked": {
+            "title": "Blocked",
+            "type": "boolean"
+          },
+          "depends_on": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On",
+            "type": "array"
+          },
+          "foreach": {
+            "title": "Foreach",
+            "type": "boolean"
+          },
+          "has_condition": {
+            "title": "Has Condition",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plugin": {
+            "title": "Plugin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "plugin",
+          "level",
+          "depends_on",
+          "has_condition",
+          "foreach",
+          "blocked"
+        ],
+        "title": "BuilderGraphNodeOut",
+        "type": "object"
+      },
+      "BuilderPluginProposalBrief": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "gap_key": {
+            "title": "Gap Key",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plugin_id": {
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/PluginStage"
+          }
+        },
+        "required": [
+          "id",
+          "gap_key",
+          "revision",
+          "plugin_id",
+          "stage",
+          "created_at"
+        ],
+        "title": "BuilderPluginProposalBrief",
+        "type": "object"
+      },
+      "BuilderPluginProposalOut": {
+        "properties": {
+          "ai_calls": {
+            "items": {
+              "$ref": "#/components/schemas/BuilderAiCallOut"
+            },
+            "title": "Ai Calls",
+            "type": "array"
+          },
+          "blocked_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocked Reasons",
+            "type": "array"
+          },
+          "bundle_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Bytes"
+          },
+          "bundle_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Sha256"
+          },
+          "created": {
+            "default": true,
+            "title": "Created",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "files": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files"
+          },
+          "gap_key": {
+            "title": "Gap Key",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "manifest": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance"
+          },
+          "registry_lifecycle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registry Lifecycle"
+          },
+          "registry_plugin_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registry Plugin Id"
+          },
+          "registry_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registry Version"
+          },
+          "requirement_id": {
+            "format": "uuid",
+            "title": "Requirement Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "sandbox": {
+            "$ref": "#/components/schemas/BuilderSandboxStatusOut"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/CapabilitySpec"
+          },
+          "spec_sha256": {
+            "title": "Spec Sha256",
+            "type": "string"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/PluginStage"
+          },
+          "static_report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StaticReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "static_report_verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Static Report Verified"
+          }
+        },
+        "required": [
+          "id",
+          "requirement_id",
+          "gap_key",
+          "revision",
+          "stage",
+          "error_code",
+          "spec",
+          "spec_sha256",
+          "files",
+          "manifest",
+          "bundle_sha256",
+          "bundle_bytes",
+          "provenance",
+          "static_report",
+          "static_report_verified",
+          "registry_plugin_id",
+          "registry_version",
+          "registry_lifecycle",
+          "sandbox",
+          "blocked_reasons",
+          "ai_calls",
+          "created_at"
+        ],
+        "title": "BuilderPluginProposalOut",
+        "type": "object"
+      },
+      "BuilderProposalBrief": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/ProposalOrigin"
+          },
+          "published_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Version"
+          },
+          "published_workflow_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Workflow Id"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "origin",
+          "status",
+          "published_workflow_id",
+          "published_version",
+          "created_at"
+        ],
+        "title": "BuilderProposalBrief",
+        "type": "object"
+      },
+      "BuilderProposalCreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "reuse",
+              "compose",
+              "ai"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "maxProperties": 64,
+            "title": "Params",
+            "type": "object"
+          },
+          "workflow_id": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Id"
+          },
+          "workflow_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Version"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "BuilderProposalCreateIn",
+        "type": "object"
+      },
+      "BuilderProposalOut": {
+        "properties": {
+          "ai_calls": {
+            "items": {
+              "$ref": "#/components/schemas/BuilderAiCallOut"
+            },
+            "title": "Ai Calls",
+            "type": "array"
+          },
+          "approval_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Request Id"
+          },
+          "approval_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Status"
+          },
+          "compile": {
+            "$ref": "#/components/schemas/CompileReport"
+          },
+          "created": {
+            "default": true,
+            "title": "Created",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "definition": {
+            "additionalProperties": true,
+            "title": "Definition",
+            "type": "object"
+          },
+          "definition_sha256": {
+            "title": "Definition Sha256",
+            "type": "string"
+          },
+          "edges": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/BuilderGraphNodeOut"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/ProposalOrigin"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "published_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Version"
+          },
+          "published_workflow_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Workflow Id"
+          },
+          "requirement_id": {
+            "format": "uuid",
+            "title": "Requirement Id",
+            "type": "string"
+          },
+          "reused_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reused Version"
+          },
+          "reused_workflow_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reused Workflow Id"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          }
+        },
+        "required": [
+          "id",
+          "requirement_id",
+          "revision",
+          "parent_id",
+          "origin",
+          "status",
+          "definition",
+          "definition_sha256",
+          "compile",
+          "nodes",
+          "edges",
+          "reused_workflow_id",
+          "reused_version",
+          "approval_request_id",
+          "approval_status",
+          "published_workflow_id",
+          "published_version",
+          "note",
+          "ai_calls",
+          "created_at"
+        ],
+        "title": "BuilderProposalOut",
+        "type": "object"
+      },
+      "BuilderProposalRevisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definition"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "patch": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patch"
+          }
+        },
+        "title": "BuilderProposalRevisionIn",
+        "type": "object"
+      },
+      "BuilderRequirementIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_mode": {
+            "$ref": "#/components/schemas/AiMode",
+            "default": "off"
+          },
+          "params": {
+            "additionalProperties": true,
+            "maxProperties": 64,
+            "title": "Params",
+            "type": "object"
+          },
+          "text": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "BuilderRequirementIn",
+        "type": "object"
+      },
+      "BuilderRequirementOut": {
+        "properties": {
+          "ai_mode": {
+            "$ref": "#/components/schemas/AiMode"
+          },
+          "ai_usage": {
+            "$ref": "#/components/schemas/BuilderAiUsageSummaryOut"
+          },
+          "correlation_id": {
+            "format": "uuid",
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "created": {
+            "default": true,
+            "title": "Created",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "plugin_proposals": {
+            "items": {
+              "$ref": "#/components/schemas/BuilderPluginProposalBrief"
+            },
+            "title": "Plugin Proposals",
+            "type": "array"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/BuilderProposalBrief"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "requirement_key": {
+            "title": "Requirement Key",
+            "type": "string"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/Resolution"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "ai_mode",
+          "outcome",
+          "requirement_key",
+          "created_at",
+          "params",
+          "correlation_id",
+          "resolution",
+          "proposals",
+          "plugin_proposals",
+          "ai_usage"
+        ],
+        "title": "BuilderRequirementOut",
+        "type": "object"
+      },
+      "BuilderRequirementSummaryOut": {
+        "properties": {
+          "ai_mode": {
+            "$ref": "#/components/schemas/AiMode"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "requirement_key": {
+            "title": "Requirement Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "ai_mode",
+          "outcome",
+          "requirement_key",
+          "created_at"
+        ],
+        "title": "BuilderRequirementSummaryOut",
+        "type": "object"
+      },
+      "BuilderSandboxStatusOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "required_isolation": {
+            "default": "runsc",
+            "title": "Required Isolation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "reason"
+        ],
+        "title": "BuilderSandboxStatusOut",
+        "type": "object"
+      },
+      "BuilderSpecIn": {
+        "additionalProperties": false,
+        "properties": {
+          "overrides": {
+            "additionalProperties": true,
+            "maxProperties": 16,
+            "title": "Overrides",
+            "type": "object"
+          }
+        },
+        "title": "BuilderSpecIn",
+        "type": "object"
+      },
+      "BuilderStatusOut": {
+        "properties": {
+          "ai_block": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ai_enabled": {
+            "title": "Ai Enabled",
+            "type": "boolean"
+          },
+          "ai_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Model"
+          },
+          "budget_spent_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Spent Usd"
+          },
+          "budget_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Usd"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "generated_execution": {
+            "const": "blocked",
+            "default": "blocked",
+            "title": "Generated Execution",
+            "type": "string"
+          },
+          "max_attempts": {
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "sandbox": {
+            "$ref": "#/components/schemas/BuilderSandboxStatusOut"
+          }
+        },
+        "required": [
+          "enabled",
+          "ai_enabled",
+          "ai_block",
+          "ai_model",
+          "budget_usd",
+          "budget_spent_usd",
+          "sandbox",
+          "max_attempts"
+        ],
+        "title": "BuilderStatusOut",
+        "type": "object"
+      },
+      "BuilderSubmitOut": {
+        "properties": {
+          "approval_request_id": {
+            "format": "uuid",
+            "title": "Approval Request Id",
+            "type": "string"
+          },
+          "approval_status": {
+            "title": "Approval Status",
+            "type": "string"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          },
+          "workflow_id_to_publish": {
+            "title": "Workflow Id To Publish",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "status",
+          "approval_request_id",
+          "approval_status",
+          "workflow_id_to_publish"
+        ],
+        "title": "BuilderSubmitOut",
+        "type": "object"
+      },
+      "BuilderUsageOut": {
+        "properties": {
+          "creation": {
+            "$ref": "#/components/schemas/BuilderAiUsageSummaryOut"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/BuilderAiUsageSummaryOut"
+          },
+          "published_workflows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Published Workflows",
+            "type": "array"
+          },
+          "runs_counted": {
+            "title": "Runs Counted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "creation",
+          "execution",
+          "published_workflows",
+          "runs_counted"
+        ],
+        "title": "BuilderUsageOut",
+        "type": "object"
+      },
       "CancelOut": {
         "properties": {
           "cancelled": {
@@ -3963,6 +5288,256 @@
           "is_gap"
         ],
         "title": "CandleOut",
+        "type": "object"
+      },
+      "CapabilityGap": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "title": "Capability",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "generation_allowed": {
+            "default": true,
+            "title": "Generation Allowed",
+            "type": "boolean"
+          },
+          "input_hint": {
+            "additionalProperties": true,
+            "title": "Input Hint",
+            "type": "object"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "output_hint": {
+            "additionalProperties": true,
+            "title": "Output Hint",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "capability",
+          "title",
+          "description",
+          "reason"
+        ],
+        "title": "CapabilityGap",
+        "type": "object"
+      },
+      "CapabilityNeed": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "title": "Capability",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "plugins": {
+            "items": {
+              "$ref": "#/components/schemas/PluginMatch"
+            },
+            "title": "Plugins",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "missing",
+              "blocked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "capability",
+          "terms",
+          "status"
+        ],
+        "title": "CapabilityNeed",
+        "type": "object"
+      },
+      "CapabilitySpec": {
+        "additionalProperties": false,
+        "description": "What a missing plugin must do, defined BEFORE any generation (Workstream C, steps 1-8).\n\nBuilt deterministically from a CapabilityGap and the user's edits; AI only writes code\nthat satisfies it. Permissions are always empty: generated plugins get no network,\nno filesystem beyond nothing, no secrets, no side effects.",
+        "properties": {
+          "acceptance_criteria": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Acceptance Criteria",
+            "type": "array"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "composition_considered": {
+            "default": "",
+            "title": "Composition Considered",
+            "type": "string"
+          },
+          "config_schema": {
+            "additionalProperties": true,
+            "title": "Config Schema",
+            "type": "object"
+          },
+          "description": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/ExampleCase"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Examples",
+            "type": "array"
+          },
+          "filesystem": {
+            "const": "none",
+            "default": "none",
+            "title": "Filesystem",
+            "type": "string"
+          },
+          "gap_key": {
+            "title": "Gap Key",
+            "type": "string"
+          },
+          "input_schema": {
+            "additionalProperties": true,
+            "title": "Input Schema",
+            "type": "object"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/LimitsSpec"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "network": {
+            "const": "none",
+            "default": "none",
+            "title": "Network",
+            "type": "string"
+          },
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "Output Schema",
+            "type": "object"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 0,
+            "title": "Permissions",
+            "type": "array"
+          },
+          "plugin_id": {
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "rationale": {
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "searched": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Searched",
+            "type": "array"
+          },
+          "side_effect": {
+            "const": "none",
+            "default": "none",
+            "title": "Side Effect",
+            "type": "string"
+          },
+          "version": {
+            "default": "0.1.0",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gap_key",
+          "plugin_id",
+          "name",
+          "description",
+          "category",
+          "capabilities",
+          "input_schema",
+          "output_schema",
+          "acceptance_criteria",
+          "examples",
+          "rationale"
+        ],
+        "title": "CapabilitySpec",
         "type": "object"
       },
       "CategoryList": {
@@ -4634,6 +6209,15 @@
         "title": "CheckOut",
         "type": "object"
       },
+      "CheckStatus": {
+        "enum": [
+          "pass",
+          "fail",
+          "blocked"
+        ],
+        "title": "CheckStatus",
+        "type": "string"
+      },
       "Claim": {
         "properties": {
           "worker": {
@@ -5207,6 +6791,128 @@
           "id"
         ],
         "title": "CommentOut",
+        "type": "object"
+      },
+      "CompileProblem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "CompileProblem",
+        "type": "object"
+      },
+      "CompileReport": {
+        "additionalProperties": false,
+        "properties": {
+          "blocked_steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocked Steps",
+            "type": "array"
+          },
+          "definition_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definition Sha256"
+          },
+          "levels": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "plan_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Sha256"
+          },
+          "plugins": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Plugins",
+            "type": "array"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/CompileProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "python_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Python Only"
+          },
+          "side_effects": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Side Effects",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "CompileReport",
         "type": "object"
       },
       "CompleteIn": {
@@ -7804,6 +9510,55 @@
           "created_at"
         ],
         "title": "EventOut",
+        "type": "object"
+      },
+      "ExampleCase": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "additionalProperties": true,
+            "title": "Config",
+            "type": "object"
+          },
+          "expect": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expect"
+          },
+          "expect_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expect Error"
+          },
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "name": {
+            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "input"
+        ],
+        "title": "ExampleCase",
         "type": "object"
       },
       "ExecutionContractOut": {
@@ -13856,6 +15611,48 @@
         "title": "LifecycleStateOut",
         "type": "object"
       },
+      "LimitsSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "cpu_seconds": {
+            "default": 10,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Cpu Seconds",
+            "type": "integer"
+          },
+          "max_input_bytes": {
+            "default": 1000000,
+            "maximum": 5000000.0,
+            "minimum": 1024.0,
+            "title": "Max Input Bytes",
+            "type": "integer"
+          },
+          "max_output_bytes": {
+            "default": 1000000,
+            "maximum": 2000000.0,
+            "minimum": 1024.0,
+            "title": "Max Output Bytes",
+            "type": "integer"
+          },
+          "memory_mb": {
+            "default": 128,
+            "maximum": 512.0,
+            "minimum": 32.0,
+            "title": "Memory Mb",
+            "type": "integer"
+          },
+          "timeout_seconds": {
+            "default": 30,
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "LimitsSpec",
+        "type": "object"
+      },
       "LinkCreate": {
         "additionalProperties": false,
         "properties": {
@@ -18369,6 +20166,19 @@
         "title": "OrderOut",
         "type": "object"
       },
+      "Outcome": {
+        "description": "What the deterministic resolver concluded (Workstream A).",
+        "enum": [
+          "reuse_workflow",
+          "needs_parameters",
+          "compose",
+          "ambiguous",
+          "needs_ai_design",
+          "capability_gap"
+        ],
+        "title": "Outcome",
+        "type": "string"
+      },
       "OutputSpec": {
         "additionalProperties": false,
         "properties": {
@@ -18767,6 +20577,37 @@
           "offset"
         ],
         "title": "Page[BuildOut]",
+        "type": "object"
+      },
+      "Page_BuilderRequirementSummaryOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BuilderRequirementSummaryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[BuilderRequirementSummaryOut]",
         "type": "object"
       },
       "Page_CodeTaskOut_": {
@@ -20168,6 +22009,83 @@
           "reconciliation"
         ],
         "title": "PaperSummaryOut",
+        "type": "object"
+      },
+      "ParamNeed": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "required"
+        ],
+        "title": "ParamNeed",
+        "type": "object"
+      },
+      "ParamValue": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "structured",
+              "text",
+              "default"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "span": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Span"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "source"
+        ],
+        "title": "ParamValue",
         "type": "object"
       },
       "PhotoAttribution": {
@@ -22086,6 +24004,90 @@
         "title": "PluginDetailOut",
         "type": "object"
       },
+      "PluginMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_usage": {
+            "default": "none",
+            "title": "Ai Usage",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "exact": {
+            "title": "Exact",
+            "type": "boolean"
+          },
+          "execution_mode": {
+            "title": "Execution Mode",
+            "type": "string"
+          },
+          "lifecycle": {
+            "title": "Lifecycle",
+            "type": "string"
+          },
+          "matched": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "plugin_id": {
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "side_effect": {
+            "title": "Side Effect",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "plugin_id",
+          "version",
+          "name",
+          "capabilities",
+          "matched",
+          "exact",
+          "score",
+          "lifecycle",
+          "execution_mode",
+          "side_effect"
+        ],
+        "title": "PluginMatch",
+        "type": "object"
+      },
       "PluginOut": {
         "properties": {
           "author": {
@@ -22173,6 +24175,29 @@
         ],
         "title": "PluginOut",
         "type": "object"
+      },
+      "PluginStage": {
+        "description": "Logical stages of a generated capability (Workstream E). Stages after\n`draft_registered` follow the registry lifecycle of the imported draft version.",
+        "enum": [
+          "spec_ready",
+          "generation_failed",
+          "generated",
+          "static_failed",
+          "static_passed",
+          "draft_registered",
+          "sandbox_validation_pending",
+          "sandbox_validation_passed",
+          "approval_pending",
+          "approved",
+          "active",
+          "rejected",
+          "superseded",
+          "disabled",
+          "deprecated",
+          "revoked"
+        ],
+        "title": "PluginStage",
+        "type": "string"
       },
       "PluginUsageOut": {
         "properties": {
@@ -24017,6 +26042,30 @@
         ],
         "title": "ProjectRef",
         "type": "object"
+      },
+      "ProposalOrigin": {
+        "enum": [
+          "reuse",
+          "compose",
+          "ai",
+          "edit"
+        ],
+        "title": "ProposalOrigin",
+        "type": "string"
+      },
+      "ProposalStatus": {
+        "enum": [
+          "invalid",
+          "valid",
+          "blocked",
+          "submitted",
+          "published",
+          "rejected",
+          "invalidated",
+          "superseded"
+        ],
+        "title": "ProposalStatus",
+        "type": "string"
       },
       "ProtectionUpdate": {
         "additionalProperties": false,
@@ -27680,6 +29729,96 @@
           "deployed"
         ],
         "title": "RepositoryStatusOut",
+        "type": "object"
+      },
+      "Resolution": {
+        "additionalProperties": false,
+        "properties": {
+          "ai": {
+            "$ref": "#/components/schemas/AiDecision"
+          },
+          "ambiguities": {
+            "items": {
+              "$ref": "#/components/schemas/Ambiguity"
+            },
+            "title": "Ambiguities",
+            "type": "array"
+          },
+          "explanation": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Explanation",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/CapabilityGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "missing_params": {
+            "items": {
+              "$ref": "#/components/schemas/ParamNeed"
+            },
+            "title": "Missing Params",
+            "type": "array"
+          },
+          "needs": {
+            "items": {
+              "$ref": "#/components/schemas/CapabilityNeed"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "params": {
+            "items": {
+              "$ref": "#/components/schemas/ParamValue"
+            },
+            "title": "Params",
+            "type": "array"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "requirement_key": {
+            "title": "Requirement Key",
+            "type": "string"
+          },
+          "resolver_version": {
+            "default": "1",
+            "title": "Resolver Version",
+            "type": "string"
+          },
+          "unmatched_terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmatched Terms",
+            "type": "array"
+          },
+          "workflows": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowMatch"
+            },
+            "title": "Workflows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requirement_key",
+          "outcome",
+          "ai"
+        ],
+        "title": "Resolution",
         "type": "object"
       },
       "RestPolicy": {
@@ -33618,6 +35757,128 @@
           "expires_in"
         ],
         "title": "StartOut",
+        "type": "object"
+      },
+      "StaticCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "additionalProperties": true,
+            "title": "Detail",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/StaticProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "StaticCheck",
+        "type": "object"
+      },
+      "StaticProblem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "StaticProblem",
+        "type": "object"
+      },
+      "StaticReport": {
+        "additionalProperties": false,
+        "properties": {
+          "bundle_sha256": {
+            "title": "Bundle Sha256",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/StaticCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "executable_tests": {
+            "default": "blocked",
+            "enum": [
+              "blocked",
+              "not_required"
+            ],
+            "title": "Executable Tests",
+            "type": "string"
+          },
+          "executable_tests_reason": {
+            "default": "sandbox_unavailable",
+            "title": "Executable Tests Reason",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "version": {
+            "default": "1",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bundle_sha256",
+          "checks",
+          "passed",
+          "digest"
+        ],
+        "title": "StaticReport",
         "type": "object"
       },
       "StatsOut": {
@@ -40194,6 +42455,89 @@
           "versions"
         ],
         "title": "WorkflowDetailOut",
+        "type": "object"
+      },
+      "WorkflowMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/ParamNeed"
+            },
+            "title": "Inputs",
+            "type": "array"
+          },
+          "missing_inputs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Inputs",
+            "type": "array"
+          },
+          "pattern_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pattern Id"
+          },
+          "plugins": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Plugins",
+            "type": "array"
+          },
+          "python_only": {
+            "title": "Python Only",
+            "type": "boolean"
+          },
+          "run_inputs": {
+            "additionalProperties": true,
+            "title": "Run Inputs",
+            "type": "object"
+          },
+          "score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "via": {
+            "enum": [
+              "mapping",
+              "pattern",
+              "catalogue"
+            ],
+            "title": "Via",
+            "type": "string"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_id",
+          "version",
+          "title",
+          "score",
+          "via",
+          "python_only"
+        ],
+        "title": "WorkflowMatch",
         "type": "object"
       },
       "WorkflowOut": {
@@ -60027,6 +62371,972 @@
           "order": 26,
           "roles": [
             "public",
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/capabilities": {
+      "get": {
+        "description": "Deterministic discovery for a text (no persistence, no model call).",
+        "operationId": "discover_api_v1_builder_capabilities_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 4000,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderCapabilitySearchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Discover",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Discover capabilities",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/plugin-proposals/{plugin_proposal_id}": {
+      "get": {
+        "operationId": "get_plugin_proposal_api_v1_builder_plugin_proposals__plugin_proposal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin_proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plugin Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderPluginProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Plugin Proposal",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "detail",
+          "label": "Generated plugin",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/plugin-proposals/{plugin_proposal_id}/generate": {
+      "post": {
+        "description": "AI writes code for the spec (when allowed); the server builds the manifest and runs\nstatic validation. Nothing is imported or executed; executable tests stay blocked.",
+        "operationId": "generate_api_v1_builder_plugin_proposals__plugin_proposal_id__generate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin_proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plugin Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderPluginProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Generate",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "action",
+          "label": "Generate plugin draft",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/plugin-proposals/{plugin_proposal_id}/register": {
+      "post": {
+        "description": "Admins only: import a statically validated package as an untrusted registry draft\n(stage sandbox_validation_pending). Activation stays blocked without sandbox evidence.",
+        "operationId": "register_api_v1_builder_plugin_proposals__plugin_proposal_id__register_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin_proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plugin Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderPluginProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "action",
+          "label": "Register as draft",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/proposals/{proposal_id}": {
+      "get": {
+        "operationId": "get_proposal_api_v1_builder_proposals__proposal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Proposal",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "detail",
+          "label": "Workflow proposal",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/proposals/{proposal_id}/revisions": {
+      "post": {
+        "description": "A user edit becomes a new immutable revision, validated deterministically.",
+        "operationId": "revise_proposal_api_v1_builder_proposals__proposal_id__revisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuilderProposalRevisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Revise Proposal",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Edit proposal",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/proposals/{proposal_id}/submit": {
+      "post": {
+        "description": "File a `builder.workflow` approval bound to the exact definition, plan, pins,\npermissions and side effects. Another admin approves it on /api/v1/approvals.",
+        "operationId": "submit_proposal_api_v1_builder_proposals__proposal_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderSubmitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Submit Proposal",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "approval",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": null,
+          "kind": "action",
+          "label": "Request approval",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/requirements": {
+      "get": {
+        "operationId": "list_requirements_api_v1_builder_requirements_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_BuilderRequirementSummaryOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Requirements",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": [
+            "id",
+            "text",
+            "ai_mode",
+            "outcome",
+            "requirement_key",
+            "created_at"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "list",
+          "label": "Requirement history",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      },
+      "post": {
+        "description": "Resolve a requirement deterministically: reuse, parameters, composition, gaps,\nambiguity, and whether AI would be needed and why. No model call.",
+        "operationId": "create_requirement_api_v1_builder_requirements_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuilderRequirementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderRequirementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Create Requirement",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Describe a requirement",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/requirements/{requirement_id}": {
+      "get": {
+        "operationId": "get_requirement_api_v1_builder_requirements__requirement_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requirement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Requirement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderRequirementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Requirement",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "detail",
+          "label": "Requirement",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/requirements/{requirement_id}/gaps/{gap_key}/spec": {
+      "post": {
+        "description": "The deterministic CapabilitySpec of a gap (schemas, limits, no permissions,\nacceptance criteria, examples, what was searched) before any generation.",
+        "operationId": "create_spec_api_v1_builder_requirements__requirement_id__gaps__gap_key__spec_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requirement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Requirement Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "gap_key",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "title": "Gap Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuilderSpecIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderPluginProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Create Spec",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "form",
+          "label": "Specify missing capability",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/requirements/{requirement_id}/proposals": {
+      "post": {
+        "description": "mode=reuse (an approved workflow, 0 AI), compose (deterministic recipe, 0 AI) or ai\n(only when the resolution needs AI and it is allowed; validated by the compiler).",
+        "operationId": "create_proposal_api_v1_builder_requirements__requirement_id__proposals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requirement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Requirement Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuilderProposalCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Create Proposal",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": "id",
+          "kind": "action",
+          "label": "Propose a workflow",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/status": {
+      "get": {
+        "description": "Flags, whether a builder model call would be made for you now (and why not), budget,\nsandbox availability. Never calls a model.",
+        "operationId": "get_status_api_v1_builder_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Status",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Builder status",
+          "module": "builder",
+          "order": 64,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/builder/usage": {
+      "get": {
+        "description": "One-time creation cost (builder model calls) vs execution cost of the runs of your\nbuilder workflows (0 for Python-only runs).",
+        "operationId": "get_usage_api_v1_builder_usage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderUsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Usage",
+        "tags": [
+          "builder"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "sparkles",
+          "id_field": null,
+          "kind": "detail",
+          "label": "AI usage",
+          "module": "builder",
+          "order": 64,
+          "roles": [
             "user",
             "admin"
           ],
