@@ -64,6 +64,7 @@ function run(c: string, a = '') {
     case '/mail': return act.openMail()
     case '/inbox': return act.openInbox()
     case '/runtime': return act.openRuntime()
+    case '/builder': return act.openBuilder()
     case '/sync': return act.openConnections()
     case '/account': return act.openAccount()
     case '/places': return act.openPlaces()
