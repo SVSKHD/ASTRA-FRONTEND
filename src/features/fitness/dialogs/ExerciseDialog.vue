@@ -15,9 +15,9 @@ import { fmtDuration, fmtWeight, progression, RECORD_LABEL } from '../engine'
 import MuscleMap from '../MuscleMap.vue'
 import FitChart from '../FitChart.vue'
 import type { Equipment } from '../types'
-import { isApproved, movementFor } from '../three/registry'
+import { hasMovement } from '../three/registry'
 
-/** the 3D viewer and three.js load only when a reviewed movement is shown */
+/** the 3D viewer and three.js load only when a movement is shown */
 const Exercise3DViewer = defineAsyncComponent(() => import('../three/Exercise3DViewer.vue'))
 
 const props = defineProps<{ exRef: string }>()
@@ -52,9 +52,9 @@ const recValue = (r: (typeof recs.value)[number]) =>
   r.kind === 'max_weight' ? fmtWeight(r.value, unit.value) + (r.reps ? ` × ${r.reps}` : '') : r.kind === 'max_volume' ? fmtWeight(r.value, unit.value) : r.kind === 'max_duration' ? fmtDuration(r.value) : `${r.value} reps`
 const open = (ref: string) => ui.open('fitExercise', { exRef: ref })
 
-const has3d = computed(() => s.s.fitness3d && isApproved(movementFor(props.exRef), s.s.fitness3dReview))
+const has3d = computed(() => s.s.fitness3d && hasMovement(props.exRef))
 const view = ref<'3d' | 'map'>('3d')
-/** the clip changed since its review, or failed to load: back to the muscle map */
+/** the movement failed to load: back to the muscle map */
 const no3d = ref(false)
 watch(
   () => props.exRef,

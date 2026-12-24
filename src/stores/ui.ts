@@ -24,7 +24,7 @@ export type DialogName =
   // AI workspace (Chat tab)
   | 'aiContext' | 'aiVoice' | 'aiExtract' | 'aiChatDel'
   // fitness
-  | 'fitExercise' | 'fitRoutine' | 'fitProgram' | 'fitSchedule' | 'fitSession' | 'fitBody' | 'fitSettings' | 'fitDeleteAll' | 'fitPick' | 'fitCustom' | 'fit3dReview'
+  | 'fitExercise' | 'fitRoutine' | 'fitProgram' | 'fitSchedule' | 'fitSession' | 'fitBody' | 'fitSettings' | 'fitDeleteAll' | 'fitPick' | 'fitCustom'
   // places & trips (Timeline tab)
   | 'placeAdd' | 'place' | 'trip' | 'tripEdit' | 'tripAddPlaces' | 'placeToTrip' | 'placeCollections' | 'placesSettings' | 'placesDeleteAll' | 'placesConfirm'
   // v4

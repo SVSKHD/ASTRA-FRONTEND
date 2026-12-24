@@ -37,7 +37,8 @@ onMounted(async () => {
 })
 const spent = computed(() => Number(ai.value?.budget.spent_usd ?? 0))
 const limit = computed(() => Number(ai.value?.budget.limit_usd ?? 0))
-const cov3d = computed(() => coverage(fit.items.filter((i) => !i.custom).length, s.s.fitness3dReview))
+const cov3d = ref<{ catalogue: number; withMovement: number; clips: number } | null>(null)
+onMounted(() => coverage(fit.items.filter((i) => !i.custom).map((i) => i.ref.slice(4))).then((c) => (cov3d.value = c), () => {}))
 </script>
 
 <template>
@@ -69,13 +70,12 @@ const cov3d = computed(() => coverage(fit.items.filter((i) => !i.custom).length,
     <section class="flex flex-col gap-3">
       <h3 class="label m-0">3D movements</h3>
       <div class="flex items-center gap-3">
-        <span class="flex-1 text-[.92em]">Show reviewed 3D movements</span>
-        <SwitchToggle :model-value="s.s.fitness3d" label="Show reviewed 3D movements" @update:model-value="(v: boolean) => s.set('fitness3d', v)" />
+        <span class="flex-1 text-[.92em]">Show 3D movements</span>
+        <SwitchToggle :model-value="s.s.fitness3d" label="Show 3D movements" @update:model-value="(v: boolean) => s.set('fitness3d', v)" />
       </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="min-w-0 flex-1 text-[.84em] text-text2">{{ cov3d.reviewed }} of {{ cov3d.catalogue }} exercises reviewed · {{ cov3d.draft }} drafts waiting. The rest show the muscle map.</span>
-        <button class="btn btn-quiet" @click="ui.open('fit3dReview')"><span class="ms text-[18px]">view_in_ar</span>Review drafts</button>
-      </div>
+      <p v-if="cov3d" class="m-0 text-[.84em] text-text2">
+        {{ cov3d.withMovement }} of {{ cov3d.catalogue }} catalogue exercises have a 3D movement ({{ cov3d.clips }} movements; similar exercises share one). The movement each exercise plays is named under the figure. Your own exercises show the muscle map.
+      </p>
     </section>
 
     <section class="flex flex-col gap-3">

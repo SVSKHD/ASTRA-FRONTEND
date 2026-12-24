@@ -82,11 +82,12 @@ Architecture in ARCHITECTURE.md, contract in `docs/fitness-api.md`.
   proprietary media). The body map is our own SVG.
 - **3D movements** (`features/fitness/three/`, docs in `docs/fitness/3d.md`): only our own assets,
   built in Blender by `tools/fitness3d/`. Muscles always come from the exercise's catalogue entry;
-  never show activation intensities. A movement maps only to exercises it shows exactly, and shows in
-  the app only after an approving review of its exact clip hash (Fitness settings → 3D movements).
-  Never claim coverage for an exercise without its own reviewed movement. three.js stays in the lazy
-  `engine` chunk; the viewer renders only while something moves, stops when hidden, frees everything
-  on close and falls back to still frames without WebGL.
+  never show activation intensities. Every catalogue exercise has a movement (`families.py` maps it,
+  the build fails otherwise): a hand-made clip, or a family clip shared by similar exercises. The
+  viewer always names the movement it plays, so a shared one is never passed off as the exercise's
+  own. Held hands and feet stay within 1 cm (`three.test.ts`). three.js stays in the lazy `engine`
+  chunk; the mapping loads with the viewer; the viewer renders only while something moves, stops when
+  hidden, frees everything on close and falls back to still frames without WebGL.
 
 ## Places to Visit & trips (Timeline → Places)
 
