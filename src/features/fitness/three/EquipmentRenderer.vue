@@ -11,8 +11,13 @@ const props = defineProps<{ clip: string }>()
 const v = inject(VIEWER_3D)!
 const models = ref<string[]>([])
 const LABEL: Record<string, string> = {
-  barbell: 'Barbell', dumbbell: 'Dumbbells', bench: 'Flat bench', pullup_bar: 'Pull-up bar', cable_handle: 'Straight bar',
-  cable: '', cable_stack: 'Cable station', step: 'Step block',
+  barbell: 'Barbell', dumbbell: 'Dumbbells', bench: 'Flat bench', pullup_bar: 'Pull-up bar', cable_handle: 'Cable bar',
+  cable: '', cable_stack: 'Cable station', step: 'Step', kettlebell: 'Kettlebell', ez_bar: 'EZ bar', short_bar: 'Bar',
+  trap_bar: 'Trap bar', plate: 'Weight plate', med_ball: 'Medicine ball', exercise_ball: 'Exercise ball', foam_roller: 'Foam roller',
+  band: 'Band', upright_bench: 'Seat with back rest', incline_bench: 'Incline bench', decline_bench: 'Decline bench',
+  preacher: 'Preacher bench', dip_bars: 'Dip bars', box: 'Box', machine: 'Machine', leg_press: 'Leg press', foot_plate: '',
+  bike: 'Exercise bike', treadmill: 'Treadmill', rower: 'Rowing machine', sled: 'Sled', tire: 'Tyre', stone: 'Stone / sandbag',
+  hammer: 'Sledgehammer', mat: 'Mat', rope: 'Climbing rope',
 }
 const caption = computed(() => [...new Set(models.value.map((m) => LABEL[m] ?? m).filter(Boolean))].join(' · '))
 

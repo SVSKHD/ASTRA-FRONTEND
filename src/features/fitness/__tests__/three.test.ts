@@ -3,34 +3,37 @@ import fs from 'node:fs'
 import path from 'node:path'
 import catalogue from '../data/exercises.json'
 import movements from '../three/movements.json'
-import { coverage, isApproved, MOVEMENTS, MUSCLE_REGION, movementFor, reviewMatches, type Manifest } from '../three/registry'
+import { coverage, hasMovement, loadMovement, MUSCLE_REGION, assetUrl, type Manifest } from '../three/registry'
 import { MUSCLES } from '../types'
 
 const root = path.resolve(__dirname, '../../../../public/fitness3d/v1')
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')) as Manifest
-const ids = new Set((catalogue as { items: { id: string }[] }).items.map((i) => i.id))
+const ids = (catalogue as { items: { id: string }[] }).items.map((i) => i.id)
+const reg = movements as unknown as { version: number; assets: string; clips: Record<string, [number, number]>; exercises: Record<string, string> }
 
 describe('3D movement registry', () => {
-  it('maps only real catalogue exercises, each to one clip', () => {
-    const seen = new Set<string>()
-    for (const m of MOVEMENTS)
-      for (const e of m.exercises) {
-        expect(ids.has(e), e).toBe(true)
-        expect(seen.has(e), `${e} mapped twice`).toBe(false)
-        seen.add(e)
-      }
+  it('maps every catalogue exercise, and only catalogue exercises, to a clip', () => {
+    expect(Object.keys(reg.exercises).sort()).toEqual([...ids].sort())
+    for (const clip of Object.values(reg.exercises)) expect(reg.clips[clip], clip).toBeTruthy()
+    // every listed clip is used
+    expect(new Set(Object.values(reg.exercises)).size).toBe(Object.keys(reg.clips).length)
   })
 
-  it('every clip it names was built, with its equipment and a content hash', () => {
-    for (const m of MOVEMENTS) {
-      const c = manifest.clips[m.clip]
-      expect(c, m.clip).toBeTruthy()
-      expect(c.hash, m.clip).toMatch(/^[0-9a-f]{16}$/)
-      expect(fs.existsSync(path.join(root, 'clips', `${m.clip}.glb`))).toBe(true)
-      expect(fs.existsSync(path.join(root, 'stills', `${m.clip}.webp`)), `still for ${m.clip}`).toBe(true)
+  it('every clip it names was built, with its equipment, a still and a content hash', () => {
+    for (const clip of Object.keys(reg.clips)) {
+      const c = manifest.clips[clip]
+      expect(c, clip).toBeTruthy()
+      expect(c.hash, clip).toMatch(/^[0-9a-f]{16}$/)
+      expect(fs.existsSync(path.join(root, 'clips', `${clip}.glb`)), clip).toBe(true)
+      expect(fs.existsSync(path.join(root, 'stills', `${clip}.webp`)), `still for ${clip}`).toBe(true)
       for (const e of c.equipment) expect(fs.existsSync(path.join(root, 'equipment', `${e.model}.glb`)), e.model).toBe(true)
-      expect(c.contact_error_cm ?? 0).toBeLessThan(1) // feet / hands stay planted within a centimetre
+      expect(c.contact_error_cm ?? 0, clip).toBeLessThan(1) // feet / hands stay planted within a centimetre
+      expect(c.title.length, clip).toBeGreaterThan(2) // the viewer names the movement
     }
+  })
+
+  it('the asset folder matches the registry', () => {
+    expect(assetUrl('x')).toContain(reg.assets)
   })
 
   it('the figure has a region for every catalogue muscle, on both sides where paired', () => {
@@ -39,30 +42,18 @@ describe('3D movement registry', () => {
     expect(Object.keys(MUSCLE_REGION).sort()).toEqual([...MUSCLES].sort())
   })
 
-  it('finds the movement for catalogue refs only', () => {
-    expect(movementFor('cat:Barbell_Squat')?.clip).toBe('squat')
-    expect(movementFor('cat:Barbell_Full_Squat')).toBeNull() // deeper squat: not the same movement
-    expect(movementFor('custom:42')).toBeNull()
+  it('finds the movement for catalogue refs only', async () => {
+    expect(hasMovement('cat:Barbell_Squat')).toBe(true)
+    expect(hasMovement('custom:42')).toBe(false)
+    expect((await loadMovement('cat:Barbell_Squat'))?.clip).toBe('squat') // hand-made for this exercise
+    expect((await loadMovement('cat:3_4_Sit-Up'))?.clip).toBe('situp_34')
+    expect(await loadMovement('custom:42')).toBeNull()
+    expect(await loadMovement('cat:Not_In_The_Catalogue')).toBeNull()
   })
 
-  it('shows a clip only after an approving review of the same bytes', () => {
-    const squat = movementFor('cat:Barbell_Squat')
-    const hash = manifest.clips.squat.hash!
-    expect(isApproved(squat, {})).toBe(false)
-    expect(isApproved(squat, { squat: { hash, at: '2026-01-01T00:00:00Z', ok: false, note: 'knees' } })).toBe(false)
-    expect(isApproved(squat, { squat: { hash, at: '2026-01-01T00:00:00Z', ok: true } })).toBe(true)
-    expect(reviewMatches({ hash, at: '', ok: true }, hash)).toBe(true)
-    expect(reviewMatches({ hash: 'old', at: '', ok: true }, hash)).toBe(false) // rebuilt since
-    expect(reviewMatches(undefined, hash)).toBe(false)
-  })
-
-  it('coverage counts reviewed exercises only, never claims the catalogue', () => {
-    const none = coverage(897, {}, manifest)
-    expect(none).toMatchObject({ catalogue: 897, reviewed: 0, clips: movements.movements.length })
-    expect(none.withClip).toBeLessThan(897)
-    const one = coverage(897, { squat: { hash: manifest.clips.squat.hash!, at: '', ok: true } }, manifest)
-    expect(one.reviewed).toBe(1)
-    const stale = coverage(897, { squat: { hash: 'stale', at: '', ok: true } }, manifest)
-    expect(stale.reviewed).toBe(0)
+  it('coverage counts the catalogue against the registry', async () => {
+    const c = await coverage(ids)
+    expect(c).toEqual({ catalogue: ids.length, withMovement: ids.length, clips: Object.keys(reg.clips).length })
+    expect((await coverage([...ids, 'Someone_Elses'])).withMovement).toBe(ids.length)
   })
 })

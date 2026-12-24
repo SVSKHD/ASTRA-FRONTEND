@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 360° interactive 3D view of one exercise: Astra's own rigged figure performing the reviewed
+ * 360° interactive 3D view of one exercise: Astra's own rigged figure performing the
  * movement, with the exercise's catalogue muscles highlighted.
  *
  * - three.js loads only when a viewer mounts (engine.ts is its own chunk).
@@ -10,24 +10,23 @@
  *   unmount.
  * - Without WebGL (or if the GPU context is lost) it shows the movement's still image, rendered
  *   from the same figure, plus the muscle legend.
- * - `review`: shows a draft clip (the review page); otherwise a clip shows only when its
- *   approved review matches the clip's current bytes.
+ * - The legend names the movement the figure performs (a family clip can serve several similar
+ *   exercises); the highlighted muscles are always this exercise's own, from the catalogue.
  */
 import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { useSettings } from '@/stores/settings'
 import { useTheme } from '@/stores/theme'
 import { useUi } from '@/stores/ui'
 import { cssHex, VIEWER_3D, type Viewer3D } from './context'
-import { movementFor, reviewMatches, stillUrl, type ManifestClip } from './registry'
+import { loadManifest, loadMovement, stillUrl, type ManifestClip, type Movement } from './registry'
 import type { ExerciseScene, View } from './engine'
 import ExerciseModel from './ExerciseModel.vue'
 import EquipmentRenderer from './EquipmentRenderer.vue'
 import MuscleHighlighter from './MuscleHighlighter.vue'
 import ExercisePlaybackControls from './ExercisePlaybackControls.vue'
 
-const props = withDefaults(defineProps<{ exRef: string; primary: string[]; secondary: string[]; name?: string; review?: boolean; compact?: boolean; height?: number }>(), {
+const props = withDefaults(defineProps<{ exRef: string; primary: string[]; secondary: string[]; name?: string; compact?: boolean; height?: number }>(), {
   name: 'Exercise',
-  review: false,
   compact: false,
   height: 300,
 })
@@ -36,10 +35,10 @@ const s = useSettings()
 const theme = useTheme()
 const ui = useUi()
 
-const movement = computed(() => movementFor(props.exRef))
+const movement = shallowRef<Movement | null>(null)
 const root = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
-const state = ref<'loading' | 'ready' | 'still' | 'changed' | 'error'>('loading')
+const state = ref<'loading' | 'ready' | 'still' | 'error'>('loading')
 const errorText = ref('')
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const canFullscreen = typeof document !== 'undefined' && !!(document.fullscreenEnabled || (document as Document & { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled)
@@ -60,7 +59,7 @@ const ctx: Viewer3D = {
   view: (v: View) => engine.value?.view(v),
   toggleFullscreen,
   fail: (e: unknown) => {
-    if (state.value === 'still' || state.value === 'changed') return
+    if (state.value === 'still') return
     errorText.value = e instanceof Error ? e.message : String(e)
     state.value = 'error'
     emit('unavailable', 'error')
@@ -90,16 +89,19 @@ function palette() {
 watch(() => [theme.tokens, theme.dark], () => requestAnimationFrame(palette), { deep: true })
 
 function onLoaded(m: ManifestClip) {
-  // outside the review page a clip shows only with an approved review of these exact bytes
-  if (!props.review && movement.value && !reviewMatches(s.s.fitness3dReview?.[movement.value.clip], m.hash)) {
-    state.value = 'changed'
-    emit('unavailable', 'changed')
-    return teardown()
-  }
   state.value = 'ready'
   palette()
   engine.value?.setInset(58) // the floating control bar (48 px + margin)
   emit('ready', m)
+}
+
+let unmounted = false
+/** still frames instead of WebGL: name the movement from the manifest (no engine needed) */
+function showStill() {
+  state.value = 'still'
+  emit('unavailable', 'webgl')
+  const clip = movement.value?.clip
+  if (clip) loadManifest().then((m) => !unmounted && (meta.value = m.clips[clip] ?? null), () => {})
 }
 
 // ------------------------------------------------------------------ lifecycle
@@ -109,27 +111,27 @@ let onScreen = true
 const syncVisible = () => engine.value?.setVisible(onScreen && document.visibilityState === 'visible')
 
 onMounted(async () => {
+  let mod: typeof import('./engine')
+  try {
+    // the mapping and the engine load in parallel, only now
+    const [mv, m] = await Promise.all([loadMovement(props.exRef), import('./engine')])
+    movement.value = mv
+    mod = m
+  } catch (e) {
+    return ctx.fail(e)
+  }
+  if (unmounted) return
   if (!movement.value) {
     state.value = 'error'
     errorText.value = 'No 3D movement for this exercise.'
     return emit('unavailable', 'none')
   }
-  let mod: typeof import('./engine')
-  try {
-    mod = await import('./engine')
-  } catch (e) {
-    return ctx.fail(e)
-  }
-  if (!mod.webglAvailable()) {
-    state.value = 'still'
-    return emit('unavailable', 'webgl')
-  }
+  if (!mod.webglAvailable()) return showStill()
   if (!canvas.value || !root.value) return
   try {
     engine.value = new mod.ExerciseScene(canvas.value, { reducedMotion })
   } catch {
-    state.value = 'still'
-    return emit('unavailable', 'webgl')
+    return showStill()
   }
   const e = engine.value
   e.onFrame = () => {
@@ -151,9 +153,8 @@ onMounted(async () => {
 
 function onContextLost(ev: Event) {
   ev.preventDefault()
-  state.value = 'still'
-  emit('unavailable', 'webgl')
   teardown()
+  showStill()
 }
 
 function teardown() {
@@ -167,6 +168,7 @@ function teardown() {
   engine.value = null
 }
 onBeforeUnmount(() => {
+  unmounted = true
   if (document.fullscreenElement && document.fullscreenElement === root.value) void document.exitFullscreen()
   teardown()
 })
@@ -234,15 +236,14 @@ const label = computed(() => `${props.name}: 3D model of the movement. Drag to r
         />
         <div v-if="state === 'loading'" class="over" aria-live="polite"><span class="spin" aria-hidden="true" />Loading 3D…</div>
         <div v-else-if="state === 'error'" class="over" role="status"><span class="ms text-[22px]">error</span>{{ errorText || 'The 3D view couldn’t load.' }}</div>
-        <div v-else-if="state === 'changed'" class="over" role="status"><span class="ms text-[22px]">pending</span>This movement changed since its review.</div>
         <template v-if="engine">
           <ExerciseModel v-if="movement" :clip="movement.clip" :camera="movement.camera" @loaded="onLoaded" />
         </template>
       </template>
       <ExercisePlaybackControls v-if="state === 'ready'" class="bar" />
-      <span v-if="review && state === 'ready'" class="draft">Draft · review</span>
     </div>
     <div v-if="state === 'ready' || state === 'still'" class="legend">
+      <p v-if="meta" class="mv"><span class="ms text-[15px]" aria-hidden="true">directions_run</span>Movement: {{ meta.title }}</p>
       <MuscleHighlighter v-if="state === 'ready'" :primary="primary" :secondary="secondary" />
       <EquipmentRenderer v-if="state === 'ready' && movement" :clip="movement.clip" />
     </div>
@@ -331,16 +332,13 @@ const label = computed(() => `${props.name}: 3D model of the movement. Drag to r
   font-size: 0.74em;
   text-align: center;
 }
-.draft {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: color-mix(in oklch, var(--warn) 22%, transparent);
-  color: var(--text);
-  font-size: 0.72em;
-  font-weight: 650;
+.mv {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--text2);
+  font-size: 0.78em;
 }
 .legend {
   display: flex;

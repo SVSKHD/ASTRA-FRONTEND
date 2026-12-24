@@ -11,7 +11,8 @@ Angles are degrees. Conventions (the figure stands facing -Y, Z up):
 Helpers turn these into each bone's local rotation and, with planted feet, move the hips so the
 feet stay where they are. Every clip loops: the last key equals the first.
 
-Each clip is a DRAFT until a person has reviewed the technique (see the app's registry).
+The 17 clips here were made for the exercise they map to; families.py adds the family clips and maps
+every catalogue exercise. The viewer names the movement it plays.
 """
 from __future__ import annotations
 
@@ -29,7 +30,8 @@ def _dir(raw: float):
 
 def pose(thigh=0.0, knee=0.0, tilt=0.0, spine=0.0, chest=0.0, arm=0.0, abd=0.0, elbow=0.0, toe=0.0,
          plant=True, head=None, legs=None, arms=None, hips_loc=None, arm_twist=0.0,
-         contacts=None, solve_root=False, ik=None, wrist=0.0):
+         contacts=None, solve_root=False, ik=None, wrist=0.0, bend=0.0, twist=0.0, hip_abd=0.0,
+         floor=None, neck=None, hz=0.0, shrug=0.0):
     """One key pose. `legs`/`arms` override per side: {"L": {...}, "R": {...}}.
 
     contacts: [(bone, "head" | "tail", (x, y, z) | "rest")] points held in place by moving the hips
@@ -40,16 +42,20 @@ def pose(thigh=0.0, knee=0.0, tilt=0.0, spine=0.0, chest=0.0, arm=0.0, abd=0.0, 
     p: dict = {}
     trunk = tilt + spine + chest
     p["hips"] = [("X", tilt)]
-    p["spine"] = [("X", spine)]
-    p["chest"] = [("X", chest)]
+    p["spine"] = [("X", spine)] + ([("Y", bend / 2)] if bend else []) + ([("Z", twist / 2)] if twist else [])
+    p["chest"] = [("X", chest)] + ([("Y", bend / 2)] if bend else []) + ([("Z", twist / 2)] if twist else [])
     p["neck"] = [("X", -trunk * 0.35 if head is None else head)]
     p["head"] = [("X", -trunk * 0.25 if head is None else 0)]
+    if neck:
+        p["neck"] = [("X", neck.get("x", 0) * 0.5 + p["neck"][0][1]), ("Y", neck.get("y", 0) * 0.5)]
+        p["head"] = [("X", neck.get("x", 0) * 0.5 + p["head"][0][1]), ("Y", neck.get("y", 0) * 0.5)]
     hip_dy = hip_dz = 0.0
     for s in ("L", "R"):
-        lg = {"thigh": thigh, "knee": knee, "toe": toe, **((legs or {}).get(s, {}))}
+        lg = {"thigh": thigh, "knee": knee, "toe": toe, "abd": hip_abd, **((legs or {}).get(s, {}))}
         a_t = -lg["thigh"]                # thigh direction in the world (raw X)
         a_s = a_t + lg["knee"]            # shin direction in the world
-        p[f"thigh_{s}"] = [("X", a_t - tilt)]
+        sd = -1 if s == "L" else 1
+        p[f"thigh_{s}"] = [("X", a_t - tilt)] + ([("Y", sd * lg["abd"])] if lg["abd"] else [])
         p[f"shin_{s}"] = [("X", lg["knee"])]
         p[f"foot_{s}"] = [("X", -a_s + lg["toe"])]  # flat on the floor unless the heel is up
         if s == "L" and plant:  # hips follow the left leg (both legs match unless overridden)
@@ -57,13 +63,18 @@ def pose(thigh=0.0, knee=0.0, tilt=0.0, spine=0.0, chest=0.0, arm=0.0, abd=0.0, 
             sy, sz = _dir(a_s)
             hip_dy = -(LS * sy + LT * ty)
             hip_dz = -(LS * (sz + 1) + LT * (tz + 1)) + FOOT * math.sin(math.radians(lg["toe"])) * 0.55
-        ar = {"arm": arm, "abd": abd, "elbow": elbow, "twist": arm_twist, "wrist": wrist, **((arms or {}).get(s, {}))}
+        ar = {"arm": arm, "abd": abd, "elbow": elbow, "twist": arm_twist, "wrist": wrist, "hz": hz, "shrug": shrug, **((arms or {}).get(s, {}))}
         if ar["arm"] == "hang":  # arms straight down to the floor whatever the trunk angle
             ar["arm"] = trunk
+        elif isinstance(ar["arm"], tuple):  # ("hang", degrees): down plus a little forward
+            ar["arm"] = trunk + ar["arm"][1]
         side = -1 if s == "L" else 1
         # twist first: rest arm hangs along Z, so a Z turn is a turn about the arm's own axis
         # (positive = external rotation, the forearm turns outwards)
-        p[f"upperarm_{s}"] = ([("Z", -side * ar["twist"])] if ar["twist"] else []) + [("X", -ar["arm"]), ("Y", side * ar["abd"])]
+        p[f"upperarm_{s}"] = ([("Z", -side * ar["twist"])] if ar["twist"] else []) + [("X", -ar["arm"]), ("Y", side * ar["abd"])] \
+            + ([("Z", -side * ar["hz"])] if ar["hz"] else [])
+        if ar["shrug"]:
+            p[f"clavicle_{s}"] = [("Y", side * ar["shrug"])]
         p[f"forearm_{s}"] = [("X", -ar["elbow"])]
         p[f"hand_{s}"] = [("X", -ar["wrist"])] if ar["wrist"] else []  # + turns the fingers forwards
     p["hips_loc"] = hips_loc if hips_loc is not None else ((0.0, hip_dy, hip_dz) if plant else (0, 0, 0))
@@ -73,8 +84,11 @@ def pose(thigh=0.0, knee=0.0, tilt=0.0, spine=0.0, chest=0.0, arm=0.0, abd=0.0, 
         # both feet stay where they stand: the ankle, or the ball of the foot when the heel is up
         ends = {s: ("tail" if (legs or {}).get(s, {}).get("toe", toe) > 0 else "head") for s in ("L", "R")}
         p["_contacts"] = [(f"foot_{s}", ends[s], "rest") for s in ("L", "R")]
+    p["_toe"] = {s: (legs or {}).get(s, {}).get("toe", toe) for s in ("L", "R")}  # for helpers that pin the feet
     if solve_root:
         p["_solve_root"] = True
+    if floor is not None:
+        p["_floor"] = floor if isinstance(floor, tuple) else (floor, None)
     if ik:
         p["_ik"] = ik
     return p
@@ -206,6 +220,7 @@ CLIPS: dict[str, dict] = {
         ),
         "equipment": DB,
         "target": (0, -0.2, 0.8),
+        "peak": 1.6,  # back knee near the floor
     },
     "pushup": {
         "title": "Push-up",

@@ -21,7 +21,7 @@ import { runFitnessIntent } from '../voiceActions'
 import { speechSupported, startRecognition, type Recognizer } from '@/features/bubbles/speech'
 import MuscleMap from '../MuscleMap.vue'
 import type { SetType, WorkoutSet } from '../types'
-import { isApproved, movementFor } from '../three/registry'
+import { hasMovement } from '../three/registry'
 
 /** loads three.js only when a 3D movement is opened */
 const Exercise3DViewer = defineAsyncComponent(() => import('../three/Exercise3DViewer.vue'))
@@ -129,7 +129,7 @@ const blocks = computed<Block[]>(() => {
 const cursor = computed(() => a.value?.state.cursor ?? 0)
 /** the 3D movement open in the current exercise's card (one at a time; closes when the cursor moves) */
 const open3d = ref<number | null>(null)
-const has3d = (ref: string) => s.s.fitness3d && isApproved(movementFor(ref), s.s.fitness3dReview)
+const has3d = (ref: string) => s.s.fitness3d && hasMovement(ref)
 watch(cursor, () => (open3d.value = null))
 const trained = computed(() => {
   const p = new Set<string>()

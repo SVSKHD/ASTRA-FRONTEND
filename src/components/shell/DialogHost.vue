@@ -66,7 +66,6 @@ const registry: Record<DialogName, Component> = {
   placesConfirm: defineAsyncComponent(() => import('@/features/places/dialogs/ConfirmDialog.vue')),
   fitPick: defineAsyncComponent(() => import('@/features/fitness/dialogs/PickExerciseDialog.vue')),
   fitCustom: defineAsyncComponent(() => import('@/features/fitness/dialogs/CustomExerciseDialog.vue')),
-  fit3dReview: defineAsyncComponent(() => import('@/features/fitness/three/Review3DDialog.vue')),
   acct: defineAsyncComponent(() => import('@/features/v4/AccountDialog.vue')),
   mail: defineAsyncComponent(() => import('@/features/v4/MailDialog.vue')),
   inbox: defineAsyncComponent(() => import('@/features/v4/InboxDialog.vue')),
