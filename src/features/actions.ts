@@ -65,6 +65,8 @@ export interface AppActions {
   newTrip(o?: { placeIds?: string[] }): void
   /** workflow runtime workspace (Phase 3), optionally on one run or workflow */
   openRuntime(o?: { runId?: string; workflowId?: string }): void
+  /** Agent Builder workspace (Phase 4), optionally on one requirement */
+  openBuilder(o?: { requirementId?: string }): void
   // shell
   openSearch(q?: string): void
   openTheme(): void
@@ -111,6 +113,7 @@ function defaults(): AppActions {
     openTrip: () => ui.open('tripEdit', {}),
     newTrip: (init) => ui.open('tripEdit', { placeIds: init?.placeIds ?? [] }),
     openRuntime: (p) => ui.open('runtime', { ...(p?.runId ? { runId: p.runId } : {}), ...(p?.workflowId ? { workflowId: p.workflowId } : {}) }),
+    openBuilder: (p) => ui.open('builder', p?.requirementId ? { requirementId: p.requirementId } : {}),
     openSearch: (q = '') => ui.open('search', { q }),
     openTheme: o('theme'),
     openSettings: (section = null) => ui.open('settings', { section }),
