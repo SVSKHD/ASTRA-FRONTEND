@@ -22,6 +22,9 @@ import BranchTree from '@/features/integrations/BranchTree.vue'
 import SwipeRow from '@/components/ui/SwipeRow.vue'
 import AIActivityBubble, { type BubbleState } from '@/components/ui/AIActivityBubble.vue'
 import ProviderLogo from '@/components/ui/ProviderLogo.vue'
+import ThinkingOrb, { type OrbActivity } from '@/components/ui/ThinkingOrb.vue'
+import ZoomStage from '@/components/ui/ZoomStage.vue'
+import { Gauge, GaugeArc, GaugeTicks, GaugeTrack, GaugeValue, LinearGauge } from '@/components/ui/gauge'
 import MenuSelect from '@/components/ui/MenuSelect.vue'
 import CheckBox from '@/components/ui/CheckBox.vue'
 import SandboxFrame from '@/components/ui/SandboxFrame.vue'
@@ -83,6 +86,9 @@ const KIT_MODELS = [
 const kitPick = ref('')
 const kitChecks2 = reactive({ a: true, b: false })
 const BUBBLE_STATES: BubbleState[] = ['idle', 'listening', 'transcribing', 'understanding', 'thinking', 'searching', 'tools', 'artifact', 'streaming', 'completed', 'failed', 'cancelled']
+const ORB_STATES: OrbActivity[] = ['idle', 'listening', 'understanding', 'processing', 'searching', 'explaining', 'speaking', 'executing', 'evaluating', 'waiting', 'retrying', 'completed', 'error']
+const kitOrb = reactive({ state: 'processing' as OrbActivity, taps: 0 })
+const kitGauge = ref(64)
 const kitBubble = reactive({ provider: 'anthropic', state: 'thinking' as BubbleState, taps: 0 })
 const kitSandbox = sandboxDoc(
   '<button id="b" style="font:inherit;padding:6px 12px">Count: 0</button><p id="p" style="font:13px system-ui;opacity:.7"></p>' +
@@ -178,6 +184,9 @@ const ENTRIES: Entry[] = [
   { id: 'menuselect', title: 'MenuSelect', what: 'Pick one value: the app menu with a check on the current choice, never the browser\u2019s <select>. Options can carry an icon, a group (a heading in the menu) and be disabled with a reason. variant "field" sits in forms (the .field size); variant "chip" sits in headers and toolbars.', file: 'MenuSelect.vue', usage: `<MenuSelect v-model="projectId" label="Project" :options="[{ value: '', label: 'None' }, ...projects.map((p) => ({ value: p.id, label: p.title, icon: 'folder_special' }))]" />\n<MenuSelect v-model="model" variant="chip" label="Model" :options="models">\n  <template #lead><ProviderLogo :provider="p.provider" :size="15" /></template>\n</MenuSelect>` },
   { id: 'checkbox', title: 'CheckBox', what: 'The app\u2019s checkbox (the rounded square of selection mode), never the browser\u2019s. The whole row toggles; put the text in the slot, or pass label when the text is elsewhere.', file: 'CheckBox.vue', usage: `<CheckBox v-model="t.keep" :label="\`Keep task \${t.title}\`" />\n<CheckBox v-model="t.remind" :disabled="!t.date">Reminder on {{ day }}</CheckBox>` },
   { id: 'aibubble', title: 'AIActivityBubble', what: 'What an AI is doing right now, in the provider\u2019s colours (Claude copper, Gemini multicolour, GPT monochrome). States come only from real stream events (sent, tool, text, done, error, stop); it never invents reasoning. Click opens the panel of those events. Fixed size (no layout shift), pauses off screen and in background tabs, still for reduced motion.', file: 'AIActivityBubble.vue', usage: `<AIActivityBubble :provider="p.provider" :state="p.activity" :label="modelName" :elapsed="'3.2 s'" @open="showActivity = true" />\n\n// states: idle listening transcribing understanding thinking searching\n//         tools artifact streaming completed failed cancelled` },
+  { id: 'orb', title: 'ThinkingOrb', what: 'Thinking Orbs (npm thinking-orbs, MIT, Jakub Antalik): a dotted orb drawn on a canvas that shows what an AI activity is doing. Only the package\u2019s framework-free engine is imported (never its React component). Thirteen states mapped onto the library\u2019s nine motions, each tinted from the theme (accent while working, ok when done, warn while retrying, bad on error), with a short crossfade between states. States must come from real events (a request, a recording, a tool call, a code run), never a guess. Click opens the parent\u2019s activity panel. Pauses off screen, in background tabs and with paused (pass it when its screen is hidden); one still frame with reduced motion. Used by Learning.', file: 'ThinkingOrb.vue', usage: `<ThinkingOrb :state="orbState" :size="64" label="Learning activity" @open="ui.open('learnActivity')" />\n<ThinkingOrb state="completed" :size="40" :interactive="false" />\n\n// states: idle listening understanding processing searching explaining speaking\n//         executing evaluating waiting retrying completed error` },
+  { id: 'gauge', title: 'Gauge', what: 'Gauge UI (gauge-ui.dev, MIT, Thordur) for Vue: composable SVG gauge primitives. Gauge UI ships React files through a shadcn registry, which a Vue app cannot install, so its geometry, spring and tween files are used unchanged and the React parts are ported (components/ui/gauge, licence kept). Parts: Gauge (round) or LinearGauge (bar), GaugeTrack, GaugeArc, GaugeTicks, GaugeText, GaugeValue. Values animate with a spring; reduced motion snaps. Theme colours only. Add role="meter" and a label on the wrapper. Feed it measured values only: with no data, show the track and say so, never 0%. The values below are examples on this page only.', file: 'gauge/index.ts', usage: `<div role="meter" aria-label="Coding accuracy" :aria-valuenow="72">\n  <Gauge :value="72" :start-angle="50" :end-angle="310" :radius="80" :padding="14" fit="content" transition>\n    <GaugeTrack :width="14" color="var(--text3)" :opacity="0.22" />\n    <GaugeArc :width="14" color="var(--accent)" />\n    <GaugeValue :font-size="34" :format="(v) => Math.round(v) + '%'" />\n  </Gauge>\n</div>\n<LinearGauge :value="40" :length="300" :padding="10"><GaugeTrack :width="10" /><GaugeArc :width="10" color="var(--accent)" /></LinearGauge>` },
+  { id: 'zoomstage', title: 'ZoomStage', what: 'A stage that zooms and pans: the + / \u2212 / fit buttons, Ctrl or \u2318 with the wheel (or a trackpad pinch) to zoom at the pointer, drag to pan once zoomed, and + / \u2212 / 0 / arrows when it has focus. A plain wheel or swipe keeps scrolling the page, so it never traps it. Transform only, no layout change. Used by the Learning playground for its simulations.', file: 'ZoomStage.vue', usage: `<ZoomStage label="Event loop" class="min-h-[280px]">\n  <EventLoopView :s="step.state" />\n</ZoomStage>` },
   { id: 'providerlogo', title: 'ProviderLogo', what: 'Small original marks for each AI provider (not the vendors\u2019 logos), with an accessible name. Unknown providers get a neutral ring.', file: 'ProviderLogo.vue', usage: `<ProviderLogo provider="anthropic" :size="20" />\n<ProviderLogo provider="google" label="Gemini 2.5 Pro" />` },
   { id: 'sandbox', title: 'SandboxFrame', what: 'Runs generated web content (artifacts) in public/sandbox.html inside sandbox="allow-scripts" without allow-same-origin: an opaque origin with no Astra cookies, storage, credentials or parent page, and a CSP with no network. The document arrives by postMessage. If the server does not serve /sandbox.html with its own headers yet, it says so instead of showing a blank frame.', file: 'SandboxFrame.vue', usage: `<SandboxFrame :doc="sandboxDoc(html, { full: true })" title="Counter app preview" />` },
   { id: 'musclemap', title: 'MuscleMap', what: 'Front and back body outline (Spasta\u2019s own drawing, no photos) that colours the 17 muscle groups: primary in the accent, secondary lighter, or a heat map from counts (sets per muscle). Interactive mode makes each muscle a button (keyboard and screen reader too) and emits pick. Theme colours only; still for reduced motion. Used by the Fitness library, exercise detail, workout and dashboard.', file: 'MuscleMap.vue', usage: `<MuscleMap :primary="['chest']" :secondary="['triceps', 'shoulders']" :size="140" />\n<MuscleMap :counts="{ chest: 9, quadriceps: 6 }" />\n<MuscleMap interactive :selected="muscle" @pick="(m) => (muscle = m)" />` },
@@ -195,14 +204,14 @@ const drag = useSheetDrag({ panel, enabled: () => ui.mobile, expandable: () => t
   <header class="touch-none" v-on="drag.head">…</header>` },
   { id: 'feedback', title: 'Toast · menu', what: 'ui.toast(message, icon, undo?) for results (with Undo for anything destructive); ui.openMenu(event, items) for row and toolbar menus.', usage: `ui.toast('Task deleted', 'delete', () => restore())\nui.openMenu(e, [\n  { icon: 'open_in_full', label: 'Open details', run: open },\n  { sep: true },\n  { icon: 'delete', label: 'Delete', danger: true, run: remove },\n])` },
   { id: 'fields', title: 'Fields', what: 'Text, multi-line, search, date and time inputs. Forms use .field (42px, filled, accent border on focus) with a .label above; textareas add height: auto. Search is the filled pill with an icon. On touch, inputs are 16px so iOS never zooms. Labels are real <label>s.', usage: `<label class="flex flex-col gap-1.5">\n  <span class="label">Title</span>\n  <input v-model="title" class="field" autocomplete="off" />\n</label>\n<textarea v-model="desc" rows="3" class="field !h-auto py-2.5" />\n<label class="flex h-10 items-center gap-2 rounded-xl bg-fill px-3">\n  <span class="ms text-[19px] text-text3">search</span>\n  <input v-model="q" type="search" class="min-w-0 flex-1 border-0 bg-transparent" />\n</label>` },
-  { id: 'keyboard', title: 'Keyboard', what: 'Every row of tabs takes the keyboard (v-roving, interaction/roving.ts): Tab enters the row on the selected item, \u2190 \u2192 (\u2191 \u2193) move and select, Home / End jump to the ends. The main tabs also open with Alt+1\u2026Alt+6 from anywhere (not while a dialog is open). New tab rows add v-roving to their container; SegmentedControl, SegPills and SegTabs already have it.', file: 'roving.ts', usage: `<div v-roving role="tablist" aria-label="View">\n  <button v-for="t in tabs" role="tab" :aria-selected="t.k === sel" @click="sel = t.k">{{ t.l }}</button>\n</div>` },
+  { id: 'keyboard', title: 'Keyboard', what: 'Every row of tabs takes the keyboard (v-roving, interaction/roving.ts): Tab enters the row on the selected item, \u2190 \u2192 (\u2191 \u2193) move and select, Home / End jump to the ends. The main tabs also open with Alt+1\u2026Alt+7 from anywhere (not while a dialog is open). New tab rows add v-roving to their container; SegmentedControl, SegPills and SegTabs already have it.', file: 'roving.ts', usage: `<div v-roving role="tablist" aria-label="View">\n  <button v-for="t in tabs" role="tab" :aria-selected="t.k === sel" @click="sel = t.k">{{ t.l }}</button>\n</div>` },
   { id: 'interaction', title: 'Touch, motion and the browser', what: 'Press feedback, springs and transitions are app-wide (interaction/). The browser never fills app fields (autofill.ts) and copies happen inside the tap (lib/clipboard.ts). See CLAUDE.md.', file: 'autofill.ts', usage: `// press feedback: automatic on buttons, role=tab/switch, .pressable\n// copy a value that is still loading, on iPhone too\ncopyText(fetchValue())\n// a field that may be autofilled (login only)\n<input autocomplete="current-password" />` },
   { id: 'map', title: 'Component map', what: 'Where every shared component, global style class, directive and UI call is used, read from the source when the app is built (component-map.ts), so it is always current. Before building something new, search here: if it exists, reuse it; if a screen still uses a one-off, move it onto the shared piece.', usage: `// in code: import map from 'virtual:component-map'\n// each item: { name, kind, file, uses: [{ file, n }] }` },
 ]
 const GROUP: Record<string, Group> = {
   themes: 'Foundations', tokens: 'Foundations', type: 'Foundations', glass: 'Foundations',
   buttons: 'Forms', fields: 'Forms', menuselect: 'Forms', checkbox: 'Forms', segmented: 'Forms', segpills: 'Forms', switch: 'Forms', tagnew: 'Forms', writing: 'Forms',
-  liquid: 'Components', row: 'Components', checklist: 'Components', branchtree: 'Components', swiperow: 'Components', aibubble: 'Components', providerlogo: 'Components', musclemap: 'Components', fitchart: 'Components', carousel: 'Components', placephoto: 'Components', viewer3d: 'Components', sandbox: 'Components', scroll: 'Components',
+  liquid: 'Components', row: 'Components', checklist: 'Components', branchtree: 'Components', swiperow: 'Components', aibubble: 'Components', orb: 'Components', gauge: 'Components', zoomstage: 'Components', providerlogo: 'Components', musclemap: 'Components', fitchart: 'Components', carousel: 'Components', placephoto: 'Components', viewer3d: 'Components', sandbox: 'Components', scroll: 'Components',
   dialogs: 'Patterns', feedback: 'Patterns', keyboard: 'Patterns', interaction: 'Patterns',
   map: 'Reference',
 }
@@ -210,7 +219,7 @@ const MAPS: Record<string, string[]> = {
   glass: ['.glass', '.glass-strong'], buttons: ['.btn', '.btn-primary', '.btn-quiet', '.btn-danger', '.icon-btn'], fields: ['.field', '.label'],
   menuselect: ['MenuSelect'], checkbox: ['CheckBox'], segmented: ['SegmentedControl'], segpills: ['SegPills', 'SegTabs'], switch: ['SwitchToggle'], tagnew: ['TagCreate'],
   writing: ['v-writing', 'WritingPopover'], liquid: ['LiquidIndicator'], row: ['TodoRow'], checklist: ['ChecklistEditor'], branchtree: ['BranchTree'], swiperow: ['SwipeRow'],
-  aibubble: ['AIActivityBubble'], providerlogo: ['ProviderLogo'], musclemap: ['MuscleMap'], fitchart: ['FitChart'], carousel: ['Carousel'], placephoto: ['PlacePhoto'], viewer3d: ['Exercise3DViewer'], sandbox: ['SandboxFrame'], scroll: ['ScrollArea'], dialogs: ['GlassDialog', 'MiniDialog', 'SheetGrip', 'ui.open (dialogs)'],
+  aibubble: ['AIActivityBubble'], orb: ['ThinkingOrb'], gauge: ['Gauge', 'LinearGauge'], zoomstage: ['ZoomStage'], providerlogo: ['ProviderLogo'], musclemap: ['MuscleMap'], fitchart: ['FitChart'], carousel: ['Carousel'], placephoto: ['PlacePhoto'], viewer3d: ['Exercise3DViewer'], sandbox: ['SandboxFrame'], scroll: ['ScrollArea'], dialogs: ['GlassDialog', 'MiniDialog', 'SheetGrip', 'ui.open (dialogs)'],
   feedback: ['ui.toast', 'ui.openMenu'], keyboard: ['v-roving'], interaction: ['copyText'],
 }
 for (const e of ENTRIES) {
@@ -489,6 +498,44 @@ const back = () => {
               <div class="flex flex-wrap gap-1.5">
                 <button v-for="st in BUBBLE_STATES" :key="st" class="chip" :aria-pressed="kitBubble.state === st" @click="kitBubble.state = st">{{ st }}</button>
               </div>
+            </div>
+            <div v-else-if="e.id === 'orb'" class="flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <ThinkingOrb :state="kitOrb.state" :size="64" label="Demo" @open="kitOrb.taps++" />
+                <ThinkingOrb :state="kitOrb.state" :size="32" :interactive="false" label="Demo, small" />
+                <span class="text-[.85em] text-text3">{{ kitOrb.taps ? `Opened ${kitOrb.taps}×` : 'Tap the orb' }}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button v-for="st in ORB_STATES" :key="st" class="chip" :aria-pressed="kitOrb.state === st" @click="kitOrb.state = st">{{ st }}</button>
+              </div>
+            </div>
+            <div v-else-if="e.id === 'gauge'" class="flex max-w-[560px] flex-col gap-3">
+              <div class="flex flex-wrap items-center gap-6">
+                <div class="w-[140px]" role="meter" aria-label="Example gauge" :aria-valuenow="kitGauge" aria-valuemin="0" aria-valuemax="100">
+                  <Gauge :value="kitGauge" :start-angle="50" :end-angle="310" :radius="80" :padding="14" fit="content" transition>
+                    <GaugeTrack :width="14" color="var(--text3)" :opacity="0.22" />
+                    <GaugeTicks :count="4" :length="5" :width="1.6" :offset="-17" color="var(--text3)" :opacity="0.5" />
+                    <GaugeArc :width="14" color="var(--accent)" />
+                    <GaugeValue :font-size="34" :y="6" color="var(--text)" :format="(v: number) => Math.round(v) + '%'" />
+                  </Gauge>
+                </div>
+                <div class="min-w-[180px] flex-1" role="meter" aria-label="Example bar" :aria-valuenow="kitGauge" aria-valuemin="0" aria-valuemax="100">
+                  <LinearGauge :value="kitGauge" :length="300" :padding="8" transition>
+                    <GaugeTrack :width="10" color="var(--text3)" :opacity="0.22" />
+                    <GaugeArc :width="10" color="var(--accent)" />
+                  </LinearGauge>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button v-for="v in [0, 18, 64, 92, 100]" :key="v" class="chip" :aria-pressed="kitGauge === v" @click="kitGauge = v">{{ v }}%</button>
+              </div>
+            </div>
+            <div v-else-if="e.id === 'zoomstage'" class="max-w-[520px]">
+              <ZoomStage label="Example stage" class="h-[200px] rounded-r2 bg-fill">
+                <div class="grid h-[200px] grid-cols-4 gap-2 p-3">
+                  <div v-for="i in 8" :key="i" class="grid place-items-center rounded-r3 bg-accent-soft text-[.9em]">{{ i }}</div>
+                </div>
+              </ZoomStage>
             </div>
             <div v-else-if="e.id === 'providerlogo'" class="flex flex-wrap items-center gap-4">
               <span v-for="pv in ['anthropic', 'google', 'openai', 'other']" :key="pv" class="flex items-center gap-2 text-[.88em]"><ProviderLogo :provider="pv" :size="24" />{{ pv }}</span>

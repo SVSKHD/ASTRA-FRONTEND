@@ -12,9 +12,9 @@ function fresh(stored?: string | null) {
 describe('primary navigation', () => {
   beforeEach(() => localStorage.clear())
 
-  it('has exactly six tabs in order, Fitness last', () => {
-    expect(TABS.map((t) => t.id)).toEqual(['todo', 'calendar', 'notes', 'timeline', 'chat', 'fitness'])
-    expect(TABS.map((t) => t.l)).toEqual(['Todo', 'Calendar', 'Notes', 'Timeline', 'Chat', 'Fitness'])
+  it('has exactly seven tabs in order, Learning beside Fitness', () => {
+    expect(TABS.map((t) => t.id)).toEqual(['todo', 'calendar', 'notes', 'timeline', 'chat', 'fitness', 'learning'])
+    expect(TABS.map((t) => t.l)).toEqual(['Todo', 'Calendar', 'Notes', 'Timeline', 'Chat', 'Fitness', 'Learning'])
     expect(TABS.some((t) => /gemini/i.test(t.l))).toBe(false)
   })
 
@@ -22,6 +22,7 @@ describe('primary navigation', () => {
     expect(fresh('chat').tab).toBe('chat')
     expect(fresh('timeline').tab).toBe('timeline')
     expect(fresh('fitness').tab).toBe('fitness')
+    expect(fresh('learning').tab).toBe('learning')
   })
 
   it('ignores a stored tab id it does not know', () => {

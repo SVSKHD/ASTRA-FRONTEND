@@ -89,6 +89,29 @@ Architecture in ARCHITECTURE.md, contract in `docs/fitness-api.md`.
   chunk; the mapping loads with the viewer; the viewer renders only while something moves, stops when
   hidden, frees everything on close and falls back to still frames without WebGL.
 
+## Learning tab (Learning Studio)
+
+Contract in `docs/learning-api.md`, status and plan in `docs/learning/TRACKING.md`.
+
+- Every score is computed by Aureon from recorded, checked answers (`evidence`); never from time
+  spent or lessons opened, never estimated, never stored in the browser. No evidence → the gauge
+  says "No evidence yet" (never 0%). The client never sends a skill: the activity decides it.
+- A section appears in the toolbar only once it works end to end; a language is "supported" only
+  with its curriculum, runtime and assessments tested. No placeholder lessons.
+- The Thinking Orb shows only real activity (`activity.ts`: requests, AI calls, voice, runs,
+  checks); its panel says why each ran, whether AI was used and, only when reported, model and
+  tokens. Never invent or display model reasoning. Pass `paused` when its screen is hidden.
+- Thinking Orbs: import only `thinking-orbs/engine` (never the React component). Gauge UI is a
+  Vue port in `components/ui/gauge/` (licence kept); feed it measured values only.
+- AI in Learning is off until the person turns it on; learner code never runs in the API process.
+- Playground simulations are pure traces checked against the real thing (Node for the event loop,
+  `Array.prototype`, the browser's layout); a new simulation needs that check before it is listed.
+  Say what a simulation does not model. 2D first; 3D only where it explains more.
+- The mentor: Exam mode gives no help (and Aureon refuses before any model call); Practice gives one
+  hint at a time, never the full solution. Spoken answers use the device's voices only; a language
+  without a voice is stated, never read by another language's voice. The mic is open only while the
+  orb says Listening (never while the mentor speaks); Stop / Esc interrupts speech and the request.
+
 ## Places to Visit & trips (Timeline → Places)
 
 Architecture in ARCHITECTURE.md, contract in `docs/places-api.md`.
@@ -115,7 +138,7 @@ Architecture in ARCHITECTURE.md, contract in `docs/places-api.md`.
   `component-map.test.ts` fails the build on a browser `<select>`, native checkbox / radio or
   `window.prompt` / `confirm`.
 - **Keyboard:** every row of tabs takes `v-roving` (← → / Home / End, one tab stop); the main tabs
-  open with Alt+1…6.
+  open with Alt+1…7.
 - Panel radius is `rounded-r1` (also `rounded-r2`, `rounded-r3`). Never `rounded-r`: that is
   Tailwind's "right side only, 4px" and squares the right corners.
 - Polish on top of the existing design; don't restyle it. Prototype-only text (hints for the
