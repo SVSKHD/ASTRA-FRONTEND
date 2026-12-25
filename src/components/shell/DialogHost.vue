@@ -56,6 +56,7 @@ const registry: Record<DialogName, Component> = {
   fitDeleteAll: defineAsyncComponent(() => import('@/features/fitness/dialogs/DeleteAllDialog.vue')),
   learnActivity: defineAsyncComponent(() => import('@/features/learning/dialogs/LearnActivityDialog.vue')),
   learnSettings: defineAsyncComponent(() => import('@/features/learning/dialogs/LearnSettingsDialog.vue')),
+  learnCreateCourse: defineAsyncComponent(() => import('@/features/learning/dialogs/LearnCreateCourseDialog.vue')),
   learnDeleteAll: defineAsyncComponent(() => import('@/features/learning/dialogs/LearnDeleteAllDialog.vue')),
   placeAdd: defineAsyncComponent(() => import('@/features/places/dialogs/AddPlaceDialog.vue')),
   place: defineAsyncComponent(() => import('@/features/places/dialogs/PlaceDialog.vue')),

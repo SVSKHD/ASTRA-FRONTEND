@@ -111,6 +111,12 @@ Contract in `docs/learning-api.md`, status and plan in `docs/learning/TRACKING.m
   hint at a time, never the full solution. Spoken answers use the device's voices only; a language
   without a voice is stated, never read by another language's voice. The mic is open only while the
   orb says Listening (never while the mentor speaks); Stop / Esc interrupts speech and the request.
+- Courses (`features/learning/courses/`): the catalogue is a taxonomy, never content. Nothing is
+  studied before the person approves the syllabus and publishes lessons that passed the checks;
+  say what is partial, failed or not runnable. Generated code runs only in the sandbox frame
+  (`courses/runner.ts`), never in the app or on Aureon; non-JavaScript code is a worked example and
+  never graded. Show job steps, provider, model and tokens as Aureon reports them. Keep concept ids
+  stable through edits and revisions.
 
 ## Places to Visit & trips (Timeline → Places)
 

@@ -7,7 +7,8 @@
 import { reactive } from 'vue'
 import { aureon, errorMessage, useMockAdapters } from '@/api/client'
 import { track } from './activity'
-import type { ConceptState, Evidence, Page, Preferences, Progress } from './types'
+import type { ConceptState, Evidence, EvidenceIn, Page, Preferences, Progress } from './types'
+import type { Catalog, Course, CourseJob, CourseLesson, CourseSummary, LearningPath, PlanEdit, RunResult } from './courses/types'
 
 type Res = { data?: unknown; error?: unknown; response: Response }
 type Untyped = {
@@ -66,6 +67,8 @@ export const clientId = (p: string) => `${p}-${(globalThis.crypto?.randomUUID?.(
 export const learningAvailable = () => !useMockAdapters()
 
 const DET = 'Computed by Aureon from your recorded answers (no AI)'
+const STORE = 'Stored on Aureon (no AI)'
+const AI = { ai: true as const }
 
 export const learningApi = {
   progress: () => track('Load your progress', DET, () => call<Progress>(api.GET(`${B}/progress`))),
@@ -79,4 +82,38 @@ export const learningApi = {
   exportAll: () => track('Export learning data', 'A copy of everything Learning stores for you', () => call<unknown>(api.GET(`${B}/export`))),
   deleteAll: () =>
     track('Delete learning data', 'You asked to delete everything', () => call<{ deleted: Record<string, number> }>(api.DELETE(`${B}/data`, { body: { confirm: 'delete my learning data' } }))),
+  addEvidence: (body: EvidenceIn) =>
+    track('Record your answer', 'Checked here, stored on Aureon; mastery is recomputed there (no AI)', () => call<unknown>(api.POST(`${B}/evidence`, { body }))),
+  addCard: (body: { client_id: string; concept: string; kind: string; front: string; back: string; source: 'lesson'; source_ref?: string; on: string }) =>
+    track('Add a Memory Lab card', STORE, () => call<unknown>(api.POST(`${B}/cards`, { body }))),
+}
+
+/** Courses (docs/learning-api.md, "Courses"): AI routes return a job the app follows. */
+export const coursesApi = {
+  catalog: () => track('Load the course catalogue', 'Categories and technologies (no AI)', () => call<Catalog>(api.GET(`${B}/catalog`))),
+  list: (archived = false) => track('Load your courses', STORE, () => call<CourseSummary[]>(api.GET(`${B}/courses`, q({ archived: archived || null })))),
+  get: (id: string) => call<Course>(api.GET(`${B}/courses/${enc(id)}`)),
+  job: (id: string) => call<CourseJob>(api.GET(`${B}/courses/jobs/${enc(id)}`)),
+  jobs: (courseId: string) => call<CourseJob[]>(api.GET(`${B}/courses/jobs`, q({ course_id: courseId }))),
+  plan: (body: { request: string; level?: string | null; client_id: string; voice: boolean }) =>
+    track('Design a syllabus', 'You asked for a new course', () => call<CourseJob>(api.POST(`${B}/courses/plan`, { body })), AI),
+  edit: (id: string, body: PlanEdit) => track('Change the syllabus', 'Your edit, checked on Aureon (no AI)', () => call<Course>(api.PATCH(`${B}/courses/${enc(id)}/plan`, { body }))),
+  approve: (id: string) => track('Approve the syllabus', 'You approved it: the first module is written', () => call<CourseJob>(api.POST(`${B}/courses/${enc(id)}/approve`)), AI),
+  generate: (id: string, body: { module?: string; concepts?: string[] }) =>
+    track('Write lessons', 'You asked for the next lessons', () => call<CourseJob>(api.POST(`${B}/courses/${enc(id)}/generate`, { body })), AI),
+  revise: (id: string, request: string) => track('Revise the syllabus', 'You asked to update the course', () => call<CourseJob>(api.POST(`${B}/courses/${enc(id)}/revise`, { body: { request } })), AI),
+  revision: (id: string, accept: boolean) => track(accept ? 'Accept the revision' : 'Reject the revision', STORE, () => call<Course>(api.POST(`${B}/courses/${enc(id)}/revision`, { body: { accept } }))),
+  publish: (id: string, concepts?: string[]) => track('Publish lessons', 'You approved the validated lessons', () => call<Course>(api.POST(`${B}/courses/${enc(id)}/publish`, { body: concepts ? { concepts } : {} }))),
+  position: (id: string, concept_id: string) => call<unknown>(api.POST(`${B}/courses/${enc(id)}/position`, { body: { concept_id } })),
+  archive: (id: string, archived: boolean) => track(archived ? 'Archive a course' : 'Restore a course', STORE, () => call<Course>(api.POST(`${B}/courses/${enc(id)}/archive`, { body: { archived } }))),
+  remove: (id: string) => track('Delete a course', 'You asked to delete it', () => call<null>(api.DELETE(`${B}/courses/${enc(id)}`))),
+  lesson: (id: string, lid: string) => call<CourseLesson>(api.GET(`${B}/courses/${enc(id)}/lessons/${enc(lid)}`)),
+  checks: (id: string, lid: string, results: Record<string, RunResult>) =>
+    track('Record the sandbox results', 'The lesson’s code ran in the sandbox here; Aureon decides what passed (no AI)', () => call<CourseLesson>(api.POST(`${B}/courses/${enc(id)}/lessons/${enc(lid)}/checks`, { body: { results } }))),
+  more: (id: string, lid: string, ask: string) =>
+    track('Ask for more on a lesson', 'You asked for more explanation or examples', () => call<CourseJob>(api.POST(`${B}/courses/${enc(id)}/lessons/${enc(lid)}/more`, { body: { ask } })), AI),
+  paths: () => call<LearningPath[]>(api.GET(`${B}/paths`)),
+  savePath: (body: { title: string; course_ids: string[] }, id?: string) =>
+    track('Save a learning path', STORE, () => call<LearningPath>(id ? api.PUT(`${B}/paths/${enc(id)}`, { body }) : api.POST(`${B}/paths`, { body }))),
+  removePath: (id: string) => track('Delete a learning path', STORE, () => call<null>(api.DELETE(`${B}/paths/${enc(id)}`))),
 }

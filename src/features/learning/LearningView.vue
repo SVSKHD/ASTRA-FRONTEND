@@ -9,10 +9,11 @@ import { useLearning } from './store'
 import { NEEDS_LEARNING } from './api'
 
 const DashboardPanel = defineAsyncComponent(() => import('./panels/DashboardPanel.vue'))
+const CoursesPanel = defineAsyncComponent(() => import('./panels/CoursesPanel.vue'))
 const HistoryPanel = defineAsyncComponent(() => import('./panels/HistoryPanel.vue'))
 const MentorPanel = defineAsyncComponent(() => import('./panels/MentorPanel.vue'))
 const PlaygroundPanel = defineAsyncComponent(() => import('./panels/PlaygroundPanel.vue'))
-const PANELS = { dashboard: DashboardPanel, playground: PlaygroundPanel, mentor: MentorPanel, history: HistoryPanel }
+const PANELS = { dashboard: DashboardPanel, courses: CoursesPanel, playground: PlaygroundPanel, mentor: MentorPanel, history: HistoryPanel }
 
 const ui = useUi()
 const L = useLearning()

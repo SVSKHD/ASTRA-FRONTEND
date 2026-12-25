@@ -137,3 +137,27 @@ Events: `start {provider, model, reason}` · `text {delta}` · `done {invocation
 call (recorded with `error: "cancelled"`). The answer may contain `[[line:N]]`, `[[lines:N-M]]`,
 `[[part:<id>]]` (ids from `context.parts` only); the app turns them into highlights and does not
 read them aloud.
+
+
+## Courses (catalogue and course builder)
+
+Aureon docs/51-learning.md has the details. All under `/api/v1/learning`, session + CSRF on writes.
+
+| Route | What |
+|---|---|
+| `GET catalog` | `{categories, levels, technologies[{id,name,category,run,docs}], courses{tech:[…]}}` (taxonomy only) |
+| `GET courses?archived=` | your courses with `availability {lessons, published, …, state: full|partial|none}` |
+| `POST courses/plan` `{request, level?, client_id, voice}` | 202 job (AI); same gates as the mentor |
+| `GET courses/jobs?course_id=`, `GET courses/jobs/{id}` | jobs with `steps[{key,label,status,detail,ai?{provider,model,input_tokens,output_tokens}}]`; status `running|needs_approval|done|failed` |
+| `GET courses/{id}` | course + `plan` + `pending_plan` + `review` + `lessons[{status, published, checks, progress?}]` |
+| `PATCH courses/{id}/plan` | `{modules[{key,lessons?}], rename[], remove[], add_lesson, add_module, title, level}` |
+| `POST courses/{id}/approve` · `generate {module|concepts}` · `revise {request}` | 202 job (AI) |
+| `POST courses/{id}/revision {accept}` · `publish {concepts?}` · `position {concept_id}` · `archive {archived}` · `DELETE courses/{id}` | |
+| `GET courses/{id}/lessons/{lid}` | `content {explanation, syntax, example, visual, mistakes, memory, docs, exercises, flashcards}`, `checks`, `extras` |
+| `POST courses/{id}/lessons/{lid}/checks {results{id:{output|error|solution_passed|buggy_failed}}}` | sandbox results; Aureon decides `passed|failed` |
+| `POST courses/{id}/lessons/{lid}/more {ask}` | 202 job (AI) |
+| `GET|POST paths`, `PUT|DELETE paths/{id}` | `{title, course_ids}` |
+
+Evidence for a course exercise: `concept` = the lesson's concept id, `pack_version` = the course
+version, `item_id` = `<course id>:<exercise id>`, `activity` = the exercise kind, `verified_by`
+`tests` (code run against the lesson's tests) or `exact`.

@@ -92,3 +92,21 @@ export const ACTIVITY_LABEL: Record<Activity, string> = {
   fix_bug: 'Fix the bug', code_detective: 'Code detective', incident: 'Production incident',
   challenge: 'Real-world challenge', system_design: 'System design', reverse_engineering: 'Reverse engineering', mock_interview: 'Mock interview',
 }
+
+/** What the app sends for one checked answer (Aureon decides the skill and the credit). */
+export interface EvidenceIn {
+  client_id: string
+  concept: string
+  pack_version: string
+  item_id: string
+  activity: Activity
+  mode: Mode
+  outcome: 'pass' | 'partial' | 'fail'
+  score: number
+  attempt?: number
+  hints_used?: number
+  solution_shown?: boolean
+  verified_by: Exclude<Verifier, 'self'>
+  duration_ms?: number | null
+  detail?: Record<string, unknown>
+}
