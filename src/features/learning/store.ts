@@ -9,9 +9,10 @@ import { useUi } from '@/stores/ui'
 import { learningApi, learningAvailable, learningServer } from './api'
 import type { Evidence, Indicator, IndicatorKey, Preferences, Progress } from './types'
 
-export type LearningSection = 'dashboard' | 'playground' | 'mentor' | 'history'
+export type LearningSection = 'dashboard' | 'courses' | 'playground' | 'mentor' | 'history'
 export const SECTIONS: { k: LearningSection; l: string; i: string }[] = [
   { k: 'dashboard', l: 'Dashboard', i: 'space_dashboard' },
+  { k: 'courses', l: 'Courses', i: 'auto_stories' },
   { k: 'playground', l: 'Playground', i: 'science' },
   { k: 'mentor', l: 'Mentor', i: 'record_voice_over' },
   { k: 'history', l: 'History', i: 'history' },

@@ -20,6 +20,7 @@ Gym"). Only what is implemented **and tested** is marked done. Updated each phas
 | 6 | Real-world challenges, repository-aware exercises, interview modes | Not started |
 | 7 | Notes / Tasks / Timeline / Chat integration | Not started |
 | 8 | Full security, accessibility, performance, regression pass | Phase-1 slice tested; full pass not started |
+| C | Universal course catalogue + AI course builder + curriculum management | **Done** (see “Courses” below); Python execution, shareable profile not done |
 
 Sections listed in the spec and where they stand. The toolbar shows a section **only once it
 works end to end**, so nothing in the app is a placeholder:
@@ -28,15 +29,52 @@ works end to end**, so nothing in the app is a placeholder:
 |---|---|---|
 | Learning dashboard | **Yes** | 10 gauges, languages, recent answers, orb + activity panel |
 | Learning history | **Yes** | every recorded answer with skill, credit and why |
-| Language Library | No | needs the curriculum plugins (P3/P5) |
+| Language Library | **Yes** (Courses) | catalogue of 18 categories / 111 technologies; courses built on request, approved, checked, published |
 | Interactive Playground | **Yes** (Playground) | event loop, array methods, flexbox |
-| Practice Arena | No | P4–P5 |
+| Practice Arena | Partly (in lessons) | each lesson’s Practice and Assessment views; the 15-mode arena is not built |
 | Memory Lab | No (API ready) | P5 |
 | Project Lab | No | P6 |
 | AI Talking Mentor | **Yes** (Mentor) | text and voice, Mentor / Practice / Exam, English and Telugu |
 | Skill Tree | No | P5 (concept states exist; prerequisite graph needs curriculum) |
 | Interview Preparation | No | P6 |
-| Learning Notes and Tasks | No | P7 |
+| Learning Notes and Tasks | Partly | a lesson saves as a note, schedules a review task, adds its flashcards to the Memory Lab (API) |
+
+## Courses — catalogue and course builder
+
+Backend: Aureon `claude/learning-courses` (migration 0053, `app/learning/{catalog,courses}.py`,
+`app/services/learning_courses.py`, `app/api/v1/learning_courses.py`, docs/51). Frontend:
+`features/learning/courses/`, `panels/CoursesPanel.vue`, `dialogs/LearnCreateCourseDialog.vue`.
+
+- **Catalogue** is a taxonomy only (no content). Any technology, listed or not, becomes studiable
+  through a course the person requests: stored on Aureon, so no frontend deployment is needed.
+- **Create course** from Courses (text or voice: Aureon Whisper, shown in the box before sending)
+  or from the Mentor. Job steps with provider, model and tokens are shown as they happen.
+- **Workflow**: syllabus (1 call, checked, retried once) → duplicates / prerequisites / docs
+  (deterministic) → the person edits and approves → lessons written one call each, at most 10 per
+  job, module by module → structural checks on Aureon → JavaScript runs in the sandbox frame
+  (predict-the-output answers replaced by the real output; fix-the-bug tests must fail on the bug
+  and pass on the fix) → validated lessons published on approval → study.
+- **Availability** is stated per course (`full` / `partial` / nothing yet) and per lesson. Code in
+  other languages is shown as worked examples and never graded (“can’t run here yet”).
+- **Curriculum management**: reorder modules and lessons, rename, remove, add lessons and practice
+  modules, change level, ask for a revision (diff to accept or reject; concept ids kept, progress
+  kept), ask for more explanation or examples, learning paths, archive / restore.
+- **Studying**: Learn (explanation, syntax, example with a step trace or labelled parts, mistakes,
+  memory technique, docs, extras), Practice (feedback, show answer counts less), Assessment (exam
+  mode, no mentor, no feedback until submit). Every answer is evidence on Aureon. Resume reopens the
+  last lesson.
+
+Tests: Aureon `test_learning_courses_unit.py` (7), `test_learning_courses_db.py` (5: gates, full
+flow, revision keeps ids, budget, export/delete). App `courses.test.ts` (7: harness, validation).
+Browser (real Aureon + scripted model + fake microphone): request by voice → syllabus → edit →
+approve → lessons → sandbox validation → publish → lesson → mentor session → assessment →
+Memory Lab → reload and continue; 28 checks each on desktop and iPhone, all pass.
+
+Not done: Python (or any non-JS) execution — needs a sandbox plugin on Aureon; a shareable
+profile (no such feature exists yet); validating extra examples; Timeline beyond a dated review
+task; the sandbox results are reported by the person’s own browser (they only decide what that
+person’s own course offers); a synchronous endless loop can freeze browsers that keep sandboxed
+frames in-process until the 6 s limit removes the frame.
 
 ## Phase 3 — Visualization engine
 
@@ -195,7 +233,7 @@ Aureon /api/v1/learning ── services/learning.py ── learning/mastery.py, 
 Contract: `docs/learning-api.md`. `/api/v1/learning`: `GET progress`, `GET concepts`,
 `GET concepts/{concept}`, `POST evidence`, `GET evidence`, `GET|PUT preferences`,
 `GET|POST cards`, `PATCH|DELETE cards/{id}`, `POST cards/{id}/review`, `GET export`,
-`DELETE data`.
+`DELETE data`. Courses: `GET catalog`, `GET|POST courses…`, `GET courses/jobs/{id}`, `GET|POST|PUT|DELETE paths` (see the contract).
 
 ## Language support matrix
 
@@ -204,8 +242,9 @@ tests.
 
 | Language / technology | Curriculum pack | Runtime | Status |
 |---|---|---|---|
-| HTML, CSS, JavaScript, TypeScript, React, Vue | — | browser (planned: Worker / SandboxFrame) | Not supported yet |
-| Python | — | Aureon sandbox (stdlib CPython 3.12, exists) | Not supported yet |
+| JavaScript | courses built on request | sandbox frame (`courses/runner.ts`) | **Runs and grades** in courses |
+| HTML, CSS, TypeScript, React, Vue | courses built on request | none yet | Worked examples, checked questions |
+| Python | courses built on request | Aureon sandbox runs only signed plugins: needs a sandbox plugin | Worked examples, checked questions |
 | Node.js, SQL, Rust, Java, C, C++, C#, Go | — | none in Aureon yet | Not supported |
 | Git, Linux, Docker, Jenkins, Networking, System design, Electronics/Arduino, AI engineering | — | simulation only (planned) | Not supported |
 

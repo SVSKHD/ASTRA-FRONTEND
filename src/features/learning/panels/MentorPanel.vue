@@ -92,6 +92,11 @@ function micKey(e: KeyboardEvent) {
   if (M.phase === 'recording') void M.listenEnd()
   else void M.listenStart()
 }
+/** a course from what was asked here: the draft, else the last question (the person edits it first) */
+function makeCourse() {
+  const last = [...M.turns].reverse().find((t) => t.role === 'user')?.text ?? ''
+  ui.open('learnCreateCourse', { text: draft.value.trim() || last || (M.ctx.concept ? `Teach me ${M.ctx.concept.split('.').join(' ')}` : '') })
+}
 function toggleConversation(on: boolean) {
   if (on) M.continuousStart()
   else M.continuousStop()
@@ -173,6 +178,7 @@ const setMode = (v: MentorMode) => {
           <span class="truncate text-[.8em] text-text2" aria-live="polite">{{ M.phase === 'recording' && M.continuous ? 'Listening — pause to send' : WORD[M.orb] ?? M.orb }}</span>
         </div>
         <button class="chip lg:hidden" :aria-expanded="showCtx" @click="showCtx = !showCtx"><span class="ms text-[16px]">tune</span>Context{{ ctxCount ? ` · ${ctxCount}` : '' }}</button>
+        <button class="icon-btn" aria-label="Create a course" data-tip="Create a course from this conversation" data-mentor-course @click="makeCourse"><span class="ms text-[19px]">auto_stories</span></button>
         <button v-if="M.turns.length" class="icon-btn" aria-label="Clear the conversation" data-tip="Clear" @click="M.clear()"><span class="ms text-[19px]">delete_sweep</span></button>
       </header>
 
