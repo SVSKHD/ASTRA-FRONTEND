@@ -11,4 +11,5 @@ export const tabHeader = reactive<Record<Exclude<TabId, 'todo'>, { sub: string; 
   timeline: { sub: 'Timeline', title: 'Activity' },
   chat: { sub: 'Chat', title: 'Chat' },
   fitness: { sub: 'Fitness', title: 'Today' },
+  learning: { sub: 'Learning', title: 'Dashboard' },
 })
