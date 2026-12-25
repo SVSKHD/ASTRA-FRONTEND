@@ -24,6 +24,8 @@ export type DialogName =
   // AI workspace (Chat tab)
   | 'aiContext' | 'aiVoice' | 'aiExtract' | 'aiChatDel'
   // fitness
+  // learning
+  | 'learnActivity' | 'learnSettings' | 'learnDeleteAll'
   | 'fitExercise' | 'fitRoutine' | 'fitProgram' | 'fitSchedule' | 'fitSession' | 'fitBody' | 'fitSettings' | 'fitDeleteAll' | 'fitPick' | 'fitCustom'
   // places & trips (Timeline tab)
   | 'placeAdd' | 'place' | 'trip' | 'tripEdit' | 'tripAddPlaces' | 'placeToTrip' | 'placeCollections' | 'placesSettings' | 'placesDeleteAll' | 'placesConfirm'
@@ -34,7 +36,7 @@ export type DialogName =
   // agent builder (Phase 4)
   | 'builder'
 
-export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat' | 'fitness'
+export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat' | 'fitness' | 'learning'
 export const TABS: { id: TabId; i: string; l: string }[] = [
   { id: 'todo', i: 'checklist', l: 'Todo' },
   { id: 'calendar', i: 'calendar_month', l: 'Calendar' },
@@ -42,6 +44,7 @@ export const TABS: { id: TabId; i: string; l: string }[] = [
   { id: 'timeline', i: 'timeline', l: 'Timeline' },
   { id: 'chat', i: 'forum', l: 'Chat' },
   { id: 'fitness', i: 'fitness_center', l: 'Fitness' },
+  { id: 'learning', i: 'school', l: 'Learning' },
 ]
 
 /** A tab id this build knows (stored ids from older or newer builds are not trusted). */

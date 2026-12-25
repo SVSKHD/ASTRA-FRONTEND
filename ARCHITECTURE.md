@@ -210,6 +210,25 @@ Sixth main tab (Alt+6), `features/fitness/`. Contract: `docs/fitness-api.md`; de
   every catalogue exercise to a clip: 17 hand-made, the rest family clips shared by similar
   exercises; the legend names the movement played. Without WebGL: still frames.
 
+## Learning tab (Learning Studio)
+
+- `features/learning/`: `LearningView` + `LearningToolbar` (lazy chunk), `panels/` (Dashboard,
+  History), `dialogs/` (activity, settings, delete), `store.ts`, `api.ts` (Aureon
+  `/api/v1/learning`, "needs the update" on an older server), `activity.ts` (the log the orb reads).
+- Aureon computes everything from `learning.evidence` (`app/learning/mastery.py`, pure): per-concept
+  skills (understanding, recall, application, debugging, problem solving, retention), levels up to
+  mastered (needs two different applied problems and a recall ≥ 3 days later) and the ten dashboard
+  indicators. Memory Lab cards reschedule with `app/learning/srs.py` (configurable intervals, adaptive ease).
+- Shared UI: `components/ui/ThinkingOrb.vue` (Thinking Orbs engine, 13 states, theme tints,
+  crossfade, pauses hidden, still with reduced motion) and `components/ui/gauge/` (Gauge UI port).
+- Playground (`viz/`): pure simulations build traces of full snapshots; `player.ts` only moves an
+  index; `ZoomStage` zooms and pans; `CodePane` keeps the running line in sync; parts are buttons
+  that explain themselves and hand off to the Mentor. Each simulation is tested against the real
+  engine (Node, `Array.prototype`, the browser's layout).
+- Mentor (`mentor.ts`, `speech.ts`, `MentorPanel`): SSE from Aureon `/learning/mentor`, Whisper
+  for questions, the device's speech synthesis for answers; sections stay alive (KeepAlive).
+- Contract `docs/learning-api.md`; plan, audit and test record `docs/learning/TRACKING.md`.
+
 ## Places to Visit & trips (Timeline tab)
 
 Third Timeline section (`features/timeline` → `features/places/`), lazy-loaded the first time it

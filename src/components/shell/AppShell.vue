@@ -49,6 +49,9 @@ const loadFitnessView = () => import('@/features/fitness/FitnessView.vue')
 const loadFitnessToolbar = () => import('@/features/fitness/FitnessToolbar.vue')
 const FitnessView = defineAsyncComponent(loadFitnessView)
 const FitnessToolbar = defineAsyncComponent(loadFitnessToolbar)
+// Learning too: nothing of it loads until the tab is opened (or prewarmed while idle)
+const LearningView = defineAsyncComponent(() => import('@/features/learning/LearningView.vue'))
+const LearningToolbar = defineAsyncComponent(() => import('@/features/learning/LearningToolbar.vue'))
 const prefetchChat = () => void Promise.all([loadChatView(), loadChatToolbar()]).catch(() => {})
 if (typeof requestIdleCallback === 'function') requestIdleCallback(prefetchChat, { timeout: 4000 })
 else setTimeout(prefetchChat, 2500)
@@ -75,6 +78,7 @@ const VIEWS: Record<string, [Component, Component]> = {
   timeline: [TimelineView, TimelineToolbar],
   chat: [ChatView, ChatToolbar],
   fitness: [FitnessView, FitnessToolbar],
+  learning: [LearningView, LearningToolbar],
 }
 /** screens mount on first visit and then stay mounted */
 const seen = reactive(new Set<string>([ui.tab]))
