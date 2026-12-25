@@ -38,14 +38,14 @@ ok_count, blocked_count, estimated_bytes, estimated_disk: "ssd"|"hdd"|null, affe
 needs_password: true}`. `estimated_bytes` = space freed on `estimated_disk` (0 when a trash stays on the same disk).
 
 ## POST /plans/{plan_id}/execute   body `{password, confirm: true}`
-202 → Operation. 403 `reauth_failed`, 404 `plan_not_found` (expired, used, or another admin's), 409 `nothing_to_do`,
+202 → Operation. 403 `reauth_failed`, 404 `plan_not_found` (a wrong password does not use up the plan; expired, used, or another admin's), 409 `nothing_to_do`,
 503 `agent_unavailable`. A plan runs once and never includes blocked items.
 
-## GET /operations?limit, GET /operations/{id}
+## GET /operations?limit → `{items: [Operation]}` (newest first), GET /operations/{id} → Operation
 Operation `{id, action, state: "queued"|"running"|"done"|"partial"|"failed", requested_by, created_at, finished_at|null,
 estimated_bytes, actual_bytes|null, items: [{id, name, path, state: "queued"|"done"|"skipped"|"failed", message|null}]}`
 
 ## GET /trash
-`{items: [{id, name, original_path, bytes, deleted_at, expires_at, expired, deleted_by}], total_bytes, retention_days}`
+`{items: [{id, name, disk, original_path, bytes, deleted_at, expires_at, expired, deleted_by}], total_bytes, retention_days}`
 
-## PUT /config   body Config (warn 50-98, critical > warn and ≤ 99, retention 1-365) → Config
+## PUT /config (no password: it deletes nothing)   body Config (warn 50-98, critical > warn and ≤ 99, retention 1-365) → Config
