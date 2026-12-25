@@ -41,7 +41,7 @@ works end to end**, so nothing in the app is a placeholder:
 
 ## Courses — catalogue and course builder
 
-Backend: Aureon `claude/learning-courses` (migration 0052, `app/learning/{catalog,courses}.py`,
+Backend: Aureon `claude/learning-courses` (migration 0053, `app/learning/{catalog,courses}.py`,
 `app/services/learning_courses.py`, `app/api/v1/learning_courses.py`, docs/51). Frontend:
 `features/learning/courses/`, `panels/CoursesPanel.vue`, `dialogs/LearnCreateCourseDialog.vue`.
 
