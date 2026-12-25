@@ -7,6 +7,7 @@
  */
 import { useUi, type DialogName } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
+import { useStorageRoute } from '@/features/storage/route'
 import type { ISODate } from '@/types'
 
 export interface NewTaskInit {
@@ -67,6 +68,8 @@ export interface AppActions {
   openRuntime(o?: { runId?: string; workflowId?: string }): void
   /** Agent Builder workspace (Phase 4), optionally on one requirement */
   openBuilder(o?: { requirementId?: string }): void
+  /** Storage Manager (/storage, admins only) */
+  openStorage(): void
   // shell
   openSearch(q?: string): void
   openTheme(): void
@@ -114,6 +117,7 @@ function defaults(): AppActions {
     newTrip: (init) => ui.open('tripEdit', { placeIds: init?.placeIds ?? [] }),
     openRuntime: (p) => ui.open('runtime', { ...(p?.runId ? { runId: p.runId } : {}), ...(p?.workflowId ? { workflowId: p.workflowId } : {}) }),
     openBuilder: (p) => ui.open('builder', p?.requirementId ? { requirementId: p.requirementId } : {}),
+    openStorage: () => useStorageRoute().enter(),
     openSearch: (q = '') => ui.open('search', { q }),
     openTheme: o('theme'),
     openSettings: (section = null) => ui.open('settings', { section }),

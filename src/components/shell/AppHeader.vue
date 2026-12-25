@@ -5,6 +5,7 @@ import { useUi } from '@/stores/ui'
 import { useTheme } from '@/stores/theme'
 import { useSettings } from '@/stores/settings'
 import { useWorkspace } from '@/stores/workspace'
+import { useAuth } from '@/stores/auth'
 import { useMail } from '@/stores/mail'
 import { useConnection } from '@/stores/connection'
 import { useBubbles } from '@/features/bubbles/store'
@@ -20,6 +21,7 @@ const ui = useUi()
 const theme = useTheme()
 const settings = useSettings()
 const ws = useWorkspace()
+const auth = useAuth()
 const mail = useMail()
 const conn = useConnection()
 const bubbles = useBubbles()
@@ -80,16 +82,17 @@ const all = computed<Record<string, HdrBtn>>(() => {
     inbox: { i: 'inbox', l: 'Approval inbox', run: () => act.openInbox() },
     runtime: { i: 'device_hub', l: 'Workflow runtime', run: () => act.openRuntime() },
     builder: { i: 'construction', l: 'Agent Builder', run: () => act.openBuilder() },
+    storage: { i: 'hard_drive', l: 'Storage', run: () => act.openStorage() },
     account: { i: 'account_circle', l: 'Account', run: () => act.openAccount() },
   }
 })
-const ORDER = ['bubbles', 'rem', 'search', 'agents', 'mail', 'sync', 'inbox', 'runtime', 'builder', 'github', 'keys', 'trade', 'roll', 'theme', 'settings', 'account']
+const ORDER = ['bubbles', 'rem', 'search', 'agents', 'mail', 'sync', 'inbox', 'runtime', 'builder', 'storage', 'github', 'keys', 'trade', 'roll', 'theme', 'settings', 'account']
 const visible = computed(() => (ui.mobile ? ['bubbles', 'rem', 'account'] : ['bubbles', 'rem', 'search', 'agents', 'mail', 'sync', 'account']))
 function more(e: MouseEvent) {
   const A = all.value
   ui.openMenu(
     e,
-    ORDER.filter((k) => !visible.value.includes(k)).map((k) => ({ icon: A[k].i, label: A[k].l, run: () => A[k].run(e) })),
+    ORDER.filter((k) => !visible.value.includes(k) && (k !== 'storage' || auth.isAdmin)).map((k) => ({ icon: A[k].i, label: A[k].l, run: () => A[k].run(e) })),
   )
 }
 function titleClick() {

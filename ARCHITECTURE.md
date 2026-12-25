@@ -109,6 +109,20 @@ Provider keys stay on Aureon; the browser only sees which providers and models A
 - **Tasks and notes.** `ExtractReview.vue`: suggestions from Aureon are an editable review; a day
   is required (never invented), saving twice is a no-op (local idempotency keys).
 
+## Storage Manager (`/storage`, admins only)
+
+`features/storage/`: a full page like `/uikit`, also in the header's More menu for admins. It sits
+over the workspace (`route.ts` follows browser history), so tabs and drafts stay mounted. Contract
+in `docs/storage-api.md`, service in `services/storage.ts`; mock mode has no storage data.
+
+- **One gate for changes.** Every action goes through `st.request()` → `StorageActionDialog`: plan
+  (changes nothing) → impact, blocked items, warnings → password → execute once → poll to the end.
+- **Unknown is unknown.** A null size reads "unknown", sorts last and is never counted as 0.
+- **Protected items** show a lock and the server's reason and can't be picked. In a duplicate group
+  the last copy can't be picked.
+- **Previews** load from Aureon; text is fetched as text and rendered as text.
+- A 404 on the routes shows "Needs a server update".
+
 ## Writing assistant
 
 `features/writing-assistant/`: one engine (`engine.ts`, Pinia) for every editor that opts in with
