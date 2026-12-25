@@ -35,6 +35,8 @@ export type DialogName =
   | 'runtime' | 'rtConfirm'
   // agent builder (Phase 4)
   | 'builder'
+  // storage manager (/storage)
+  | 'storageAction' | 'storageItem'
 
 export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat' | 'fitness' | 'learning'
 export const TABS: { id: TabId; i: string; l: string }[] = [

@@ -12,6 +12,7 @@ import { defineAsyncComponent } from 'vue'
 import { paneMotion } from '@/interaction/transitions'
 import { bindDialogHistory } from '@/interaction/history'
 import { useUi } from '@/stores/ui'
+import { useStorageRoute } from '@/features/storage/route'
 import { useTheme } from '@/stores/theme'
 import { useAuth } from '@/stores/auth'
 import { useLegacyImport } from '@/stores/legacyImport'
@@ -65,6 +66,10 @@ const kitPath = (globalThis.location?.pathname || '').replace(/\/+$/, '')
 if (kitPath === '/ui') history.replaceState(history.state, '', '/uikit' + location.search + location.hash)
 const uiKit = kitPath === '/ui' || kitPath === '/uikit'
 const UiKitPage = defineAsyncComponent(() => import('@/features/uikit/UiKitPage.vue'))
+/** /storage: the Storage Manager (admin), over the workspace so tabs and drafts stay as they were */
+const storage = useStorageRoute()
+const storageOpen = computed(() => storage.open.value && !uiKit)
+const StoragePage = defineAsyncComponent(() => import('@/features/storage/StoragePage.vue'))
 const theme = useTheme()
 const auth = useAuth()
 // brings the dev01 workspace over once per account (production only)
@@ -100,6 +105,8 @@ const toolbar = paneMotion({ distance: 14, duration: 380 })
 watch(
   () => ui.tab,
   async (to, from) => {
+    // Alt+1…7 on the storage page goes to that tab
+    storage.leave()
     seen.add(to)
     await nextTick()
     const dir = ui.tabDir
@@ -218,7 +225,8 @@ onBeforeUnmount(() => {
           v-else
           class="relative z-[1] mx-auto flex h-full flex-col transition-[max-width] duration-300"
           :class="calFull ? 'max-w-none' : 'max-w-[1240px]'"
-          :style="{ padding: pad, visibility: auth.hideShell ? 'hidden' : 'visible', animation: shellAnim }"
+          :inert="storageOpen || undefined"
+          :style="{ padding: pad, visibility: auth.hideShell || storageOpen ? 'hidden' : 'visible', animation: shellAnim }"
         >
           <AppHeader v-show="!calFull" />
           <!-- every visited screen stays mounted: state, scroll and drafts survive tab switches -->
@@ -257,6 +265,10 @@ onBeforeUnmount(() => {
             <div v-show="ui.tab !== 'chat'" class="contents"><CommandBar /></div>
             <TabBar />
           </div>
+        </div>
+
+        <div v-if="storageOpen && !auth.hideShell" class="absolute inset-0 z-[1]" :style="{ padding: pad }">
+          <StoragePage />
         </div>
 
         <DialogHost />

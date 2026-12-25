@@ -79,6 +79,8 @@ const registry: Record<DialogName, Component> = {
   runtime: defineAsyncComponent(() => import('@/features/runtime/RuntimeDialog.vue')),
   rtConfirm: defineAsyncComponent(() => import('@/features/runtime/RuntimeConfirmDialog.vue')),
   builder: defineAsyncComponent(() => import('@/features/builder/BuilderDialog.vue')),
+  storageAction: defineAsyncComponent(() => import('@/features/storage/dialogs/StorageActionDialog.vue')),
+  storageItem: defineAsyncComponent(() => import('@/features/storage/dialogs/StorageItemDialog.vue')),
   project: defineAsyncComponent(() => import('@/features/projects/ProjectDialog.vue')),
   projPick: defineAsyncComponent(() => import('@/features/projects/ProjectPickDialog.vue')),
 }
