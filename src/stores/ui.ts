@@ -33,6 +33,8 @@ export type DialogName =
   | 'acct' | 'mail' | 'inbox' | 'sync' | 'orch' | 'syncLog'
   // workflow runtime (Phase 3)
   | 'runtime' | 'rtConfirm'
+  // agent builder (Phase 4)
+  | 'builder'
 
 export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat' | 'fitness' | 'learning'
 export const TABS: { id: TabId; i: string; l: string }[] = [

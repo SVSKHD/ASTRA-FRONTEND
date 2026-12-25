@@ -156,16 +156,19 @@ onMounted(() => {
   setTimeout(prewarm, 1500)
   // deep links, once signed in: /?view=sync-log opens Sync activity;
   try {
-    // /?view=runtime[&run=<id>] opens the workflow runtime workspace (on that run)
+    // /?view=runtime[&run=<id>] opens the workflow runtime workspace (on that run);
+    // /?view=builder[&requirement=<id>] opens the Agent Builder (on that requirement)
     const q = new URLSearchParams(location.search)
     const view = q.get('view')
-    if (view === 'sync-log' || view === 'runtime') {
+    if (view === 'sync-log' || view === 'runtime' || view === 'builder') {
       const run = q.get('run')
+      const requirement = q.get('requirement')
       const stop = watch(
         () => auth.signedIn,
         (on) => {
           if (!on) return
           if (view === 'sync-log') ui.open('syncLog')
+          else if (view === 'builder') ui.open('builder', requirement ? { requirementId: requirement } : {})
           else ui.open('runtime', run ? { runId: run } : {})
           stop()
         },
