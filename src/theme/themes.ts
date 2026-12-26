@@ -47,6 +47,9 @@ export const BASE = { a: 0.55, b: 0.7, l: '255,255,255', lm: 0.14, blur: 28, r: 
 /** Category hues used by the timeline and command palette. */
 export const CATEGORY_HUE = { projects: 320, tasks: 255, notes: 75, calendar: 150, reminders: 25, agents: 295, github: 200, ai: 230, keys: 60, places: 175 } as const
 
+/** Career timeline tracks on /profile (each also has its own icon and label, never colour alone). */
+export const TRACK_HUE = { work: 250, business: 35, project: 320, research: 195, education: 155, certification: 120, skill: 285, achievement: 75, personal: 0 } as const
+
 export const BUBBLE_TINT: BubbleTint = { mid: '#d4e3ff', low: '#e0d4fb', rim: ['#ffb8de', '#a9d2ff', '#cbb6ff'], glow: '#a9c4ff' }
 
 export const THEMES: Record<string, ThemePreset> = {
