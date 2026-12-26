@@ -34,6 +34,21 @@ describe('observatory store', () => {
     expect(an.mock.calls[1][0]).toEqual({})
     expect(calls.mock.calls[1][0]).toEqual({ limit: 20, offset: 0 })
   })
+  it('Resources reads the storage status once with the analytics; refresh reads it again', async () => {
+    vi.spyOn(observatoryService, 'analytics').mockResolvedValue(unmeasuredAnalytics())
+    const ready = { enabled: true, available: true, code: 'ok', message: 'available', root: null, free_bytes: null, total_bytes: null, max_object_bytes: 1, quota_bytes_per_agent: 1, retention_days: 90, usage: [] }
+    const st = vi.spyOn(observatoryService, 'storage').mockResolvedValue(ready)
+    const obs = useObservatory()
+    await obs.loadSection('reuse')
+    expect(st).not.toHaveBeenCalled()
+    await obs.loadSection('resources')
+    await obs.loadSection('resources')
+    expect(st).toHaveBeenCalledTimes(1)
+    expect(obs.storage.status).toBe('ready')
+    obs.section = 'resources'
+    await obs.refresh()
+    expect(st).toHaveBeenCalledTimes(2)
+  })
   it('null from the service is "not connected", never empty', async () => {
     vi.spyOn(observatoryService, 'failures').mockResolvedValue(null)
     const obs = useObservatory()

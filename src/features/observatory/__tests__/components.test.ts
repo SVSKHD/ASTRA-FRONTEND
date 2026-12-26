@@ -68,7 +68,43 @@ describe('unknown is never 0', () => {
     expect(w.find('[data-field="cpu"]').text()).toBe('unknown (3 executions not measured)')
     expect(w.find('[data-field="memory"]').text()).toBe('unknown (3 executions not measured)')
     expect(w.find('[data-field="queue"]').text()).toBe('unknown · unknown (3 executions not measured)')
-    expect(w.find('[data-test="storage-note"]').text()).toMatch(/storage workstream/)
+    // storage not read yet: nothing is shown as a number
+    expect(w.find('[data-field="store-free"]').exists()).toBe(false)
+  })
+  it('Resources: storage free space unknown for a non-admin, usage against quota, failed verification flagged', () => {
+    const obs = useObservatory()
+    obs.analytics = { status: 'ready', data: unmeasuredAnalytics() }
+    obs.storage = {
+      status: 'ready',
+      data: {
+        enabled: true, available: true, code: 'ok', message: 'available', root: null, free_bytes: null, total_bytes: null,
+        max_object_bytes: 512 * 1024 ** 2, quota_bytes_per_agent: 5 * 1024 ** 3, retention_days: 90,
+        usage: [{ agent_id: 'agent.notes', stored_objects: 2, stored_bytes: 1024 ** 3, writing_objects: 1, reserved_bytes: 1024 ** 3, quota_bytes: 4 * 1024 ** 3, verify_failed: 1 }],
+      },
+    }
+    const w = mount(ResourcesPane)
+    expect(w.find('[data-field="store-state"]').text()).toBe('Available')
+    expect(w.find('[data-field="store-free"]').text()).toBe('unknown')
+    const row = w.find('[data-agent="agent.notes"]')
+    expect(row.find('[data-field="used"]').text()).toMatch(/^2(\.0)? GiB of 4(\.0)? GiB$/)
+    expect(row.find('[role="meter"]').attributes('aria-valuenow')).toBe('50')
+    expect(row.find('[data-field="verify-failed"]').text()).toBe('1 failed checksum verification')
+    expect(row.text()).toMatch(/1 being written/)
+  })
+  it('Resources: an unavailable store says why, with no usage invented', () => {
+    const obs = useObservatory()
+    obs.analytics = { status: 'ready', data: unmeasuredAnalytics() }
+    obs.storage = {
+      status: 'ready',
+      data: {
+        enabled: false, available: false, code: 'disabled', message: 'unavailable', root: null, free_bytes: null, total_bytes: null,
+        max_object_bytes: 1, quota_bytes_per_agent: 1, retention_days: 90, usage: [],
+      },
+    }
+    const w = mount(ResourcesPane)
+    expect(w.find('[data-field="store-state"]').text()).toBe('Switched off on this Aureon')
+    expect(w.find('[data-test="store-usage-none"]').exists()).toBe(true)
+    expect(w.find('[data-test="store-usage"]').exists()).toBe(false)
   })
   it('Resources: no runtime block at all says so, never zeros', () => {
     const obs = useObservatory()

@@ -47377,6 +47377,136 @@
         ],
         "title": "TradeOut",
         "type": "object"
+      },
+      "StoreStatusOut": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "root": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root"
+          },
+          "free_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Free Bytes"
+          },
+          "total_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Bytes"
+          },
+          "max_object_bytes": {
+            "type": "integer",
+            "title": "Max Object Bytes"
+          },
+          "quota_bytes_per_agent": {
+            "type": "integer",
+            "title": "Quota Bytes Per Agent"
+          },
+          "retention_days": {
+            "type": "integer",
+            "title": "Retention Days"
+          },
+          "usage": {
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageOut"
+            },
+            "type": "array",
+            "title": "Usage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "available",
+          "code",
+          "message",
+          "root",
+          "free_bytes",
+          "total_bytes",
+          "max_object_bytes",
+          "quota_bytes_per_agent",
+          "retention_days",
+          "usage"
+        ],
+        "title": "StoreStatusOut"
+      },
+      "AgentUsageOut": {
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "title": "Agent Id"
+          },
+          "stored_objects": {
+            "type": "integer",
+            "title": "Stored Objects"
+          },
+          "stored_bytes": {
+            "type": "integer",
+            "title": "Stored Bytes"
+          },
+          "writing_objects": {
+            "type": "integer",
+            "title": "Writing Objects"
+          },
+          "reserved_bytes": {
+            "type": "integer",
+            "title": "Reserved Bytes"
+          },
+          "quota_bytes": {
+            "type": "integer",
+            "title": "Quota Bytes"
+          },
+          "verify_failed": {
+            "type": "integer",
+            "title": "Verify Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agent_id",
+          "stored_objects",
+          "stored_bytes",
+          "writing_objects",
+          "reserved_bytes",
+          "quota_bytes",
+          "verify_failed"
+        ],
+        "title": "AgentUsageOut"
       }
     }
   },
@@ -87467,6 +87597,44 @@
             "admin"
           ],
           "title_field": "title"
+        }
+      }
+    },
+    "/api/v1/artifact-store/status": {
+      "get": {
+        "tags": [
+          "artifact-store"
+        ],
+        "summary": "Get Status",
+        "description": "Whether the store can be used, free space on the HDD, and usage per agent against its\nquota (a user sees only their own objects).",
+        "operationId": "get_status_api_v1_artifact_store_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreStatusOut"
+                }
+              }
+            }
+          }
+        },
+        "x-ui": {
+          "module": "artifact_store",
+          "label": "Get status",
+          "kind": "detail",
+          "group": "platform",
+          "icon": "hard-drive",
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "order": 65,
+          "id_field": null,
+          "title_field": null,
+          "columns": null,
+          "danger": "none"
         }
       }
     }

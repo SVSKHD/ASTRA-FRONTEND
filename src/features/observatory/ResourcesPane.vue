@@ -2,7 +2,8 @@
 /**
  * Runtime resources for the period (analytics.runtime and the duration percentiles). Values the
  * runtime did not measure say so, with how many executions were not measured. Artifact storage
- * metrics are not part of this API: they arrive with the storage workstream.
+ * is the HDD store's status now (/api/v1/artifact-store/status): free space is shown to admins
+ * only (null = unknown), usage per agent is the caller's own unless they are an admin.
  */
 import { computed } from 'vue'
 import { fmtBytes, fmtInt, fmtMs } from '@/features/runtime/format'
@@ -13,6 +14,18 @@ const obs = useObservatory()
 const a = computed(() => (obs.analytics.status === 'ready' ? obs.analytics.data : null))
 const rs = computed(() => a.value?.runtime ?? null)
 const unmeasured = (n: number) => (n > 0 ? ` (${fmtInt(n)} ${n === 1 ? 'execution' : 'executions'} not measured)` : '')
+const st = computed(() => (obs.storage.status === 'ready' ? obs.storage.data : null))
+const STORE_CODES: Record<string, string> = {
+  ok: 'Available',
+  disabled: 'Switched off on this Aureon',
+  marker_missing: 'The HDD is not mounted',
+  outside_data_root: 'Misconfigured: not on the data disk',
+  root_missing: 'The store folder does not exist yet',
+  other_filesystem: 'Misconfigured: not on the HDD',
+  low_space: 'Too little free space to accept writes',
+}
+const storeState = (code: string) => STORE_CODES[code] ?? code
+const pct = (used: number, quota: number) => (quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0)
 const entries = (o: Record<string, unknown> | undefined) =>
   Object.entries(o ?? {})
     .filter((e): e is [string, number] => typeof e[1] === 'number')
@@ -48,8 +61,41 @@ const entries = (o: Record<string, unknown> | undefined) =>
         </template>
       </template>
     </ObsState>
-    <p class="m-0 flex items-start gap-2 text-[.78em] text-text2" data-test="storage-note">
-      <span class="ms text-[17px]" aria-hidden="true">info</span>Artifact storage metrics arrive with the storage workstream; they are not measured here yet.
-    </p>
+    <section class="flex flex-col gap-2" data-test="storage">
+      <span class="label">Artifact storage (HDD)</span>
+      <ObsState :state="obs.storage" what="artifact storage" empty="No storage status." @retry="obs.loadStorage">
+        <template v-if="st">
+          <div class="grid gap-2 sm:grid-cols-3">
+            <div class="flex flex-col gap-0.5 rounded-r2 bg-fill px-3 py-2.5">
+              <span class="label">State</span>
+              <span class="font-[620]" :class="st.available ? '' : 'text-warn'" data-field="store-state">{{ storeState(st.code) }}</span>
+            </div>
+            <div class="flex flex-col gap-0.5 rounded-r2 bg-fill px-3 py-2.5">
+              <span class="label">Free on the HDD</span>
+              <span class="font-[620]" data-field="store-free">{{ fmtBytes(st.free_bytes) }}<template v-if="st.total_bytes != null"> of {{ fmtBytes(st.total_bytes) }}</template></span>
+            </div>
+            <div class="flex flex-col gap-0.5 rounded-r2 bg-fill px-3 py-2.5">
+              <span class="label">Limits</span>
+              <span class="text-[.84em]" data-field="store-limits">{{ fmtBytes(st.quota_bytes_per_agent) }} per agent · {{ fmtBytes(st.max_object_bytes) }} per object · kept {{ fmtInt(st.retention_days) }} days</span>
+            </div>
+          </div>
+          <p v-if="!st.usage.length" class="m-0 rounded-r2 bg-fill px-3 py-2.5 text-[.84em] text-text2" data-test="store-usage-none">No agent has stored artifacts.</p>
+          <div v-else class="flex flex-col overflow-hidden rounded-r2 bg-fill text-[.82em]" data-test="store-usage">
+            <div v-for="u in st.usage" :key="u.agent_id" class="flex flex-col gap-1 border-b border-sep px-3 py-2 last:border-b-0" :data-agent="u.agent_id">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="flex-1 truncate font-[560]">{{ u.agent_id }}</span>
+                <span data-field="used">{{ fmtBytes(u.stored_bytes + u.reserved_bytes) }} of {{ fmtBytes(u.quota_bytes) }}</span>
+              </div>
+              <div class="h-1.5 overflow-hidden rounded-full bg-sep" role="meter" :aria-label="'Quota used by ' + u.agent_id" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="pct(u.stored_bytes + u.reserved_bytes, u.quota_bytes)">
+                <div class="h-full bg-accent" :style="{ width: pct(u.stored_bytes + u.reserved_bytes, u.quota_bytes) + '%' }" />
+              </div>
+              <span class="text-text2">
+                {{ fmtInt(u.stored_objects) }} stored<template v-if="u.writing_objects"> · {{ fmtInt(u.writing_objects) }} being written</template><template v-if="u.verify_failed"> · <span class="text-warn" data-field="verify-failed">{{ fmtInt(u.verify_failed) }} failed checksum verification</span></template>
+              </span>
+            </div>
+          </div>
+        </template>
+      </ObsState>
+    </section>
   </div>
 </template>

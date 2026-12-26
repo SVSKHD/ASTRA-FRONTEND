@@ -40,6 +40,8 @@ export type AiRecommendation = Schemas['AiRecommendationOut']
 export type RecommendationRule = AiRecommendation['rule']
 export type AiPolicy = Schemas['AiPolicyOut']
 export type AiPolicyIn = Schemas['AiPolicyIn']
+export type StorageStatus = Schemas['StoreStatusOut']
+export type StorageAgentUsage = Schemas['AgentUsageOut']
 
 type Query<P extends keyof paths> = paths[P] extends { get: { parameters: { query?: infer Q } } } ? NonNullable<Q> : never
 export type RunsQuery = Query<'/api/v1/observatory/runs'>
@@ -101,6 +103,11 @@ export interface ObservatoryService {
    * already exist keep their setting.
    */
   setAiPolicy(workflowId: string, body: { ai_enabled: boolean; reason?: string }): Promise<AiPolicy | null>
+  /**
+   * GET /api/v1/artifact-store/status: whether the HDD artifact store can be used, its free space
+   * (admins only; null = unknown) and per-agent usage against the quota (a user sees their own).
+   */
+  storage(signal?: AbortSignal): Promise<StorageStatus | null>
 }
 
 const live: ObservatoryService = {
@@ -141,6 +148,7 @@ const live: ObservatoryService = {
       must(await aureon.PUT('/api/v1/observatory/workflows/{workflow_id}/ai-policy', { params: { path: { workflow_id: workflowId } }, body: payload })),
     )
   },
+  storage: (signal) => phase5(async () => must(await aureon.GET('/api/v1/artifact-store/status', { signal }))),
 }
 
 const none = async () => null
@@ -158,6 +166,7 @@ const mock: ObservatoryService = {
   recommendations: none,
   aiPolicy: none,
   setAiPolicy: none,
+  storage: none,
 }
 
 export const observatoryService: ObservatoryService = useMockAdapters() ? mock : live

@@ -20,6 +20,7 @@ import {
   type FailureGroup,
   type RunOperations,
   type RunPage,
+  type StorageStatus,
 } from '@/services/observatory'
 import { idle, isEmptyAnalytics, isEmptyList, load, loading, toErrorState, type ErrorState, type LoadState } from './contracts'
 
@@ -127,6 +128,8 @@ export const useObservatory = defineStore('observatory', () => {
   const aiCalls = ref<LoadState<AiCallPage>>(idle())
   const failures = ref<LoadState<FailureGroup[]>>(idle())
   const recommendations = ref<LoadState<AiRecommendation[]>>(idle())
+  /** the HDD artifact store now (not period-scoped) */
+  const storage = ref<LoadState<StorageStatus>>(idle())
 
   async function loadAnalytics() {
     analytics.value = loading()
@@ -139,6 +142,10 @@ export const useObservatory = defineStore('observatory', () => {
   async function loadFailures() {
     failures.value = loading()
     failures.value = await load(() => svc.failures(periodQuery(period.value)), isEmptyList)
+  }
+  async function loadStorage() {
+    storage.value = loading()
+    storage.value = await load(() => svc.storage())
   }
   async function loadRecommendations() {
     recommendations.value = loading()
@@ -158,6 +165,7 @@ export const useObservatory = defineStore('observatory', () => {
       if (need(aiCalls.value)) jobs.push(loadAiCalls())
     } else if (s === 'reuse' || s === 'resources') {
       if (need(analytics.value)) jobs.push(loadAnalytics())
+      if (s === 'resources' && need(storage.value)) jobs.push(loadStorage())
     } else if (s === 'recommendations') {
       if (need(recommendations.value)) jobs.push(loadRecommendations())
     } else if (s === 'failures') {
@@ -214,6 +222,7 @@ export const useObservatory = defineStore('observatory', () => {
     section, period, allRuns, attention, runs, offset, loadAttention, loadRuns, page, setAllRuns,
     selectedId, operations, opsRefreshError, loadOperations, selectRun, closeRun,
     analytics, aiCalls, failures, recommendations, loadAnalytics, loadAiCalls, loadFailures, loadRecommendations, loadSection, setPeriod,
+    storage, loadStorage,
     policies, policyBusy, policyError, loadPolicy, setPolicy, refresh,
   }
 })

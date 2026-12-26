@@ -97,16 +97,25 @@ describe('Phase 5 observatory service', () => {
     expect([missing.status, missing.code, missing.message]).toEqual([404, 'needs_update', mod.NEEDS_SERVER_UPDATE])
     const gone = await svc.operations(crypto.randomUUID()).catch((e) => e)
     expect([gone.status, gone.code]).toEqual([404, 'run_not_found'])
+    const noStore = await svc.storage().catch((e) => e)
+    expect([noStore.status, noStore.code]).toEqual([404, 'needs_update'])
     const refused = await svc.setAiPolicy('wf.a', { ai_enabled: false }).catch((e) => e)
     expect([refused.status, refused.code, refused.message]).toEqual([403, 'admin_required', 'Only an admin can switch AI for a workflow.'])
+  })
+
+  it('reads the artifact store status with GET', async () => {
+    const { svc } = await service()
+    const calls = fakeAureon({ 'GET /api/v1/artifact-store/status': () => ({ enabled: false, available: false, code: 'disabled', usage: [] }) })
+    expect((await svc.storage())?.code).toBe('disabled')
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(['GET /api/v1/artifact-store/status'])
   })
 
   it('mock mode has no observatory: every new call answers null and nothing is fetched', async () => {
     const { svc } = await service('mock')
     const f = vi.spyOn(globalThis, 'fetch')
     expect(
-      await Promise.all([svc.operations('r'), svc.attention(), svc.failures(), svc.recommendations(), svc.aiPolicy('wf'), svc.setAiPolicy('wf', { ai_enabled: false })]),
-    ).toEqual([null, null, null, null, null, null])
+      await Promise.all([svc.operations('r'), svc.attention(), svc.failures(), svc.recommendations(), svc.aiPolicy('wf'), svc.setAiPolicy('wf', { ai_enabled: false }), svc.storage()]),
+    ).toEqual([null, null, null, null, null, null, null])
     expect(f).not.toHaveBeenCalled()
   })
 })
