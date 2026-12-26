@@ -80,6 +80,21 @@ export interface StorageItem {
   protect_reason: string | null
   actions: ItemAction[]
   detail: string | null
+  /** a folder that can be opened: its path inside `root` ("" is the library itself) */
+  folder?: string | null
+  /** files below a folder */
+  files?: number | null
+}
+export interface StorageFolderPage {
+  root: string | null
+  path: string
+  current: StorageItem | null
+  folders: StorageItem[]
+  items: StorageItem[]
+  /** files directly in this folder */
+  total: number
+  shortcuts: { label: string; root: string; path: string }[]
+  truncated: boolean
 }
 export interface StorageCategory {
   id: string

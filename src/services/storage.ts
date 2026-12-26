@@ -3,6 +3,7 @@ import type {
   StorageAction,
   StorageConfig,
   StorageDuplicates,
+  StorageFolderPage,
   StorageItemsPage,
   StorageItemsQuery,
   StorageOperation,
@@ -64,6 +65,9 @@ export const storageService = {
   /** GET /items (limit at most 200) */
   items: (query: StorageItemsQuery = {}, signal?: AbortSignal) =>
     call<StorageItemsPage>(() => http.GET(`${BASE}/items`, { params: { query: clean({ ...query, limit: clamp(query.limit, 200) }) }, signal })),
+  /** GET /folders: the libraries, or one folder of one library */
+  folder: (root?: string, path = '', page: { limit?: number; offset?: number } = {}, signal?: AbortSignal) =>
+    call<StorageFolderPage>(() => http.GET(`${BASE}/folders`, { params: { query: clean({ root, path, limit: clamp(page.limit, 200), offset: page.offset }) }, signal })),
   /** GET /items/{id}/preview: the address an <img>, <video> or <audio> loads (same-origin cookie) */
   previewUrl: (id: string) => `${API_BASE}${BASE}/items/${encodeURIComponent(id)}/preview`,
   /** GET /items/{id}/preview as plain text; the caller shows it as text, never as markup */
