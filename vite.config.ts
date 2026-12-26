@@ -38,5 +38,6 @@ export default defineConfig({
     // Aureon runs same-origin in production (nginx). In dev, proxy /api to it.
     proxy: { '/api': { target: process.env.AUREON_URL || 'http://localhost:8000', changeOrigin: true } },
   },
-  test: { environment: 'jsdom', globals: true },
+  // jsdom with Node's fetch realm and jsdom's storage on every supported Node: see vitest.environment.ts
+  test: { environment: './vitest.environment.ts', globals: true },
 })
