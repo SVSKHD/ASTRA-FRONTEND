@@ -87,6 +87,8 @@ export interface StorageItem {
 }
 export interface StorageFolderPage {
   root: string | null
+  /** the library's name */
+  label: string | null
   path: string
   current: StorageItem | null
   folders: StorageItem[]

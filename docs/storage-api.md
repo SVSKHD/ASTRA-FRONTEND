@@ -26,7 +26,7 @@ Query: `q`, `category`, `disk`, `root`, `service`, `state` (`eligible|protected`
   docker_containers, docker_volumes, other`. `truncated` = the scan hit its file limit.
 
 ## GET /folders   query `root`, `path` (default ""), `limit` (max 200), `offset`
-→ `{root|null, path, current: Item|null, folders: [Item], items: [Item], total, shortcuts: [{label, root, path}], truncated}`
+→ `{root|null, label|null (the library's name), path, current: Item|null, folders: [Item], items: [Item], total, shortcuts: [{label, root, path}], truncated}`
 Without `root`: the libraries (`folders`) and shortcuts. `folders` are not paged; `items`/`total` are the files here.
 A folder is an Item of kind `dir` with `folder` (its path inside `root`, "" for the library itself) and `files` (files below it).
 A `dir` item with `folder: null` is measured as a whole and cannot be opened. 404 `not_found` when the last scan has no such folder.

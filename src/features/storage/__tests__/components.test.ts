@@ -347,7 +347,7 @@ describe('the page', () => {
 
 describe('folders', () => {
   const dir = (id: string, folder: string | null, x: Partial<StorageItem> = {}) => item(id, { name: id, kind: 'dir', preview: null, media_type: null, folder, files: 3, root: 'gen', ...x })
-  const level = (x: Partial<StorageFolderPage> = {}): StorageFolderPage => ({ root: null, path: '', current: null, folders: [], items: [], total: 0, shortcuts: [], truncated: false, ...x })
+  const level = (x: Partial<StorageFolderPage> = {}): StorageFolderPage => ({ root: null, label: 'Generated', path: '', current: null, folders: [], items: [], total: 0, shortcuts: [], truncated: false, ...x })
 
   it('goes from the libraries into a folder and back up', async () => {
     const read = vi.spyOn(svc, 'folder').mockImplementation(async (root, path) =>
@@ -361,6 +361,7 @@ describe('folders', () => {
     await flushPromises()
     expect(read.mock.calls.map((c) => [c[0], c[1]])).toEqual([[undefined, undefined], ['gen', ''], ['gen', 'clips']])
     expect(w!.find('[data-item="a"]').exists()).toBe(true)
+    expect(w!.find('[data-crumb=""]').text()).toBe('Generated')
     await t('up').trigger('click')
     expect(useStorage().folder).toEqual({ root: 'gen', path: '' })
     await flushPromises()

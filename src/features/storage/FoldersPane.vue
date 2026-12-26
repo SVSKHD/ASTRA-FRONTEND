@@ -63,8 +63,7 @@ const crumbs = computed(() => {
   const at = st.folder
   if (!at) return []
   const parts = at.path ? at.path.split('/') : []
-  // `aquakart:some-project` is one project of a library that has several
-  const top = at.path === '' && page.value?.current ? page.value.current.name : at.root.split(':').pop()!
+  const top = page.value?.label ?? '…'
   return [{ name: top, path: '' }, ...parts.map((name, n) => ({ name, path: parts.slice(0, n + 1).join('/') }))]
 })
 function up() {
