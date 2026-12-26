@@ -9,5 +9,5 @@
     "types": ["node"],
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo"
   },
-  "include": ["vite.config.ts", "tailwind.config.ts", "component-map.ts"]
+  "include": ["vite.config.ts", "vitest.environment.ts", "tailwind.config.ts", "component-map.ts"]
 }
