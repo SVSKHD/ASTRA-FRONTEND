@@ -6288,6 +6288,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/observatory/attention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attention
+         * @description Runs that wait for a person (an approval, a pause) or failed in the last 24 hours.
+         */
+        get: operations["attention_api_v1_observatory_attention_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/observatory/executions": {
         parameters: {
             query?: never;
@@ -6314,6 +6334,46 @@ export interface paths {
         };
         /** Get Execution */
         get: operations["get_execution_api_v1_observatory_executions__execution_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observatory/failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Failures
+         * @description Failures grouped by workflow, plugin and error, with sample runs to open.
+         */
+        get: operations["failures_api_v1_observatory_failures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observatory/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recommendations
+         * @description Rule-based ways to depend less on AI, each with the counts it is based on.
+         */
+        get: operations["recommendations_api_v1_observatory_recommendations_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6362,6 +6422,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/observatory/runs/{run_id}/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Run Operations
+         * @description Every step of a run classified as Python or AI, with why, and its AI calls (actual
+         *     model, tokens and cost; unknown stays None).
+         */
+        get: operations["run_operations_api_v1_observatory_runs__run_id__operations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/observatory/traces/{correlation_id}": {
         parameters: {
             query?: never;
@@ -6375,6 +6456,32 @@ export interface paths {
          */
         get: operations["get_trace_api_v1_observatory_traces__correlation_id__get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observatory/workflows/{workflow_id}/ai-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ai Policy
+         * @description The workflow's AI switch and what it means for new runs.
+         */
+        get: operations["get_ai_policy_api_v1_observatory_workflows__workflow_id__ai_policy_get"];
+        /**
+         * Set Ai Policy
+         * @description Admin only. Off: new graph runs of the workflow are Python-only (AI plugins refused,
+         *     model calls blocked). On: back to the version's own setting; a Python-only version stays
+         *     Python-only. Runs already created keep their setting (pause or cancel them in Runtime).
+         */
+        put: operations["set_ai_policy_api_v1_observatory_workflows__workflow_id__ai_policy_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8920,12 +9027,68 @@ export interface components {
          * @enum {string}
          */
         AiMode: "off" | "allowed";
+        /** AiPolicyIn */
+        AiPolicyIn: {
+            /** Ai Enabled */
+            ai_enabled: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
+        /** AiPolicyOut */
+        AiPolicyOut: {
+            /** Ai Enabled */
+            ai_enabled: boolean;
+            /** Changed At */
+            changed_at: string | null;
+            /** Changed By */
+            changed_by: string | null;
+            /**
+             * Effective New Runs
+             * @enum {string}
+             */
+            effective_new_runs: "python_only" | "ai_allowed" | "unknown";
+            /** Latest Version Python Only */
+            latest_version_python_only: boolean | null;
+            /** Reason */
+            reason: string;
+            /** Workflow Id */
+            workflow_id: string;
+        };
         /**
          * AiReason
          * @description Why AI would be needed. Empty list = AI is not needed.
          * @enum {string}
          */
         AiReason: "no_known_pattern" | "ambiguous_requirement" | "novel_composition" | "missing_capability";
+        /** AiRecommendationOut */
+        AiRecommendationOut: {
+            /** Ai Calls */
+            ai_calls: number;
+            /** Cost Known Usd */
+            cost_known_usd: string;
+            /** Cost Unknown Calls */
+            cost_unknown_calls: number;
+            /** Detail */
+            detail: string;
+            /** Plugin */
+            plugin: string | null;
+            /** Purpose */
+            purpose: string | null;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "plugin_replaces_purpose" | "replaceable_calls" | "unused_ai_allowance";
+            /** Runs */
+            runs: number | null;
+            /** Title */
+            title: string;
+            /** Workflow Id */
+            workflow_id: string | null;
+        };
         /** AiRuntimeOut */
         AiRuntimeOut: {
             /** Configured */
@@ -9434,6 +9597,17 @@ export interface components {
             sha256: string;
             /** Size Bytes */
             size_bytes: number;
+        };
+        /** AttentionOut */
+        AttentionOut: {
+            /** Approval Request Id */
+            approval_request_id: string | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "awaiting_approval" | "paused" | "failed";
+            run: components["schemas"]["RunSummaryOut"];
         };
         /** AuditEventOut */
         AuditEventOut: {
@@ -12348,6 +12522,23 @@ export interface components {
             /** Error Code */
             error_code: string | null;
         };
+        /** FailureGroupOut */
+        FailureGroupOut: {
+            /** Count */
+            count: number;
+            /** Error Class */
+            error_class: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Last At */
+            last_at: string | null;
+            /** Plugin Id */
+            plugin_id: string;
+            /** Sample Run Ids */
+            sample_run_ids: string[];
+            /** Workflow Id */
+            workflow_id: string | null;
+        };
         /** FavoriteOut */
         FavoriteOut: {
             /**
@@ -14933,6 +15124,37 @@ export interface components {
             next_before_id: number | null;
             /** Unread Count */
             unread_count: number;
+        };
+        /** OperationCountsOut */
+        OperationCountsOut: {
+            /** Ai */
+            ai: number;
+            /** Not Run */
+            not_run: number;
+            /** Python */
+            python: number;
+            /** Unknown */
+            unknown: number;
+        };
+        /** OperationOut */
+        OperationOut: {
+            /** Ai Calls */
+            ai_calls: components["schemas"]["AiCallOut"][];
+            ai_totals: components["schemas"]["AiTotalsOut"];
+            /** Executions */
+            executions: components["schemas"]["ExecutionSummaryOut"][];
+            /** Explanation */
+            explanation: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "python" | "ai" | "not_run" | "unknown";
+            /** Plugin Ai Usage */
+            plugin_ai_usage: string | null;
+            /** Replaces Ai Purpose */
+            replaces_ai_purpose: string | null;
+            step: components["schemas"]["RunStepOut"];
         };
         /** OptionChainOut */
         OptionChainOut: {
@@ -18703,6 +18925,19 @@ export interface components {
             run: components["schemas"]["RunSummaryOut"];
             /** Steps */
             steps: components["schemas"]["RunStepOut"][];
+        };
+        /** RunOperationsOut */
+        RunOperationsOut: {
+            /** Ai Switched Off */
+            ai_switched_off: boolean;
+            counts: components["schemas"]["OperationCountsOut"];
+            /** Operations */
+            operations: components["schemas"]["OperationOut"][];
+            /** Paused */
+            paused: boolean;
+            /** Python Only */
+            python_only: boolean;
+            run: components["schemas"]["RunSummaryOut"];
         };
         /** RunStartIn */
         RunStartIn: {
@@ -37881,6 +38116,26 @@ export interface operations {
             };
         };
     };
+    attention_api_v1_observatory_attention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttentionOut"][];
+                };
+            };
+        };
+    };
     list_executions_api_v1_observatory_executions_get: {
         parameters: {
             query?: {
@@ -37936,6 +38191,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExecutionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    failures_api_v1_observatory_failures_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                until?: string | null;
+                workflow_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureGroupOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recommendations_api_v1_observatory_recommendations_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                until?: string | null;
+                workflow_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiRecommendationOut"][];
                 };
             };
             /** @description Validation Error */
@@ -38015,6 +38336,37 @@ export interface operations {
             };
         };
     };
+    run_operations_api_v1_observatory_runs__run_id__operations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOperationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_trace_api_v1_observatory_traces__correlation_id__get: {
         parameters: {
             query?: never;
@@ -38033,6 +38385,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TraceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ai_policy_api_v1_observatory_workflows__workflow_id__ai_policy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_ai_policy_api_v1_observatory_workflows__workflow_id__ai_policy_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiPolicyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPolicyOut"];
                 };
             };
             /** @description Validation Error */

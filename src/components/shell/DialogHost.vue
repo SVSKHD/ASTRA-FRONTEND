@@ -84,6 +84,7 @@ const registry: Record<DialogName, Component> = {
   profileEntry: defineAsyncComponent(() => import('@/features/profile/dialogs/EntryDialog.vue')),
   profileConfirm: defineAsyncComponent(() => import('@/features/profile/dialogs/ConfirmDialog.vue')),
   storageItem: defineAsyncComponent(() => import('@/features/storage/dialogs/StorageItemDialog.vue')),
+  obsAiPolicy: defineAsyncComponent(() => import('@/features/observatory/AiPolicyDialog.vue')),
   project: defineAsyncComponent(() => import('@/features/projects/ProjectDialog.vue')),
   projPick: defineAsyncComponent(() => import('@/features/projects/ProjectPickDialog.vue')),
 }

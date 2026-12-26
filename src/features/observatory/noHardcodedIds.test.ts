@@ -11,6 +11,11 @@ const FILES = [
   'src/features/observatory/contracts.ts',
   'src/features/observatory/contracts.test.ts',
   'src/features/observatory/noHardcodedIds.test.ts',
+  'src/features/observatory/store.ts',
+  'src/features/observatory/__tests__/fixtures.ts',
+  'src/features/observatory/__tests__/services.test.ts',
+  'src/features/observatory/__tests__/components.test.ts',
+  'src/features/observatory/__tests__/store.test.ts',
 ]
 // a UUID in any of its common spellings (hyphenated or 32 hex digits)
 const UUID = /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/i

@@ -1059,6 +1059,97 @@
         "title": "AiMode",
         "type": "string"
       },
+      "AiPolicyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_enabled": {
+            "title": "Ai Enabled",
+            "type": "boolean"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ai_enabled"
+        ],
+        "title": "AiPolicyIn",
+        "type": "object"
+      },
+      "AiPolicyOut": {
+        "properties": {
+          "ai_enabled": {
+            "title": "Ai Enabled",
+            "type": "boolean"
+          },
+          "changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At"
+          },
+          "changed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By"
+          },
+          "effective_new_runs": {
+            "enum": [
+              "python_only",
+              "ai_allowed",
+              "unknown"
+            ],
+            "title": "Effective New Runs",
+            "type": "string"
+          },
+          "latest_version_python_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Version Python Only"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_id",
+          "ai_enabled",
+          "latest_version_python_only",
+          "effective_new_runs",
+          "reason",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "AiPolicyOut",
+        "type": "object"
+      },
       "AiReason": {
         "description": "Why AI would be needed. Empty list = AI is not needed.",
         "enum": [
@@ -1069,6 +1160,97 @@
         ],
         "title": "AiReason",
         "type": "string"
+      },
+      "AiRecommendationOut": {
+        "properties": {
+          "ai_calls": {
+            "title": "Ai Calls",
+            "type": "integer"
+          },
+          "cost_known_usd": {
+            "title": "Cost Known Usd",
+            "type": "string"
+          },
+          "cost_unknown_calls": {
+            "title": "Cost Unknown Calls",
+            "type": "integer"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "plugin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plugin"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "rule": {
+            "enum": [
+              "plugin_replaces_purpose",
+              "replaceable_calls",
+              "unused_ai_allowance"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "runs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "workflow_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Id"
+          }
+        },
+        "required": [
+          "rule",
+          "workflow_id",
+          "purpose",
+          "title",
+          "detail",
+          "ai_calls",
+          "cost_known_usd",
+          "cost_unknown_calls",
+          "plugin",
+          "runs"
+        ],
+        "title": "AiRecommendationOut",
+        "type": "object"
       },
       "AiRuntimeOut": {
         "properties": {
@@ -2511,6 +2693,41 @@
           "created_at"
         ],
         "title": "AttachmentOut",
+        "type": "object"
+      },
+      "AttentionOut": {
+        "properties": {
+          "approval_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Request Id"
+          },
+          "reason": {
+            "enum": [
+              "awaiting_approval",
+              "paused",
+              "failed"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RunSummaryOut"
+          }
+        },
+        "required": [
+          "run",
+          "reason",
+          "approval_request_id"
+        ],
+        "title": "AttentionOut",
         "type": "object"
       },
       "AuditEventOut": {
@@ -11513,6 +11730,82 @@
         "title": "FailureCountOut",
         "type": "object"
       },
+      "FailureGroupOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "last_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last At"
+          },
+          "plugin_id": {
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "sample_run_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Sample Run Ids",
+            "type": "array"
+          },
+          "workflow_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Id"
+          }
+        },
+        "required": [
+          "workflow_id",
+          "plugin_id",
+          "error_class",
+          "error_code",
+          "count",
+          "last_at",
+          "sample_run_ids"
+        ],
+        "title": "FailureGroupOut",
+        "type": "object"
+      },
       "FavoriteOut": {
         "properties": {
           "created_at": {
@@ -19368,6 +19661,106 @@
           "next_before_id"
         ],
         "title": "NotificationsOut",
+        "type": "object"
+      },
+      "OperationCountsOut": {
+        "properties": {
+          "ai": {
+            "title": "Ai",
+            "type": "integer"
+          },
+          "not_run": {
+            "title": "Not Run",
+            "type": "integer"
+          },
+          "python": {
+            "title": "Python",
+            "type": "integer"
+          },
+          "unknown": {
+            "title": "Unknown",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "python",
+          "ai",
+          "not_run",
+          "unknown"
+        ],
+        "title": "OperationCountsOut",
+        "type": "object"
+      },
+      "OperationOut": {
+        "properties": {
+          "ai_calls": {
+            "items": {
+              "$ref": "#/components/schemas/AiCallOut"
+            },
+            "title": "Ai Calls",
+            "type": "array"
+          },
+          "ai_totals": {
+            "$ref": "#/components/schemas/AiTotalsOut"
+          },
+          "executions": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionSummaryOut"
+            },
+            "title": "Executions",
+            "type": "array"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "python",
+              "ai",
+              "not_run",
+              "unknown"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "plugin_ai_usage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plugin Ai Usage"
+          },
+          "replaces_ai_purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Ai Purpose"
+          },
+          "step": {
+            "$ref": "#/components/schemas/RunStepOut"
+          }
+        },
+        "required": [
+          "step",
+          "kind",
+          "explanation",
+          "plugin_ai_usage",
+          "replaces_ai_purpose",
+          "executions",
+          "ai_calls",
+          "ai_totals"
+        ],
+        "title": "OperationOut",
         "type": "object"
       },
       "OptionChainOut": {
@@ -31407,6 +31800,45 @@
           "ai_totals"
         ],
         "title": "RunDetailOut",
+        "type": "object"
+      },
+      "RunOperationsOut": {
+        "properties": {
+          "ai_switched_off": {
+            "title": "Ai Switched Off",
+            "type": "boolean"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/OperationCountsOut"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/OperationOut"
+            },
+            "title": "Operations",
+            "type": "array"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "python_only": {
+            "title": "Python Only",
+            "type": "boolean"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RunSummaryOut"
+          }
+        },
+        "required": [
+          "run",
+          "python_only",
+          "ai_switched_off",
+          "paused",
+          "counts",
+          "operations"
+        ],
+        "title": "RunOperationsOut",
         "type": "object"
       },
       "RunStartIn": {
@@ -77535,6 +77967,50 @@
         }
       }
     },
+    "/api/v1/observatory/attention": {
+      "get": {
+        "description": "Runs that wait for a person (an approval, a pause) or failed in the last 24 hours.",
+        "operationId": "attention_api_v1_observatory_attention_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AttentionOut"
+                  },
+                  "title": "Response Attention Api V1 Observatory Attention Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Attention",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": [
+            "approval_request_id"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": null,
+          "kind": "list",
+          "label": "Attention",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
     "/api/v1/observatory/executions": {
       "get": {
         "operationId": "list_executions_api_v1_observatory_executions_get",
@@ -77757,6 +78233,230 @@
         }
       }
     },
+    "/api/v1/observatory/failures": {
+      "get": {
+        "description": "Failures grouped by workflow, plugin and error, with sample runs to open.",
+        "operationId": "failures_api_v1_observatory_failures_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workflow_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workflow Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FailureGroupOut"
+                  },
+                  "title": "Response Failures Api V1 Observatory Failures Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Failures",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": [
+            "workflow_id",
+            "plugin_id",
+            "error_class",
+            "error_code",
+            "count",
+            "last_at"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": null,
+          "kind": "list",
+          "label": "Failures",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/observatory/recommendations": {
+      "get": {
+        "description": "Rule-based ways to depend less on AI, each with the counts it is based on.",
+        "operationId": "recommendations_api_v1_observatory_recommendations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workflow_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workflow Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AiRecommendationOut"
+                  },
+                  "title": "Response Recommendations Api V1 Observatory Recommendations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recommendations",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": [
+            "workflow_id",
+            "purpose",
+            "title",
+            "detail",
+            "ai_calls",
+            "cost_known_usd"
+          ],
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": null,
+          "kind": "list",
+          "label": "Recommendations",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": "title"
+        }
+      }
+    },
     "/api/v1/observatory/runs": {
       "get": {
         "description": "Orch tasks (workflow runs and ad-hoc tasks), newest first. `all=true` for admins.",
@@ -77941,6 +78641,66 @@
         }
       }
     },
+    "/api/v1/observatory/runs/{run_id}/operations": {
+      "get": {
+        "description": "Every step of a run classified as Python or AI, with why, and its AI calls (actual\nmodel, tokens and cost; unknown stays None).",
+        "operationId": "run_operations_api_v1_observatory_runs__run_id__operations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Operations",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Run operations",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
     "/api/v1/observatory/traces/{correlation_id}": {
       "get": {
         "description": "Everything recorded under one correlation id, in order, with parent links.",
@@ -77991,6 +78751,134 @@
           "id_field": null,
           "kind": "detail",
           "label": "Get trace",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      }
+    },
+    "/api/v1/observatory/workflows/{workflow_id}/ai-policy": {
+      "get": {
+        "description": "The workflow's AI switch and what it means for new runs.",
+        "operationId": "get_ai_policy_api_v1_observatory_workflows__workflow_id__ai_policy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPolicyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ai Policy",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "none",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": null,
+          "kind": "detail",
+          "label": "Get ai policy",
+          "module": "observatory",
+          "order": 62,
+          "roles": [
+            "user",
+            "admin"
+          ],
+          "title_field": null
+        }
+      },
+      "put": {
+        "description": "Admin only. Off: new graph runs of the workflow are Python-only (AI plugins refused,\nmodel calls blocked). On: back to the version's own setting; a Python-only version stays\nPython-only. Runs already created keep their setting (pause or cancel them in Runtime).",
+        "operationId": "set_ai_policy_api_v1_observatory_workflows__workflow_id__ai_policy_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiPolicyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPolicyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Ai Policy",
+        "tags": [
+          "observatory"
+        ],
+        "x-ui": {
+          "columns": null,
+          "danger": "confirm",
+          "group": "platform",
+          "icon": "activity",
+          "id_field": null,
+          "kind": "action",
+          "label": "Switch workflow AI",
           "module": "observatory",
           "order": 62,
           "roles": [
