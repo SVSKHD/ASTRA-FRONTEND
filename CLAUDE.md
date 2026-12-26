@@ -140,6 +140,21 @@ Architecture in ARCHITECTURE.md, contract in `docs/places-api.md`.
 - Calendar events and reminders made from a trip are linked by id and moved on reschedule, never
   duplicated. No polling and no AI while Places is closed.
 
+## Profile (/profile)
+
+Contract in `docs/profile-api.md` (Aureon docs/53-profile.md), code in `features/profile/`.
+
+- `/profile` is public and sits outside the sign-in gate. Visitors get only the published document
+  after Aureon's `public_view()`: privacy is enforced by Aureon, never by hiding things in the app.
+  The owner (admin) edits the draft in place, previews it through Aureon and publishes.
+- One record per thing: portfolio cards and the timeline draw the same `entries` by id. Never copy
+  an entry into a section.
+- Never invent a date, metric or achievement. Entries without a start date are "Not dated yet",
+  never placed. The old profile's `[Role]`-style placeholders are dropped, not shown.
+- Every edit is saved to Aureon right away; the status says Saving / Saved / Not saved from the real
+  response. Nothing is kept in browser storage; leaving with unsaved work asks first.
+- GitHub activity and learning progress appear only once Aureon serves them (contracts in the doc).
+
 ## UI
 
 - **Before any UI work, open `/uikit`** (signed in; `/ui` redirects there): Spasta's design system

@@ -13,6 +13,7 @@ import { paneMotion } from '@/interaction/transitions'
 import { bindDialogHistory } from '@/interaction/history'
 import { useUi } from '@/stores/ui'
 import { useStorageRoute } from '@/features/storage/route'
+import { useProfileRoute } from '@/features/profile/route'
 import { useTheme } from '@/stores/theme'
 import { useAuth } from '@/stores/auth'
 import { useLegacyImport } from '@/stores/legacyImport'
@@ -70,6 +71,13 @@ const UiKitPage = defineAsyncComponent(() => import('@/features/uikit/UiKitPage.
 const storage = useStorageRoute()
 const storageOpen = computed(() => storage.open.value && !uiKit)
 const StoragePage = defineAsyncComponent(() => import('@/features/storage/StoragePage.vue'))
+/** /profile: the public portfolio and career timeline. Open to everyone (outside the sign-in gate);
+ *  the owner edits it in place once signed in. Its own chunk. */
+const profile = useProfileRoute()
+const profileOpen = computed(() => profile.open.value && !uiKit)
+const ProfilePage = defineAsyncComponent(() => import('@/features/profile/ProfilePage.vue'))
+/** the sign-in screen: always for the workspace; on /profile only when the owner asks for it */
+const showSignIn = computed(() => !!auth.ph && (!profileOpen.value || profile.signIn.value))
 const theme = useTheme()
 const auth = useAuth()
 // brings the dev01 workspace over once per account (production only)
@@ -134,6 +142,8 @@ function onKey(e: KeyboardEvent) {
     if (typing) tg!.blur()
     return
   }
+  // the workspace's shortcuts don't reach through to the public profile page
+  if (profileOpen.value) return
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     ui.open('search', { q: '' })
@@ -225,8 +235,9 @@ onBeforeUnmount(() => {
           v-else
           class="relative z-[1] mx-auto flex h-full flex-col transition-[max-width] duration-300"
           :class="calFull ? 'max-w-none' : 'max-w-[1240px]'"
-          :inert="storageOpen || undefined"
-          :style="{ padding: pad, visibility: auth.hideShell || storageOpen ? 'hidden' : 'visible', animation: shellAnim }"
+          v-show="!profileOpen"
+          :inert="storageOpen || profileOpen || undefined"
+          :style="{ padding: pad, visibility: auth.hideShell || storageOpen || profileOpen ? 'hidden' : 'visible', animation: shellAnim }"
         >
           <AppHeader v-show="!calFull" />
           <!-- every visited screen stays mounted: state, scroll and drafts survive tab switches -->
@@ -270,6 +281,9 @@ onBeforeUnmount(() => {
         <div v-if="storageOpen && !auth.hideShell" class="absolute inset-0 z-[1]" :style="{ padding: pad }">
           <StoragePage />
         </div>
+        <div v-if="profileOpen" class="absolute inset-0 z-[1]">
+          <ProfilePage />
+        </div>
 
         <DialogHost />
         <TradingOverlay />
@@ -278,7 +292,7 @@ onBeforeUnmount(() => {
         <AppMenu />
         <WritingButton />
         <WritingPopover />
-        <SignInScreen v-if="auth.ph" />
+        <SignInScreen v-if="showSignIn" />
         <AppTooltip />
       </div>
     </div>

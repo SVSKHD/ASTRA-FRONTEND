@@ -37,6 +37,8 @@ export type DialogName =
   | 'builder'
   // storage manager (/storage)
   | 'storageAction' | 'storageItem'
+  // profile (/profile)
+  | 'profileEntry' | 'profileConfirm'
 
 export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat' | 'fitness' | 'learning'
 export const TABS: { id: TabId; i: string; l: string }[] = [
