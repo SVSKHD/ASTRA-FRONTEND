@@ -10,7 +10,7 @@ export interface Tech {
   id: string
   name: string
   category: string
-  run: 'javascript' | 'none'
+  run: 'javascript' | 'typescript' | 'none'
   docs: string | null
   custom?: boolean
 }
@@ -68,8 +68,16 @@ export interface CourseSummary {
   title: string
   objective: string
   language: string
-  run: 'javascript' | 'none'
+  run: 'javascript' | 'typescript' | 'none'
   status: CourseStatus
+  /** custom: built on request; pack: a prebuilt course */
+  source: 'custom' | 'pack'
+  pack_id: string | null
+  pack_version: string | null
+  /** a newer version of the pack, if one shipped */
+  pack_update: string | null
+  /** measured over the studiable lessons (list only) */
+  progress?: { lessons: number; practised: number; mastered: number }
   version: number
   request: string
   review: Review
@@ -152,13 +160,14 @@ export interface JobStep {
   status: 'running' | 'done' | 'failed'
   detail: string
   at: string
-  ai?: { provider: string; model: string; input_tokens: number | null; output_tokens: number | null; cost_usd: number | null; duration_ms: number }
+  ai?: { provider: string; model: string; calls?: number; input_tokens: number | null; output_tokens: number | null; cost_usd: number | null; duration_ms: number }
 }
 export interface CourseJob {
   id: string
   course_id: string | null
   kind: 'plan' | 'revise' | 'lessons' | 'more'
-  status: 'running' | 'needs_approval' | 'done' | 'failed'
+  status: 'running' | 'needs_approval' | 'done' | 'failed' | 'cancelled'
+  cancel_requested?: boolean
   request: string
   steps: JobStep[]
   error: string | null
@@ -187,4 +196,31 @@ export interface LearningPath {
   course_ids: string[]
   archived_at: string | null
   updated_at: string
+}
+
+/** A prebuilt course: checked and executed when it was built, studiable at once without AI. */
+export interface Pack {
+  id: string
+  version: string
+  title: string
+  summary: string
+  technology: string
+  technology_name: string
+  category: string
+  level: CourseLevel
+  language: string
+  prerequisites: string[]
+  modules: number
+  lessons: number
+  exercises: number
+  /** exercises this app can grade */
+  graded_here: number
+  /** written code is run and graded in the app's sandbox */
+  runs_here: boolean
+  /** its code was executed when the pack was built */
+  executed: boolean
+  syllabus: { key: string; title: string; lessons: string[] }[]
+  course_id: string | null
+  archived: boolean
+  update: string | null
 }

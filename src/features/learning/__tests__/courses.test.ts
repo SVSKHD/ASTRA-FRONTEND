@@ -63,3 +63,18 @@ describe('lesson validation', () => {
     expect(sameOutput('a\nb', 'a b')).toBe(false)
   })
 })
+
+describe('TypeScript in the sandbox', () => {
+  it('strips types (nothing type-checked) and runs the result like JavaScript', async () => {
+    const { stripTypes } = await import('../courses/runner')
+    const { jobs, failed } = await stripTypes([
+      { id: 't', kind: 'tests', ts: true, code: 'interface P { x: number }\nfunction sum(ps: P[]): number { return ps.reduce((a: number, p: P) => a + p.x, 0) }', tests: ['sum([{ x: 1 }, { x: 2 }] as P[]) === 3'] },
+      { id: 'bad', kind: 'output', ts: true, code: 'const x: = 1' },
+      { id: 'js', kind: 'output', code: 'console.log(1)' },
+    ])
+    expect(failed.bad.error).toMatch(/SyntaxError/)
+    expect(jobs.find((j) => j.id === 'js')?.code).toBe('console.log(1)')
+    const r = await runAll(jobs)
+    expect(r.t.passed).toEqual([true])
+  })
+})

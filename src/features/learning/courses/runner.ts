@@ -16,6 +16,8 @@ import type { Exercise, RunResult } from './types'
 
 export interface RunJob {
   id: string
+  /** TypeScript: its types are stripped here first (erasable syntax only; nothing is type-checked) */
+  ts?: boolean
   /** 'output': run `code`, capture what it prints. 'tests': run `code` + each test expression. */
   kind: 'output' | 'tests'
   code: string
@@ -91,9 +93,36 @@ runAll(${data}).then(function (r) { parent.postMessage({ type: 'astra-run-result
 </script>`
 }
 
+/** TypeScript → JavaScript by removing the types (sucrase, loaded only when needed). Nothing
+ * runs here: the result is plain text sent to the sandbox. A syntax error becomes that job's error. */
+export async function stripTypes(jobs: RunJob[]): Promise<{ jobs: RunJob[]; failed: Record<string, RunOut> }> {
+  if (!jobs.some((j) => j.ts)) return { jobs, failed: {} }
+  const { transform } = await import('sucrase')
+  const strip = (code: string) => transform(code, { transforms: ['typescript'], disableESTransforms: true, keepUnusedImports: true }).code
+  const out: RunJob[] = []
+  const failed: Record<string, RunOut> = {}
+  for (const j of jobs) {
+    if (!j.ts) {
+      out.push(j)
+      continue
+    }
+    try {
+      out.push({ ...j, ts: false, code: strip(j.code), tests: j.tests?.map((t) => strip(t).trim().replace(/;$/, '')) })
+    } catch (e) {
+      failed[j.id] = { error: `SyntaxError: ${(e as Error).message}`, output: '', passed: j.tests?.map(() => false) }
+    }
+  }
+  return { jobs: out, failed }
+}
+
 /** Runs jobs in a fresh hidden sandbox frame; rejects on timeout or if the sandbox can't load. */
-export function runInSandbox(jobs: RunJob[]): Promise<Record<string, RunOut>> {
-  if (!jobs.length) return Promise.resolve({})
+export async function runInSandbox(input: RunJob[]): Promise<Record<string, RunOut>> {
+  const { jobs, failed } = await stripTypes(input)
+  if (!jobs.length) return failed
+  return { ...failed, ...(await runFrame(jobs)) }
+}
+
+function runFrame(jobs: RunJob[]): Promise<Record<string, RunOut>> {
   return new Promise((resolve, reject) => {
     const nonce = (globalThis.crypto?.randomUUID?.() ?? String(Math.random())).replace(/-/g, '')
     const frame = document.createElement('iframe')
@@ -129,6 +158,8 @@ export function runInSandbox(jobs: RunJob[]): Promise<Record<string, RunOut>> {
   })
 }
 
+export const isTs = (language: string) => ['typescript', 'ts'].includes(language.trim().toLowerCase())
+
 const norm = (s: string) =>
   s
     .replace(/\r/g, '')
@@ -142,14 +173,15 @@ export const sameOutput = (a: string, b: string) => norm(a) === norm(b)
 export function validationJobs(exercises: Exercise[], ids: string[]): RunJob[] {
   const jobs: RunJob[] = []
   for (const e of exercises.filter((x) => ids.includes(x.id))) {
-    if (e.kind === 'predict_output') jobs.push({ id: `${e.id}::out`, kind: 'output', code: e.code })
+    const ts = isTs(e.language)
+    if (e.kind === 'predict_output') jobs.push({ id: `${e.id}::out`, kind: 'output', code: e.code, ts })
     else if (e.kind === 'fix_bug') {
-      jobs.push({ id: `${e.id}::sol`, kind: 'tests', code: e.solution, tests: e.tests })
-      jobs.push({ id: `${e.id}::bug`, kind: 'tests', code: e.code, tests: e.tests })
-    } else if (e.kind === 'write_from_memory') jobs.push({ id: `${e.id}::sol`, kind: 'tests', code: e.solution, tests: e.tests })
+      jobs.push({ id: `${e.id}::sol`, kind: 'tests', code: e.solution, tests: e.tests, ts })
+      jobs.push({ id: `${e.id}::bug`, kind: 'tests', code: e.code, tests: e.tests, ts })
+    } else if (e.kind === 'write_from_memory') jobs.push({ id: `${e.id}::sol`, kind: 'tests', code: e.solution, tests: e.tests, ts })
     else if (e.kind === 'fill_missing') {
-      jobs.push({ id: `${e.id}::fill`, kind: e.tests.length ? 'tests' : 'output', code: e.code.replace('___', e.answer), tests: e.tests })
-      if (e.solution) jobs.push({ id: `${e.id}::out`, kind: 'output', code: e.solution })
+      jobs.push({ id: `${e.id}::fill`, kind: e.tests.length ? 'tests' : 'output', code: e.code.replace('___', e.answer), tests: e.tests, ts })
+      if (e.solution) jobs.push({ id: `${e.id}::out`, kind: 'output', code: e.solution, ts })
     }
   }
   return jobs

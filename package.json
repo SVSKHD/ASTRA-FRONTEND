@@ -24,6 +24,7 @@
     "mermaid": "12.4.1",
     "openapi-fetch": "^0.13.8",
     "pinia": "^3.0.4",
+    "sucrase": "3.35.1",
     "thinking-orbs": "0.3.2",
     "three": "^0.188.0",
     "vue": "^3.5.0"

@@ -172,7 +172,7 @@ const setMode = (v: MentorMode) => {
     <!-- conversation -->
     <section class="card conv min-h-0" aria-label="Mentor conversation">
       <header class="flex items-center gap-3">
-        <ThinkingOrb :state="M.orb" :size="ui.mobile ? 44 : 56" label="Mentor" :paused="ui.tab !== 'learning'" @open="ui.open('learnActivity')" />
+        <ThinkingOrb :state="M.orb" :size="ui.mobile ? 52 : 72" :provider="M.status?.provider" label="Mentor" :paused="ui.tab !== 'learning'" @open="ui.open('learnActivity')" />
         <div class="flex min-w-0 flex-1 flex-col">
           <span class="text-[1.02em] font-[680] max-lg:hidden">Talking Mentor</span>
           <span class="truncate text-[.8em] text-text2" aria-live="polite">{{ M.phase === 'recording' && M.continuous ? 'Listening — pause to send' : WORD[M.orb] ?? M.orb }}</span>

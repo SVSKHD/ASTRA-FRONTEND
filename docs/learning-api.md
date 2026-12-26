@@ -161,3 +161,18 @@ Aureon docs/51-learning.md has the details. All under `/api/v1/learning`, sessio
 Evidence for a course exercise: `concept` = the lesson's concept id, `pack_version` = the course
 version, `item_id` = `<course id>:<exercise id>`, `activity` = the exercise kind, `verified_by`
 `tests` (code run against the lesson's tests) or `exact`.
+
+### Ready courses (packs) and the job queue
+
+| Route | What |
+|---|---|
+| `GET packs` | `[{id, version, title, summary, technology, technology_name, category, level, language, prerequisites, modules, lessons, exercises, graded_here, runs_here, executed, syllabus, course_id, archived, update}]` |
+| `POST packs/{id}/enroll` | the course (published, every lesson ready); again = the same course |
+| `POST courses/{id}/pack-update` | move to the newest pack version; lessons matched by concept id |
+| `POST courses/jobs/{id}/cancel` | stop after the part being written; `cancel_requested: true` |
+| `GET courses` | each course also has `source` (`custom`/`pack`), `pack_id`, `pack_version`, `pack_update`, `progress {lessons, practised, mastered}` |
+
+`POST courses/{id}/generate` answers `409 job_running` (detail `job_id`) while lessons of that
+course are being written; the app follows that job. Job `status` may be `cancelled`; a job whose
+server process died reads as `failed` with `error` starting "interrupted". Step `ai` carries
+`calls`, tokens, `cost_usd` and `duration_ms` summed over the step's calls.

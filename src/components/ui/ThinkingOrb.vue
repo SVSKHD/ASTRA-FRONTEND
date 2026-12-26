@@ -5,9 +5,14 @@
  * (`thinking-orbs/engine`) is imported; its React component is not, so React never reaches the
  * bundle. This wrapper does what the original component does (canvas at the device pixel ratio,
  * pause off screen and in background tabs, one still frame with reduced motion) and adds what
- * Spasta needs: 13 activity states mapped onto the library's 9 motions, a tint per state from the
- * theme (accent, good, warn, bad), a short crossfade between states, any display size, and a
- * button (click opens the parent's activity panel).
+ * Spasta needs: 16 activity states mapped onto the library's 9 motions, a short crossfade between
+ * states, any display size, and a button (click opens the parent's activity panel).
+ *
+ * Contrast: the library's own ink (grey dots, near = bright on dark) is drawn on its own plate
+ * (dark or light with the theme), never straight on tinted glass where far dots disappear. Only
+ * outcome states are tinted (retrying, done, error), plus an optional provider colour. The
+ * library's hand-tuned 20 / 32 / 64 px designs are picked by display size, so a small orb keeps
+ * readable dots and a large one its full detail.
  *
  * The state must come from real events (a request sent, audio recording, a tool call, a
  * sandbox run…); the orb never invents activity.
@@ -17,34 +22,47 @@ import { MODE_FRAMES, paintFrame, resolvePreset, type OrbState } from 'thinking-
 import { useTheme } from '@/stores/theme'
 
 export type OrbActivity =
-  | 'idle' | 'listening' | 'understanding' | 'processing' | 'searching' | 'explaining' | 'speaking'
-  | 'executing' | 'evaluating' | 'waiting' | 'retrying' | 'completed' | 'error'
+  | 'idle' | 'listening' | 'understanding' | 'thinking' | 'processing' | 'searching' | 'generating' | 'explaining' | 'speaking'
+  | 'executing' | 'evaluating' | 'validating' | 'waiting' | 'retrying' | 'completed' | 'error'
 
 /** paused: hold the current frame (e.g. its screen is hidden with content-visibility, which IntersectionObserver can't see) */
-const props = withDefaults(defineProps<{ state: OrbActivity; size?: number; label?: string; interactive?: boolean; paused?: boolean }>(), { size: 64, interactive: true, paused: false })
+/** provider: tints the working motion in the provider's colour (only for providers listed below) */
+const props = withDefaults(
+  defineProps<{ state: OrbActivity; size?: number; label?: string; interactive?: boolean; paused?: boolean; plate?: boolean; provider?: string | null }>(),
+  { size: 64, interactive: true, paused: false, plate: true, provider: null },
+)
 const emit = defineEmits<{ open: [] }>()
 
 /** library motion, tint token, speed factor, still (no loop) */
-const LOOK: Record<OrbActivity, { m: OrbState; tint: string | null; speed: number; still?: boolean; word: string }> = {
+const LOOK: Record<OrbActivity, { m: OrbState; tint: string | null; speed: number; still?: boolean; work?: boolean; word: string }> = {
   idle: { m: 'breathing', tint: null, speed: 0.55, word: 'Ready' },
-  listening: { m: 'listening', tint: '--accent', speed: 1, word: 'Listening' },
-  understanding: { m: 'shaping', tint: '--accent', speed: 1, word: 'Understanding' },
-  processing: { m: 'working', tint: '--accent', speed: 1, word: 'Processing' },
-  searching: { m: 'searching', tint: '--accent', speed: 1, word: 'Searching' },
-  explaining: { m: 'composing', tint: '--accent', speed: 1, word: 'Explaining' },
-  speaking: { m: 'weaving', tint: '--accent', speed: 1.1, word: 'Speaking' },
-  executing: { m: 'solving', tint: '--accent', speed: 1, word: 'Running code' },
-  evaluating: { m: 'connecting', tint: '--accent', speed: 1, word: 'Checking results' },
-  waiting: { m: 'breathing', tint: '--text3', speed: 0.4, word: 'Waiting' },
+  listening: { m: 'listening', tint: null, speed: 1, work: true, word: 'Listening' },
+  understanding: { m: 'shaping', tint: null, speed: 1, work: true, word: 'Understanding' },
+  thinking: { m: 'working', tint: null, speed: 1, work: true, word: 'Thinking' },
+  processing: { m: 'working', tint: null, speed: 1, work: true, word: 'Processing' },
+  searching: { m: 'searching', tint: null, speed: 1, work: true, word: 'Searching' },
+  generating: { m: 'composing', tint: null, speed: 1, work: true, word: 'Generating' },
+  explaining: { m: 'composing', tint: null, speed: 1, work: true, word: 'Explaining' },
+  speaking: { m: 'weaving', tint: null, speed: 1.1, work: true, word: 'Speaking' },
+  executing: { m: 'solving', tint: null, speed: 1, work: true, word: 'Running code' },
+  evaluating: { m: 'connecting', tint: null, speed: 1, work: true, word: 'Checking results' },
+  validating: { m: 'connecting', tint: null, speed: 1, work: true, word: 'Validating' },
+  waiting: { m: 'breathing', tint: null, speed: 0.4, word: 'Waiting' },
   retrying: { m: 'working', tint: '--warn', speed: 1.3, word: 'Retrying' },
   completed: { m: 'breathing', tint: '--ok', speed: 0.5, still: true, word: 'Done' },
   error: { m: 'breathing', tint: '--bad', speed: 0.5, still: true, word: 'Error' },
+}
+/** provider colours for the working motions (a provider not listed keeps the library's grey ink) */
+const PROVIDER: Record<string, { r: number; g: number; b: number }> = {
+  anthropic: { r: 217, g: 119, b: 87 },
+  google: { r: 79, g: 142, b: 247 },
 }
 const word = computed(() => LOOK[props.state].word)
 
 const theme = useTheme()
 const canvas = ref<HTMLCanvasElement | null>(null)
-const ENGINE = 64 // drawn in the library's 64px geometry, scaled to the display size
+/** the library's hand-tuned design closest to the display size (20, 32 or 64 px), scaled to fit */
+const design = () => (props.size < 28 ? 20 : props.size < 48 ? 32 : 64)
 
 /** a theme colour (any CSS syntax, oklch included) as rgb, via a 1×1 canvas */
 function rgbOf(token: string | null): { r: number; g: number; b: number } | undefined {
@@ -71,21 +89,56 @@ let visible = true
 let io: IntersectionObserver | null = null
 const still = () => theme.still
 
+/** the plate is dark on dark themes and light on light ones, so the library's ink keeps its contrast */
+const plateDark = () => theme.dark
+
+/** on a dark plate the library darkens far dots towards black: start a tint brighter so it keeps
+ * the grey original's contrast */
+const lift = (c: { r: number; g: number; b: number }) => ({ r: c.r + (255 - c.r) * 0.4, g: c.g + (255 - c.g) * 0.4, b: c.b + (255 - c.b) * 0.4 })
+
+function plate(ctx: CanvasRenderingContext2D, d: number) {
+  const r = d / 2
+  const g = ctx.createRadialGradient(r, r * 0.8, r * 0.1, r, r, r)
+  if (plateDark()) {
+    g.addColorStop(0, 'rgba(30,30,40,0.96)')
+    g.addColorStop(1, 'rgba(10,10,16,0.96)')
+  } else {
+    g.addColorStop(0, 'rgba(255,255,255,0.98)')
+    g.addColorStop(1, 'rgba(236,236,242,0.98)')
+  }
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.arc(r, r, r - 0.5, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.lineWidth = 1
+  ctx.strokeStyle = plateDark() ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.10)'
+  ctx.stroke()
+}
+
 function draw(now: number) {
   const el = canvas.value
   const ctx = el?.getContext('2d')
   if (!el || !ctx || !cur) return
-  const dpr = Math.min(2, devicePixelRatio || 1)
-  const k = (props.size / ENGINE) * dpr
+  const dpr = Math.min(3, devicePixelRatio || 1)
+  const D = design()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, el.width, el.height)
-  ctx.setTransform(k, 0, 0, k, 0, 0)
+  if (props.plate) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    plate(ctx, props.size)
+  }
+  // the motion sits inside the plate with a margin, at the chosen design's geometry
+  const inner = props.plate ? props.size * 0.8 : props.size
+  const off = ((props.size - inner) / 2) * dpr
+  const k = (inner / D) * dpr
+  ctx.setTransform(k, 0, 0, k, off, off)
+  const dark = props.plate ? plateDark() : theme.dark
   const paintLayer = (l: Layer, alpha: number) => {
     const look = LOOK[l.state]
-    const { mode, speed, opts } = resolvePreset(look.m, 64)
+    const { mode, speed, opts } = resolvePreset(look.m, D as 64 | 32 | 20)
     const t = still() || look.still ? 0.6 : ((now - l.t0) / 1000) * speed * look.speed + 0.6
     ctx.globalAlpha = alpha
-    paintFrame(ctx, MODE_FRAMES[mode](ENGINE, t, opts), theme.dark, l.tint)
+    paintFrame(ctx, MODE_FRAMES[mode](D, t, opts), dark, l.tint && (dark ? lift(l.tint) : l.tint))
   }
   const p = prev && !still() ? Math.min(1, (now - fadeAt) / FADE) : 1
   if (p < 1 && prev) paintLayer(prev, 1 - p)
@@ -112,7 +165,7 @@ function stop() {
 function resize() {
   const el = canvas.value
   if (!el) return
-  const dpr = Math.min(2, devicePixelRatio || 1)
+  const dpr = Math.min(3, devicePixelRatio || 1)
   el.width = Math.round(props.size * dpr)
   el.height = Math.round(props.size * dpr)
 }
@@ -122,7 +175,9 @@ function setState(s: OrbActivity) {
     prev = cur
     fadeAt = now
   }
-  cur = { state: s, tint: rgbOf(LOOK[s].tint), t0: cur?.state === s ? cur.t0 : now }
+  const look = LOOK[s]
+  const brand = look.work && props.provider ? PROVIDER[props.provider.toLowerCase()] : undefined
+  cur = { state: s, tint: rgbOf(look.tint) ?? brand, t0: cur?.state === s ? cur.t0 : now }
   stop()
   start()
 }
@@ -142,11 +197,15 @@ onMounted(() => {
   document.addEventListener('visibilitychange', onVis)
 })
 watch(() => props.state, setState)
+watch(() => props.provider, () => cur && setState(cur.state))
 watch(
   () => props.paused,
   (p) => (p ? stop() : start()),
 )
-watch(() => props.size, () => (resize(), draw(performance.now())))
+watch(
+  () => [props.size, props.plate],
+  () => (resize(), draw(performance.now())),
+)
 // theme change: new tints and substrate
 watch(() => [theme.dark, theme.effective.p.bg, theme.still], () => cur && setState(cur.state))
 onBeforeUnmount(() => {

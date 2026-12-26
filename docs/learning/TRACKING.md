@@ -21,6 +21,7 @@ Gym"). Only what is implemented **and tested** is marked done. Updated each phas
 | 7 | Notes / Tasks / Timeline / Chat integration | Not started |
 | 8 | Full security, accessibility, performance, regression pass | Phase-1 slice tested; full pass not started |
 | C | Universal course catalogue + AI course builder + curriculum management | **Done** (see “Courses” below); Python execution, shareable profile not done |
+| U | Ready courses, reliable generation, redesign, Thinking Orbs | **Done** (see “Upgrade” below); Python/Go in the browser and a shareable profile not done |
 
 Sections listed in the spec and where they stand. The toolbar shows a section **only once it
 works end to end**, so nothing in the app is a placeholder:
@@ -29,7 +30,7 @@ works end to end**, so nothing in the app is a placeholder:
 |---|---|---|
 | Learning dashboard | **Yes** | 10 gauges, languages, recent answers, orb + activity panel |
 | Learning history | **Yes** | every recorded answer with skill, credit and why |
-| Language Library | **Yes** (Courses) | catalogue of 18 categories / 111 technologies; courses built on request, approved, checked, published |
+| Language Library | **Yes** (Courses) | 12 ready courses (96 lessons) + 111 technologies on request |
 | Interactive Playground | **Yes** (Playground) | event loop, array methods, flexbox |
 | Practice Arena | Partly (in lessons) | each lesson’s Practice and Assessment views; the 15-mode arena is not built |
 | Memory Lab | No (API ready) | P5 |
@@ -38,6 +39,59 @@ works end to end**, so nothing in the app is a placeholder:
 | Skill Tree | No | P5 (concept states exist; prerequisite graph needs curriculum) |
 | Interview Preparation | No | P6 |
 | Learning Notes and Tasks | Partly | a lesson saves as a note, schedules a review task, adds its flashcards to the Memory Lab (API) |
+
+## Upgrade — ready courses, reliable generation, redesign
+
+**Ready courses (course packs).** 12 prebuilt beginner courses on Aureon (`app/learning/packs/`),
+96 lessons, 525 exercises. Start one and study at once: no AI, no waiting. Every lesson passed the
+generated-lesson checks plus the pack rules, and every exercise whose language can run was
+**executed** when the pack was built (`scripts/validate_learning_packs.py`, also in Aureon CI).
+
+### Course coverage matrix
+
+| Course | Lessons | Exercises | Code executed at build | Answers graded in the app |
+|---|---|---|---|---|
+| JavaScript foundations | 8 | 43 | Node | all (code runs in the sandbox) |
+| TypeScript foundations | 8 | 40 | Node, types stripped | all (types stripped in the app, then run) |
+| React foundations | 8 | 44 | Node (plain-JS models of React behaviour) | all |
+| Vue foundations | 8 | 45 | Node (plain-JS models of Vue behaviour) | all |
+| Node.js foundations | 8 | 45 | Node (pure JS; no fs/http in the sandbox) | all |
+| Python foundations | 8 | 44 | CPython 3 | predict / fill-in / concept checks; written code is a verified worked example |
+| AI engineering foundations | 8 | 48 | CPython 3 (stdlib only) | same as Python |
+| Go foundations | 8 | 44 | `go run` | same as Python |
+| SQL foundations | 8 | 42 | SQLite | same as Python |
+| Docker foundations | 8 | 45 | not executable | concept checks and exact fill-ins |
+| Jenkins foundations | 8 | 44 | not executable | concept checks and exact fill-ins |
+| System design foundations | 8 | 41 | not executable | concept checks and exact fill-ins |
+
+Every other catalogue technology (99 more, 18 categories) is available **on request** through the
+course builder; none is advertised as ready.
+
+### Runtime support (verified)
+
+| Language | Runs in the app | How it is verified |
+|---|---|---|
+| JavaScript | yes, sandbox frame (opaque origin, no network) | `courses.test.ts` harness tests; browser e2e grades answers |
+| TypeScript | yes: types stripped in the app (sucrase 3.35.1), then the same sandbox; nothing is type-checked; erasable syntax | `courses.test.ts`; browser e2e grades a TypeScript answer |
+| Python, Go, SQL | **no** (answers that need execution are worked examples; their solutions were executed when the pack was built) | pack validator in CI |
+| others | no | — |
+
+Python in the browser would need a self-hosted Pyodide (about 10 MB) or an Aureon sandbox
+plugin; Go would need a server-side runner. Neither is claimed.
+
+**Lesson generation fix.** The invalid-JSON failures were truncation: each lesson was one call
+that stopped at exactly the 6000-token output limit. Now two smaller calls (core, exercises),
+truncation detected and repaired once (shorter), parts saved independently (a retry writes only
+what is missing), one writing job per course, cancel, heartbeat and restart recovery, per-step
+calls / tokens / cost. Aureon docs/51 has the details.
+
+**Redesign.** Courses has four views (My courses with measured progress rings, Available ready
+courses, Paths, Explore 111 technologies); a course is a roadmap with a one-line building status
+(the full timeline is in the Course building dialog); a lesson is a workspace (reading column,
+sticky example with its trace, flashcards; Practice one exercise at a time; Assessment).
+**Thinking Orbs**: the library's own ink on a contrast plate, the library's 20 / 32 / 64 px
+designs by size, crisp up to 3× density, provider tint, 16 activity states; Chat and the Trip
+Assistant now use the same orb (AIActivityBubble).
 
 ## Courses — catalogue and course builder
 
@@ -242,9 +296,10 @@ tests.
 
 | Language / technology | Curriculum pack | Runtime | Status |
 |---|---|---|---|
-| JavaScript | courses built on request | sandbox frame (`courses/runner.ts`) | **Runs and grades** in courses |
-| HTML, CSS, TypeScript, React, Vue | courses built on request | none yet | Worked examples, checked questions |
-| Python | courses built on request | Aureon sandbox runs only signed plugins: needs a sandbox plugin | Worked examples, checked questions |
+| JavaScript, TypeScript | ready courses + on request | sandbox frame (`courses/runner.ts`; TypeScript types stripped) | **Runs and grades** |
+| React, Vue, Node.js | ready courses (plain-JS exercises) + on request | sandbox frame | **Runs and grades** plain-JS exercises; JSX / templates are concept and fill-in exercises |
+| HTML, CSS | on request | none | Worked examples, checked questions |
+| Python, Go, SQL | ready courses (executed at build) + on request | none in the browser | Answers checked by comparison; written code is a verified worked example |
 | Node.js, SQL, Rust, Java, C, C++, C#, Go | — | none in Aureon yet | Not supported |
 | Git, Linux, Docker, Jenkins, Networking, System design, Electronics/Arduino, AI engineering | — | simulation only (planned) | Not supported |
 
