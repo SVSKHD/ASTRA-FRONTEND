@@ -1,8 +1,8 @@
 /** Storage Manager shapes, exactly as docs/storage-api.md. Bytes and ISO-8601 UTC; null = unknown. */
 export type DiskId = 'ssd' | 'hdd'
 export type AgentState = 'ok' | 'stale' | 'missing'
-export type StorageAction = 'trash' | 'move' | 'remove_image' | 'restore' | 'purge'
-export type ItemAction = 'trash' | 'move' | 'remove_image'
+export type StorageAction = 'trash' | 'move' | 'restore' | 'purge'
+export type ItemAction = 'trash' | 'move'
 export type ItemKind = 'file' | 'dir' | 'image' | 'container' | 'volume'
 export type PreviewKind = 'image' | 'video' | 'audio' | 'text'
 
@@ -80,6 +80,23 @@ export interface StorageItem {
   protect_reason: string | null
   actions: ItemAction[]
   detail: string | null
+  /** a folder that can be opened: its path inside `root` ("" is the library itself) */
+  folder?: string | null
+  /** files below a folder */
+  files?: number | null
+}
+export interface StorageFolderPage {
+  root: string | null
+  /** the library's name */
+  label: string | null
+  path: string
+  current: StorageItem | null
+  folders: StorageItem[]
+  items: StorageItem[]
+  /** files directly in this folder */
+  total: number
+  shortcuts: { label: string; root: string; path: string }[]
+  truncated: boolean
 }
 export interface StorageCategory {
   id: string

@@ -27,6 +27,7 @@ const why = computed(() => {
         <span class="truncate text-[.92em] font-[600]">{{ item.name }}</span>
         <span class="truncate font-mono text-[.72em] text-text2">{{ item.path }}</span>
         <span class="flex flex-wrap gap-x-2 text-[.76em] text-text2">
+          <span v-if="item.files != null">{{ item.files.toLocaleString('en-US') }} {{ item.files === 1 ? 'file' : 'files' }}</span>
           <span>{{ item.service ? `Used by ${item.service}` : 'No known service' }}</span>
           <span>{{ diskLabel(item.disk) }}</span>
           <span>Changed {{ fmtAt(item.modified_at) }}</span>

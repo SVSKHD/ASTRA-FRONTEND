@@ -8,7 +8,7 @@ import { useAuth } from '@/stores/auth'
 import { useUi } from '@/stores/ui'
 import { ACTION, isFinished } from './format'
 
-export type StorageSection = 'overview' | 'library' | 'cleanup'
+export type StorageSection = 'overview' | 'folders' | 'library' | 'cleanup'
 export type CleanupSection = 'large' | 'unused' | 'duplicates' | 'images' | 'trash' | 'history'
 
 const POLL_MS = 1500
@@ -22,6 +22,8 @@ export const useStorage = defineStore('storage', () => {
   const cleanup = ref<CleanupSection>('large')
   /** opens the library on one service (from the overview) */
   const presetService = ref('')
+  /** the open folder; null shows the libraries */
+  const folder = ref<{ root: string; path: string } | null>(null)
 
   const overview = ref<LoadState<StorageOverview>>(idle())
   const duplicates = ref<LoadState<StorageDuplicates>>(idle())
@@ -132,6 +134,7 @@ export const useStorage = defineStore('storage', () => {
     section.value = 'overview'
     cleanup.value = 'large'
     presetService.value = ''
+    folder.value = null
     live.value = {}
     lost.value = {}
     overview.value = idle()
@@ -145,7 +148,7 @@ export const useStorage = defineStore('storage', () => {
   watch(() => auth.hideShell, (hidden) => hidden && reset())
 
   return {
-    section, cleanup, presetService, overview, duplicates, trash, operations, rev, data, needsUpdate, notConnected, forbidden, services, live, lost,
+    section, cleanup, presetService, folder, overview, duplicates, trash, operations, rev, data, needsUpdate, notConnected, forbidden, services, live, lost,
     loadOverview, loadDuplicates, loadTrash, loadOperations, saveConfig, refresh, track, stopTracking, request, openLibrary, openHistory, reset,
   }
 })

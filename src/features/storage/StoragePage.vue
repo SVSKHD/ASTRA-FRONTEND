@@ -9,6 +9,7 @@ import SegTabs from '@/features/v4/SegTabs.vue'
 import { NEEDS_STORAGE } from '@/services/storage'
 import { useAuth } from '@/stores/auth'
 import CleanupPane from './CleanupPane.vue'
+import FoldersPane from './FoldersPane.vue'
 import LibraryPane from './LibraryPane.vue'
 import OverviewPane from './OverviewPane.vue'
 import StateBox from './StateBox.vue'
@@ -23,6 +24,7 @@ watch(() => auth.isAdmin, (a) => a && void st.loadOverview(), { immediate: true 
 
 const TABS: { k: StorageSection; l: string }[] = [
   { k: 'overview', l: 'Overview' },
+  { k: 'folders', l: 'Folders' },
   { k: 'library', l: 'Library' },
   { k: 'cleanup', l: 'Cleanup' },
 ]
@@ -37,7 +39,7 @@ const blocked = computed(() => {
 })
 const scroller = ref<InstanceType<typeof ScrollArea> | null>(null)
 watch(
-  () => [st.section, st.cleanup],
+  () => [st.section, st.cleanup, st.folder],
   async () => {
     await nextTick()
     if (scroller.value?.el) scroller.value.el.scrollTop = 0
@@ -69,6 +71,7 @@ watch(
           <StateBox v-if="st.section === 'overview'" :state="st.overview" what="the overview" empty="Nothing measured yet." @retry="st.loadOverview">
             <OverviewPane v-if="st.data" :data="st.data" />
           </StateBox>
+          <FoldersPane v-else-if="st.section === 'folders'" />
           <LibraryPane v-else-if="st.section === 'library'" />
           <CleanupPane v-else />
         </ScrollArea>

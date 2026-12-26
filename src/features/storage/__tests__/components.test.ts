@@ -7,10 +7,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import { ApiError } from '@/api/client'
 import { vRoving } from '@/interaction/roving'
 import { storageService as svc } from '@/services/storage'
-import type { StorageItem, StorageItemsPage, StorageOperation, StorageOverview, StoragePlan } from '@/services/storage.types'
+import type { StorageFolderPage, StorageItem, StorageItemsPage, StorageOperation, StorageOverview, StoragePlan } from '@/services/storage.types'
 import { useAuth } from '@/stores/auth'
 import { useUi } from '@/stores/ui'
 import DuplicatesPane from '../DuplicatesPane.vue'
+import FoldersPane from '../FoldersPane.vue'
 import HistoryPane from '../HistoryPane.vue'
 import ItemBrowser from '../ItemBrowser.vue'
 import LibraryPane from '../LibraryPane.vue'
@@ -341,5 +342,52 @@ describe('the page', () => {
     await w!.findAll('form').at(-1)!.trigger('submit')
     await flushPromises()
     expect(save).toHaveBeenCalledWith({ warn_percent: 80, critical_percent: 95, retention_days: 30 })
+  })
+})
+
+describe('folders', () => {
+  const dir = (id: string, folder: string | null, x: Partial<StorageItem> = {}) => item(id, { name: id, kind: 'dir', preview: null, media_type: null, folder, files: 3, root: 'gen', ...x })
+  const level = (x: Partial<StorageFolderPage> = {}): StorageFolderPage => ({ root: null, label: 'Generated', path: '', current: null, folders: [], items: [], total: 0, shortcuts: [], truncated: false, ...x })
+
+  it('goes from the libraries into a folder and back up', async () => {
+    const read = vi.spyOn(svc, 'folder').mockImplementation(async (root, path) =>
+      root ? level({ root, path, current: dir('gen', path ?? ''), folders: path ? [] : [dir('clips', 'clips')], items: path ? [item('a', { root: 'gen' })] : [], total: path ? 1 : 0 }) : level({ folders: [dir('gen', '', { protected: true, actions: [] })] }),
+    )
+    show(FoldersPane)
+    await flushPromises()
+    await w!.find('[data-item="gen"] button.body').trigger('click')
+    await flushPromises()
+    await w!.find('[data-item="clips"] button.body').trigger('click')
+    await flushPromises()
+    expect(read.mock.calls.map((c) => [c[0], c[1]])).toEqual([[undefined, undefined], ['gen', ''], ['gen', 'clips']])
+    expect(w!.find('[data-item="a"]').exists()).toBe(true)
+    expect(w!.find('[data-crumb=""]').text()).toBe('Generated')
+    await t('up').trigger('click')
+    expect(useStorage().folder).toEqual({ root: 'gen', path: '' })
+    await flushPromises()
+    await t('up').trigger('click')
+    expect(useStorage().folder).toBe(null)
+  })
+  it('opens a shortcut, and a file opens its preview', async () => {
+    const ui = useUi()
+    vi.spyOn(svc, 'folder').mockImplementation(async (root) => (root ? level({ root, path: 'voice', current: dir('voice', 'voice'), items: [item('a')], total: 1 }) : level({ shortcuts: [{ label: 'Pronunciation library', root: 'aq', path: 'voice' }] })))
+    show(FoldersPane)
+    await flushPromises()
+    await w!.find('[data-shortcut="voice"]').trigger('click')
+    await flushPromises()
+    expect(useStorage().folder).toEqual({ root: 'aq', path: 'voice' })
+    await w!.find('[data-item="a"] button.body').trigger('click')
+    expect(ui.isOpen('storageItem')).toBe(true)
+  })
+  it('sends a folder to the review dialog, and never offers a protected one', async () => {
+    useStorage().folder = { root: 'gen', path: '' }
+    vi.spyOn(svc, 'folder').mockResolvedValue(level({ root: 'gen', current: dir('gen', ''), folders: [dir('ok', 'ok'), dir('no', 'no', { protected: true, protect_reason: 'Contains a protected file', actions: [] })] }))
+    const request = vi.spyOn(useStorage(), 'request')
+    show(FoldersPane)
+    await flushPromises()
+    expect(w!.find('[data-item="no"] [data-test="lock"]').exists()).toBe(true)
+    await t('select-all').trigger('click')
+    await w!.find('[data-action="trash"]').trigger('click')
+    expect(request).toHaveBeenCalledWith('trash', ['ok'])
   })
 })

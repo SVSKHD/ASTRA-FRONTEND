@@ -21,18 +21,25 @@ Query: `q`, `category`, `disk`, `root`, `service`, `state` (`eligible|protected`
 → `{items: [Item], total, total_bytes, truncated, categories: [{id, label, count, bytes}]}`
 - Item `{id, name, path, root, disk, category, service, kind: "file"|"dir"|"image"|"container"|"volume",
   bytes|null, modified_at|null, media_type|null, preview: "image"|"video"|"audio"|"text"|null,
-  protected, protect_reason|null, actions: ["trash"|"move"|"remove_image"], detail|null}`
+  protected, protect_reason|null, actions: ["trash"|"move"], detail|null}`
 - Categories: `images, videos, audio, aquakart, spasta_studio, ai_assets, models, backups, jenkins, temp, docker_images,
   docker_containers, docker_volumes, other`. `truncated` = the scan hit its file limit.
 
+## GET /folders   query `root`, `path` (default ""), `limit` (max 200), `offset`
+→ `{root|null, label|null (the library's name), path, current: Item|null, folders: [Item], items: [Item], total, shortcuts: [{label, root, path}], truncated}`
+Without `root`: the libraries (`folders`) and shortcuts. `folders` are not paged; `items`/`total` are the files here.
+A folder is an Item of kind `dir` with `folder` (its path inside `root`, "" for the library itself) and `files` (files below it).
+A `dir` item with `folder: null` is measured as a whole and cannot be opened. 404 `not_found` when the last scan has no such folder.
+Folder ids work in POST /plans like item ids; a folder is protected when anything below it is.
+
 ## GET /items/{id}/preview
 The file itself (Range supported) with its media type, `nosniff`, sandbox CSP. Text: first 64 KiB as text/plain.
-404 `not_found`, 409 `preview_unavailable` (the API cannot read it, e.g. it is on the SSD).
+404 `not_found`, 409 `preview_unavailable` (it cannot be read; SSD files need the agent running).
 
 ## GET /duplicates
 `{groups: [{sha256, bytes, wasted_bytes, items: [Item]}], scanned_at|null, partial}`
 
-## POST /plans   body `{action: "trash"|"move"|"remove_image"|"restore"|"purge", ids: [..1-200]}`
+## POST /plans   body `{action: "trash"|"move"|"restore"|"purge", ids: [..1-200]}`
 Changes nothing. → `{plan_id, action, expires_at, items: [{id, name, path, bytes, ok, reason|null}],
 ok_count, blocked_count, estimated_bytes, estimated_disk: "ssd"|"hdd"|null, affected_services: [..], warnings: [..], reversible,
 needs_password: true}`. `estimated_bytes` = space freed on `estimated_disk` (0 when a trash stays on the same disk).
