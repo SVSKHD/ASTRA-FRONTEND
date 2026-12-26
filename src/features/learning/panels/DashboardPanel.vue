@@ -53,7 +53,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`
 <template>
   <ScrollArea content-class="flex flex-col gap-3.5 p-3 pb-10 md:p-4">
     <section class="card hero" aria-label="Your learning">
-      <ThinkingOrb :state="orbState" :size="64" label="Learning activity" :paused="ui.tab !== 'learning'" @open="ui.open('learnActivity')" />
+      <ThinkingOrb :state="orbState" :size="ui.mobile ? 60 : 76" label="Learning activity" :paused="ui.tab !== 'learning'" @open="ui.open('learnActivity')" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <span class="text-[1.2em] font-[680]">{{ practised ? `${practised} concept${practised === 1 ? '' : 's'} practised, ${mastered} mastered` : 'Your learning record is empty' }}</span>
         <span class="text-[.86em] text-text2 [text-wrap:pretty]">

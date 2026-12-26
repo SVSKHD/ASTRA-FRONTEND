@@ -15,11 +15,11 @@ import { begin, finish, step, track, type ActivityEntry } from '../activity'
 import { clientId, coursesApi, learningApi } from '../api'
 import { useLearning } from '../store'
 import type { Activity } from '../types'
-import { runInSandbox, sameOutput, validationJobs, validationResults } from './runner'
-import type { Catalog, Course, CourseJob, CourseLesson, CourseLevel, CourseSummary, Exercise, LearningPath, PlanEdit } from './types'
+import { isTs, runInSandbox, sameOutput, validationJobs, validationResults } from './runner'
+import type { Catalog, Course, CourseJob, CourseLesson, CourseLevel, CourseSummary, Exercise, LearningPath, Pack, PlanEdit } from './types'
 
 export const POLL_MS = 1000
-export const runnableHere = (language: string) => ['javascript', 'js'].includes(language.trim().toLowerCase())
+export const runnableHere = (language: string) => ['javascript', 'js', 'typescript', 'ts'].includes(language.trim().toLowerCase())
 
 /** Whether an exercise can be answered and checked here (others are worked examples). */
 export function gradable(e: Exercise, checks: CourseLesson['checks']): boolean {
@@ -40,6 +40,8 @@ export const useCourses = defineStore('learningCourses', () => {
   const list = ref<CourseSummary[]>([])
   const archived = ref<CourseSummary[]>([])
   const paths = ref<LearningPath[]>([])
+  const packs = ref<Pack[]>([])
+  const enrolling = ref<string | null>(null)
   const course = ref<Course | null>(null)
   const lesson = ref<CourseLesson | null>(null)
   const job = ref<CourseJob | null>(null)
@@ -55,10 +57,11 @@ export const useCourses = defineStore('learningCourses', () => {
     if (loaded.value && !force) return
     error.value = ''
     try {
-      const [c, l, p] = await Promise.all([coursesApi.catalog(), coursesApi.list(), coursesApi.paths()])
+      const [c, l, p, k] = await Promise.all([coursesApi.catalog(), coursesApi.list(), coursesApi.paths(), coursesApi.packs()])
       catalog.value = c
       list.value = l
       paths.value = p
+      packs.value = k
       loaded.value = true
     } catch (e) {
       error.value = (e as Error).message
@@ -66,7 +69,7 @@ export const useCourses = defineStore('learningCourses', () => {
   }
   async function reloadList() {
     try {
-      list.value = await coursesApi.list()
+      ;[list.value, packs.value] = await Promise.all([coursesApi.list(), coursesApi.packs()])
     } catch (e) {
       ui.toast((e as Error).message, 'error')
     }
@@ -188,6 +191,47 @@ export const useCourses = defineStore('learningCourses', () => {
     try {
       follow(await work(), label)
     } catch (e) {
+      // lessons for this course are already being written (e.g. from another device): follow that job
+      if ((e as { code?: string }).code === 'job_running' && course.value) {
+        const live = (await coursesApi.jobs(course.value.id)).find((j) => j.status === 'running')
+        if (live) return follow(live, label)
+      }
+      ui.toast((e as Error).message, 'error')
+    }
+  }
+  async function cancel() {
+    if (!job.value || job.value.status !== 'running') return
+    try {
+      job.value = await coursesApi.cancelJob(job.value.id)
+      ui.toast('Stopping after the part being written', 'stop_circle')
+    } catch (e) {
+      ui.toast((e as Error).message, 'error')
+    }
+  }
+  /** a prebuilt course: added to yours (or reopened) and studiable at once */
+  async function enroll(p: Pack) {
+    if (enrolling.value) return
+    enrolling.value = p.id
+    try {
+      const c = await coursesApi.enroll(p.id)
+      course.value = c
+      lesson.value = null
+      job.value = null
+      void reloadList()
+      return c
+    } catch (e) {
+      ui.toast((e as Error).message, 'error')
+    } finally {
+      enrolling.value = null
+    }
+  }
+  async function packUpdate() {
+    if (!course.value) return
+    try {
+      course.value = await coursesApi.packUpdate(course.value.id)
+      ui.toast(`Updated to version ${course.value.pack_version}; your progress is kept`, 'check')
+      void reloadList()
+    } catch (e) {
       ui.toast((e as Error).message, 'error')
     }
   }
@@ -295,7 +339,7 @@ export const useCourses = defineStore('learningCourses', () => {
       res = { ok, detail: ok ? 'Correct.' : `The missing piece is \`${e.answer}\`.` }
     } else {
       verified = 'tests'
-      const raw = await track('Run your code', 'Your answer runs in the sandbox against the lesson’s tests (no AI)', () => runInSandbox([{ id: 'a', kind: 'tests', code: String(input), tests: e.tests }]), { state: 'executing' })
+      const raw = await track('Run your code', 'Your answer runs in the sandbox against the lesson’s tests (no AI)', () => runInSandbox([{ id: 'a', kind: 'tests', code: String(input), tests: e.tests, ts: isTs(e.language || c.language) }]), { state: 'executing' })
       const r = raw.a
       const passed = r?.passed ?? []
       const ok = !r?.error && passed.length > 0 && passed.every(Boolean)
@@ -356,8 +400,8 @@ export const useCourses = defineStore('learningCourses', () => {
   }
 
   return {
-    catalog, list, archived, paths, course, lesson, job, validating, loaded, error, busy, resumeLesson,
-    load, reloadList, loadArchived, open, close, create, edit, approve, generate, retry, revise, revision, publish, archive, more,
+    catalog, list, archived, paths, packs, enrolling, course, lesson, job, validating, loaded, error, busy, resumeLesson,
+    load, reloadList, enroll, packUpdate, cancel, loadArchived, open, close, create, edit, approve, generate, retry, revise, revision, publish, archive, more,
     validatePending, openLesson, answer, cardsToMemoryLab, savePath, removePath, stopFollowing,
   }
 })

@@ -17,7 +17,7 @@ const time = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: '2
 <template>
   <GlassDialog name="learnActivity" label="Learning activity" icon="motion_photos_on" size="M">
     <div class="flex items-center gap-3">
-      <ThinkingOrb :state="orbState" :size="48" :interactive="false" label="Learning activity" />
+      <ThinkingOrb :state="orbState" :size="72" :interactive="false" label="Learning activity" />
       <p class="m-0 text-[.84em] leading-normal text-text2 [text-wrap:pretty]">
         Everything Learning ran in this session. Scores and schedules are worked out by Aureon from your answers, without AI.
         AI is {{ L.prefs?.ai_enabled ? 'allowed for the mentor and feedback, and each call is listed with its model and tokens.' : 'switched off in Learning settings, so nothing is sent to an AI provider.' }}

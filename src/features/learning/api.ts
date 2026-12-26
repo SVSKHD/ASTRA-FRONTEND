@@ -8,7 +8,7 @@ import { reactive } from 'vue'
 import { aureon, errorMessage, useMockAdapters } from '@/api/client'
 import { track } from './activity'
 import type { ConceptState, Evidence, EvidenceIn, Page, Preferences, Progress } from './types'
-import type { Catalog, Course, CourseJob, CourseLesson, CourseSummary, LearningPath, PlanEdit, RunResult } from './courses/types'
+import type { Catalog, Course, CourseJob, CourseLesson, CourseSummary, LearningPath, Pack, PlanEdit, RunResult } from './courses/types'
 
 type Res = { data?: unknown; error?: unknown; response: Response }
 type Untyped = {
@@ -112,6 +112,10 @@ export const coursesApi = {
     track('Record the sandbox results', 'The lesson’s code ran in the sandbox here; Aureon decides what passed (no AI)', () => call<CourseLesson>(api.POST(`${B}/courses/${enc(id)}/lessons/${enc(lid)}/checks`, { body: { results } }))),
   more: (id: string, lid: string, ask: string) =>
     track('Ask for more on a lesson', 'You asked for more explanation or examples', () => call<CourseJob>(api.POST(`${B}/courses/${enc(id)}/lessons/${enc(lid)}/more`, { body: { ask } })), AI),
+  packs: () => track('Load the available courses', 'Prebuilt, checked courses (no AI)', () => call<Pack[]>(api.GET(`${B}/packs`))),
+  enroll: (id: string) => track('Start a course', 'A prebuilt course is added to yours: ready at once, no AI', () => call<Course>(api.POST(`${B}/packs/${enc(id)}/enroll`))),
+  packUpdate: (id: string) => track('Update a course', 'Its newest prebuilt version; your progress is kept (no AI)', () => call<Course>(api.POST(`${B}/courses/${enc(id)}/pack-update`))),
+  cancelJob: (id: string) => track('Stop writing lessons', 'You asked to stop; the part being written is kept', () => call<CourseJob>(api.POST(`${B}/courses/jobs/${enc(id)}/cancel`))),
   paths: () => call<LearningPath[]>(api.GET(`${B}/paths`)),
   savePath: (body: { title: string; course_ids: string[] }, id?: string) =>
     track('Save a learning path', STORE, () => call<LearningPath>(id ? api.PUT(`${B}/paths/${enc(id)}`, { body }) : api.POST(`${B}/paths`, { body }))),

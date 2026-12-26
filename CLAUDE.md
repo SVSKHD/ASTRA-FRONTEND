@@ -114,9 +114,15 @@ Contract in `docs/learning-api.md`, status and plan in `docs/learning/TRACKING.m
 - Courses (`features/learning/courses/`): the catalogue is a taxonomy, never content. Nothing is
   studied before the person approves the syllabus and publishes lessons that passed the checks;
   say what is partial, failed or not runnable. Generated code runs only in the sandbox frame
-  (`courses/runner.ts`), never in the app or on Aureon; non-JavaScript code is a worked example and
+  (`courses/runner.ts`), never in the app or on Aureon; code that can’t run here is a worked example and
   never graded. Show job steps, provider, model and tokens as Aureon reports them. Keep concept ids
   stable through edits and revisions.
+- Ready courses are Aureon's course packs only (checked, executed at build); never list a course as
+  available without published lessons. A language is "runs here" only with a verified runtime
+  (JavaScript; TypeScript by stripping types). Building logs live in the Course building dialog,
+  not in the reading area.
+- Thinking Orbs keep the library's own ink on their contrast plate; tint only outcomes and the
+  provider. Chat's AIActivityBubble is the same orb; never replace it with CSS dots.
 
 ## Places to Visit & trips (Timeline → Places)
 

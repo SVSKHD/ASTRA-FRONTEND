@@ -25,7 +25,7 @@ export type DialogName =
   | 'aiContext' | 'aiVoice' | 'aiExtract' | 'aiChatDel'
   // fitness
   // learning
-  | 'learnActivity' | 'learnSettings' | 'learnDeleteAll' | 'learnCreateCourse'
+  | 'learnActivity' | 'learnSettings' | 'learnDeleteAll' | 'learnCreateCourse' | 'learnCourseActivity'
   | 'fitExercise' | 'fitRoutine' | 'fitProgram' | 'fitSchedule' | 'fitSession' | 'fitBody' | 'fitSettings' | 'fitDeleteAll' | 'fitPick' | 'fitCustom'
   // places & trips (Timeline tab)
   | 'placeAdd' | 'place' | 'trip' | 'tripEdit' | 'tripAddPlaces' | 'placeToTrip' | 'placeCollections' | 'placesSettings' | 'placesDeleteAll' | 'placesConfirm'
