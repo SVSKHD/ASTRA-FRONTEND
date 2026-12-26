@@ -45,7 +45,6 @@ const things = (n: number) => (n === 1 ? 'this item' : `${n} items`)
 export const ACTION: Record<StorageAction, ActionMeta> = {
   trash: { label: 'Move to trash', icon: 'delete', title: (n) => `Move ${things(n)} to trash?`, go: 'Move to trash', danger: true, done: 'Moved to trash' },
   move: { label: 'Move to other disk', icon: 'drive_file_move', title: (n) => `Move ${things(n)} to the other disk?`, go: 'Move', danger: false, done: 'Moved' },
-  remove_image: { label: 'Remove image', icon: 'delete_forever', title: (n) => (n === 1 ? 'Remove this Docker image?' : `Remove ${n} Docker images?`), go: 'Remove', danger: true, done: 'Images removed' },
   restore: { label: 'Restore', icon: 'restore_from_trash', title: (n) => `Restore ${things(n)}?`, go: 'Restore', danger: false, done: 'Restored' },
   purge: { label: 'Delete for good', icon: 'delete_forever', title: (n) => `Delete ${things(n)} for good?`, go: 'Delete for good', danger: true, done: 'Deleted' },
 }

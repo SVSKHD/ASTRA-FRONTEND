@@ -21,7 +21,7 @@ Query: `q`, `category`, `disk`, `root`, `service`, `state` (`eligible|protected`
 → `{items: [Item], total, total_bytes, truncated, categories: [{id, label, count, bytes}]}`
 - Item `{id, name, path, root, disk, category, service, kind: "file"|"dir"|"image"|"container"|"volume",
   bytes|null, modified_at|null, media_type|null, preview: "image"|"video"|"audio"|"text"|null,
-  protected, protect_reason|null, actions: ["trash"|"move"|"remove_image"], detail|null}`
+  protected, protect_reason|null, actions: ["trash"|"move"], detail|null}`
 - Categories: `images, videos, audio, aquakart, spasta_studio, ai_assets, models, backups, jenkins, temp, docker_images,
   docker_containers, docker_volumes, other`. `truncated` = the scan hit its file limit.
 
@@ -39,7 +39,7 @@ The file itself (Range supported) with its media type, `nosniff`, sandbox CSP. T
 ## GET /duplicates
 `{groups: [{sha256, bytes, wasted_bytes, items: [Item]}], scanned_at|null, partial}`
 
-## POST /plans   body `{action: "trash"|"move"|"remove_image"|"restore"|"purge", ids: [..1-200]}`
+## POST /plans   body `{action: "trash"|"move"|"restore"|"purge", ids: [..1-200]}`
 Changes nothing. → `{plan_id, action, expires_at, items: [{id, name, path, bytes, ok, reason|null}],
 ok_count, blocked_count, estimated_bytes, estimated_disk: "ssd"|"hdd"|null, affected_services: [..], warnings: [..], reversible,
 needs_password: true}`. `estimated_bytes` = space freed on `estimated_disk` (0 when a trash stays on the same disk).

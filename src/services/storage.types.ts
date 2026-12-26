@@ -1,8 +1,8 @@
 /** Storage Manager shapes, exactly as docs/storage-api.md. Bytes and ISO-8601 UTC; null = unknown. */
 export type DiskId = 'ssd' | 'hdd'
 export type AgentState = 'ok' | 'stale' | 'missing'
-export type StorageAction = 'trash' | 'move' | 'remove_image' | 'restore' | 'purge'
-export type ItemAction = 'trash' | 'move' | 'remove_image'
+export type StorageAction = 'trash' | 'move' | 'restore' | 'purge'
+export type ItemAction = 'trash' | 'move'
 export type ItemKind = 'file' | 'dir' | 'image' | 'container' | 'volume'
 export type PreviewKind = 'image' | 'video' | 'audio' | 'text'
 
