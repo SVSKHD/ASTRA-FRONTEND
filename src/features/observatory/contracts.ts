@@ -6,7 +6,19 @@
  * 0), a null ratio stays unknown, and an estimate is always labelled as one. No component here.
  */
 import { ApiError } from '@/api/client'
-import type { AiBreakdown, AiCall, AiTotals, Analytics, Estimate, ExecutionSummary } from '@/services/observatory'
+import type {
+  AiBreakdown,
+  AiCall,
+  AiPolicy,
+  AiRecommendation,
+  AiTotals,
+  Analytics,
+  Attention,
+  Estimate,
+  ExecutionSummary,
+  OperationKind,
+  RecommendationRule,
+} from '@/services/observatory'
 
 // --- load state -------------------------------------------------------------------------------
 
@@ -88,6 +100,11 @@ export const isEmptyList = (d: { items: unknown[] } | unknown[]) => (Array.isArr
 
 /** Analytics is empty when Aureon recorded no execution and no AI call in the scope. */
 export const isEmptyAnalytics = (a: Analytics) => a.totals.executions === 0 && a.ai_calls === 0
+
+/** The route is not on this Aureon yet (the service's `needs_update`): say "needs a server update". */
+export const needsUpdate = (s: LoadState<unknown>) => s.status === 'error' && s.apiCode === 'needs_update'
+/** Mock mode, or an account without Aureon. */
+export const notConnected = (s: LoadState<unknown>) => s.status === 'error' && s.code === 'not_connected'
 
 /** Run a service call into a load state (the caller sets `loading` first if it wants to show it). */
 export async function load<T>(call: () => Promise<T | null>, isEmpty?: (d: T) => boolean): Promise<LoadState<T>> {
@@ -199,4 +216,86 @@ export interface EstimateView {
 /** `estimated_avoided_ai_calls` → a label that always says it is an estimate and how it was made. */
 export function estimateView(e: Estimate, noun = 'avoided AI calls'): EstimateView {
   return { value: e.value, kind: 'estimate', text: `≈ ${e.value} ${noun} (estimate)`, method: e.method }
+}
+
+/** Text for measured tokens: "1,200 in · 300 out", "at least … (2 calls unknown)", "unknown". */
+export function tokensText(m: Measured<TokenCount>): string {
+  const t = (v: TokenCount) => `${v.input.toLocaleString('en-US')} in · ${v.output.toLocaleString('en-US')} out`
+  if (m.state === 'unknown') return 'unknown'
+  if (m.state === 'partial') return `at least ${t(m.knownValue)} (${m.unknownCalls} ${m.unknownCalls === 1 ? 'call' : 'calls'} unknown)`
+  return t(m.value)
+}
+
+// --- Phase 5: operations, attention, recommendations, AI policy --------------------------------
+
+export interface OperationKindView {
+  kind: OperationKind
+  label: string
+  icon: string
+  /** a CSS colour variable */
+  color: string
+}
+
+const OP_KIND: Record<OperationKind, Omit<OperationKindView, 'kind'>> = {
+  python: { label: 'Python', icon: 'code', color: 'var(--ok)' },
+  ai: { label: 'AI', icon: 'auto_awesome', color: 'var(--accent)' },
+  not_run: { label: 'Not run', icon: 'block', color: 'var(--text3)' },
+  unknown: { label: 'Not recorded', icon: 'help', color: 'var(--warn)' },
+}
+
+/** Aureon's operation kind → badge. Only Aureon's `kind` decides; an unexpected value reads "Not recorded". */
+export function operationKind(kind: string): OperationKindView {
+  const k = (kind in OP_KIND ? kind : 'unknown') as OperationKind
+  return { kind: k, ...OP_KIND[k] }
+}
+
+/** The model an AI call asked for and the one that answered (null = the provider did not say). */
+export function aiCallModel(c: Pick<AiCall, 'model' | 'response_model'>): { requested: string; actual: string; differs: boolean } {
+  const actual = c.response_model ?? 'not reported'
+  return { requested: c.model, actual, differs: c.response_model != null && c.response_model !== c.model }
+}
+
+export type AttentionAction = 'approvals' | 'open' | 'wait'
+export interface AttentionView {
+  label: string
+  icon: string
+  /** approvals: open the approval inbox (admins); open: open the run here; wait: an admin must act */
+  action: AttentionAction
+  actionLabel: string
+}
+
+/** Why a run needs attention and what this person can do about it. */
+export function attentionView(a: Pick<Attention, 'reason'>, isAdmin: boolean): AttentionView {
+  if (a.reason === 'awaiting_approval')
+    return isAdmin
+      ? { label: 'Awaiting approval', icon: 'approval', action: 'approvals', actionLabel: 'Open approvals' }
+      : { label: 'Awaiting an admin’s approval', icon: 'approval', action: 'wait', actionLabel: 'Open run' }
+  if (a.reason === 'paused') return { label: 'Paused', icon: 'pause_circle', action: 'open', actionLabel: 'Open run' }
+  return { label: 'Failed', icon: 'error', action: 'open', actionLabel: 'Open run' }
+}
+
+export const RULE_LABELS: Record<RecommendationRule, string> = {
+  plugin_replaces_purpose: 'A plugin does this without AI',
+  replaceable_calls: 'Replaceable AI calls',
+  unused_ai_allowance: 'AI allowed but not used',
+}
+/** A recommendation's evidence cost: the known sum plus how many of its calls had an unknown cost. */
+export function recommendationCost(r: Pick<AiRecommendation, 'ai_calls' | 'cost_known_usd' | 'cost_unknown_calls'>): Measured<string> {
+  return measured(r.cost_known_usd, r.ai_calls, r.cost_unknown_calls)
+}
+export const ruleLabel = (r: string) => RULE_LABELS[r as RecommendationRule] ?? r
+
+/** What the AI switch means for new runs, in Aureon's terms (never inferred). */
+export function policyEffectText(p: Pick<AiPolicy, 'effective_new_runs' | 'ai_enabled' | 'latest_version_python_only'>): string {
+  if (p.effective_new_runs === 'python_only')
+    return p.ai_enabled ? 'New runs are Python-only: the latest version of this workflow uses no AI.' : 'New runs are Python-only: AI is switched off for this workflow.'
+  if (p.effective_new_runs === 'ai_allowed') return 'New runs may use AI, as the workflow version allows.'
+  return 'Aureon can’t tell yet whether new runs may use AI (no version recorded).'
+}
+
+/** The confirm text for the AI switch: what it changes and what it never changes. */
+export function policyConfirmText(enable: boolean): string {
+  return enable
+    ? 'New runs go back to what the workflow version allows. A Python-only version stays Python-only: this never allows more AI than the version does. Runs that already exist keep their setting.'
+    : 'New runs of this workflow will be Python-only: AI plugins are refused and model calls are blocked. Runs that already exist keep their setting; pause or cancel them in Runtime if needed.'
 }
