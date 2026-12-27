@@ -8,6 +8,7 @@
 import { useUi, type DialogName } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
 import { useStorageRoute } from '@/features/storage/route'
+import { useStudioRoute } from '@/features/studio/route'
 import type { ISODate } from '@/types'
 
 export interface NewTaskInit {
@@ -70,6 +71,8 @@ export interface AppActions {
   openBuilder(o?: { requirementId?: string }): void
   /** Storage Manager (/storage, admins only) */
   openStorage(): void
+  /** Spasta Studio (/studio, only while Aureon serves it) */
+  openStudio(): void
   // shell
   openSearch(q?: string): void
   openTheme(): void
@@ -118,6 +121,7 @@ function defaults(): AppActions {
     openRuntime: (p) => ui.open('runtime', { ...(p?.runId ? { runId: p.runId } : {}), ...(p?.workflowId ? { workflowId: p.workflowId } : {}) }),
     openBuilder: (p) => ui.open('builder', p?.requirementId ? { requirementId: p.requirementId } : {}),
     openStorage: () => useStorageRoute().enter(),
+    openStudio: () => useStudioRoute().enter(),
     openSearch: (q = '') => ui.open('search', { q }),
     openTheme: o('theme'),
     openSettings: (section = null) => ui.open('settings', { section }),

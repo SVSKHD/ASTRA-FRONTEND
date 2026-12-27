@@ -11,6 +11,7 @@
     "type-check": "vue-tsc -b",
     "test": "vitest run",
     "api:gen": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts",
+    "api:gen:studio": "openapi-typescript src/api/openapi-studio.json -o src/api/studio.d.ts",
     "verify": "vue-tsc -b && vitest run",
     "build:only": "vite build"
   },
