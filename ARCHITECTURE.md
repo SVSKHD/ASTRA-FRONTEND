@@ -123,6 +123,16 @@ in `docs/storage-api.md`, service in `services/storage.ts`; mock mode has no sto
 - **Previews** load from Aureon; text is fetched as text and rendered as text.
 - A 404 on the routes shows "Needs a server update".
 
+## Studio (`/studio`)
+
+`features/studio/`: a full page like `/storage`, with its own addresses (`route.ts`: list,
+`/studio/access`, `/studio/p/{brand}/{project}`). Contract and rules in `docs/studio-api.md`.
+
+- **Gate.** `gate.ts` asks `GET /brands` once per sign-in; the menu entry needs an answer.
+- **Pinned contract.** `services/studio.ts` is typed from `api/studio.d.ts` and uses the one client.
+- **Store.** Job polling, text drafts and uploads live in `store.ts`, so leaving a project loses
+  nothing. `upload.ts` goes on from the server's offset; `artifact.ts` reads the untyped approval record.
+
 ## Writing assistant
 
 `features/writing-assistant/`: one engine (`engine.ts`, Pinia) for every editor that opts in with

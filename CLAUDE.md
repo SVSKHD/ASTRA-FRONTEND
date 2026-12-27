@@ -155,6 +155,19 @@ Contract in `docs/profile-api.md` (Aureon docs/53-profile.md), code in `features
   response. Nothing is kept in browser storage; leaving with unsaved work asks first.
 - GitHub activity and learning progress appear only once Aureon serves them (contracts in the doc).
 
+## Studio (/studio)
+
+Contract and rules in `docs/studio-api.md`, code in `features/studio/`, types in `api/studio.d.ts`.
+
+- `api/openapi-studio.json` is a pinned copy of one Aureon commit. Never edit it, the pin or the
+  types by hand; a test fails when they disagree.
+- The menu entry shows only after `GET /brands` answered. No access is a message, not an error.
+- `needs_review` means nobody knows how it ended: say so, never offer "try again". An unknown number
+  is "not known", never 0.
+- `revision_conflict` never overwrites and never drops what was typed. Saving ends the approval: warn.
+- An approval shows Aureon's `artifact`, not the form. "Made for kids" is asked, never preselected.
+- Aquakart has no place in Studio.
+
 ## UI
 
 - **Before any UI work, open `/uikit`** (signed in; `/ui` redirects there): Spasta's design system

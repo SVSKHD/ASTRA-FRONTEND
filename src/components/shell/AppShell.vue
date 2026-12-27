@@ -13,6 +13,8 @@ import { paneMotion } from '@/interaction/transitions'
 import { bindDialogHistory } from '@/interaction/history'
 import { useUi } from '@/stores/ui'
 import { useStorageRoute } from '@/features/storage/route'
+import { useStudioRoute } from '@/features/studio/route'
+import { useStudioGate } from '@/features/studio/gate'
 import { useProfileRoute } from '@/features/profile/route'
 import { useTheme } from '@/stores/theme'
 import { useAuth } from '@/stores/auth'
@@ -71,6 +73,11 @@ const UiKitPage = defineAsyncComponent(() => import('@/features/uikit/UiKitPage.
 const storage = useStorageRoute()
 const storageOpen = computed(() => storage.open.value && !uiKit)
 const StoragePage = defineAsyncComponent(() => import('@/features/storage/StoragePage.vue'))
+/** /studio: Spasta Studio, over the workspace like /storage. The gate asks Aureon once whether it is there. */
+const studio = useStudioRoute()
+const studioOpen = computed(() => studio.open.value && !uiKit)
+const StudioPage = defineAsyncComponent(() => import('@/features/studio/StudioPage.vue'))
+useStudioGate().watchSession()
 /** /profile: the public portfolio and career timeline. Open to everyone (outside the sign-in gate);
  *  the owner edits it in place once signed in. Its own chunk. */
 const profile = useProfileRoute()
@@ -113,8 +120,9 @@ const toolbar = paneMotion({ distance: 14, duration: 380 })
 watch(
   () => ui.tab,
   async (to, from) => {
-    // Alt+1…7 on the storage page goes to that tab
+    // Alt+1…7 on the storage or studio page goes to that tab
     storage.leave()
+    studio.leave()
     seen.add(to)
     await nextTick()
     const dir = ui.tabDir
@@ -236,8 +244,8 @@ onBeforeUnmount(() => {
           class="relative z-[1] mx-auto flex h-full flex-col transition-[max-width] duration-300"
           :class="calFull ? 'max-w-none' : 'max-w-[1240px]'"
           v-show="!profileOpen"
-          :inert="storageOpen || profileOpen || undefined"
-          :style="{ padding: pad, visibility: auth.hideShell || storageOpen || profileOpen ? 'hidden' : 'visible', animation: shellAnim }"
+          :inert="storageOpen || studioOpen || profileOpen || undefined"
+          :style="{ padding: pad, visibility: auth.hideShell || storageOpen || studioOpen || profileOpen ? 'hidden' : 'visible', animation: shellAnim }"
         >
           <AppHeader v-show="!calFull" />
           <!-- every visited screen stays mounted: state, scroll and drafts survive tab switches -->
@@ -280,6 +288,9 @@ onBeforeUnmount(() => {
 
         <div v-if="storageOpen && !auth.hideShell" class="absolute inset-0 z-[1]" :style="{ padding: pad }">
           <StoragePage />
+        </div>
+        <div v-if="studioOpen && !auth.hideShell" class="absolute inset-0 z-[1]" :style="{ padding: pad }">
+          <StudioPage />
         </div>
         <div v-if="profileOpen" class="absolute inset-0 z-[1]">
           <ProfilePage />
