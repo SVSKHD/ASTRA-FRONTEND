@@ -14,6 +14,7 @@ import { bindDialogHistory } from '@/interaction/history'
 import { useUi } from '@/stores/ui'
 import { useStorageRoute } from '@/features/storage/route'
 import { useProfileRoute } from '@/features/profile/route'
+import { isCallbackPath } from '@/features/oauth-inspector/capture'
 import { useTheme } from '@/stores/theme'
 import { useAuth } from '@/stores/auth'
 import { useLegacyImport } from '@/stores/legacyImport'
@@ -55,8 +56,12 @@ const FitnessToolbar = defineAsyncComponent(loadFitnessToolbar)
 const LearningView = defineAsyncComponent(() => import('@/features/learning/LearningView.vue'))
 const LearningToolbar = defineAsyncComponent(() => import('@/features/learning/LearningToolbar.vue'))
 const prefetchChat = () => void Promise.all([loadChatView(), loadChatToolbar()]).catch(() => {})
-if (typeof requestIdleCallback === 'function') requestIdleCallback(prefetchChat, { timeout: 4000 })
-else setTimeout(prefetchChat, 2500)
+/** /oauth/callback: the OAuth Callback Inspector (its own chunk, signed-in only); the workspace is not mounted or prefetched there */
+const oauthCallback = isCallbackPath()
+if (!oauthCallback) {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(prefetchChat, { timeout: 4000 })
+  else setTimeout(prefetchChat, 2500)
+}
 
 const ui = useUi()
 // Settings → Haptic feedback
@@ -67,6 +72,7 @@ const kitPath = (globalThis.location?.pathname || '').replace(/\/+$/, '')
 if (kitPath === '/ui') history.replaceState(history.state, '', '/uikit' + location.search + location.hash)
 const uiKit = kitPath === '/ui' || kitPath === '/uikit'
 const UiKitPage = defineAsyncComponent(() => import('@/features/uikit/UiKitPage.vue'))
+const OAuthCallbackPage = defineAsyncComponent(() => import('@/features/oauth-inspector/OAuthCallbackPage.vue'))
 /** /storage: the Storage Manager (admin), over the workspace so tabs and drafts stay as they were */
 const storage = useStorageRoute()
 const storageOpen = computed(() => storage.open.value && !uiKit)
@@ -143,7 +149,7 @@ function onKey(e: KeyboardEvent) {
     return
   }
   // the workspace's shortcuts don't reach through to the public profile page
-  if (profileOpen.value) return
+  if (profileOpen.value || oauthCallback) return
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     ui.open('search', { q: '' })
@@ -170,7 +176,7 @@ onMounted(() => {
   // native-feeling press feedback for every control (one delegated listener set)
   uninstallPress = installPress(document.body)
   unbindHistory = bindDialogHistory(ui)
-  setTimeout(prewarm, 1500)
+  if (!oauthCallback) setTimeout(prewarm, 1500)
   // deep links, once signed in: /?view=sync-log opens Sync activity;
   try {
     // /?view=runtime[&run=<id>] opens the workflow runtime workspace (on that run);
@@ -230,6 +236,9 @@ onBeforeUnmount(() => {
 
         <div v-if="uiKit && auth.signedIn" class="relative z-[1] h-full" :style="{ padding: pad }">
           <UiKitPage />
+        </div>
+        <div v-else-if="oauthCallback" class="relative z-[1] h-full" :style="{ padding: pad }">
+          <OAuthCallbackPage v-if="auth.signedIn" />
         </div>
         <div
           v-else

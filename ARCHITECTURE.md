@@ -123,6 +123,25 @@ in `docs/storage-api.md`, service in `services/storage.ts`; mock mode has no sto
 - **Previews** load from Aureon; text is fetched as text and rendered as text.
 - A 404 on the routes shows "Needs a server update".
 
+## OAuth Callback Inspector (`/oauth/callback`, signed in)
+
+`features/oauth-inspector/`: one redirect address for any OAuth provider, showing what came back.
+Independent of every other feature; nothing in it names a provider.
+
+- `capture.ts` is the first import of `main.ts`: the query and fragment move into memory and the
+  address becomes the bare path before anything else runs. `index.html` sets
+  `referrer: strict-origin`, so asset requests never repeat the address.
+- `binding.ts`: starting a request makes a random `state` and keeps only
+  SHA-256(session id, state) for ten minutes. A response is accepted once, and only with the same
+  signed-in session; otherwise its values are discarded and only the parameter names are shown.
+- `params.ts`: every query and fragment parameter, in order. All values are masked except the
+  standard public ones (`scope`, `token_type`, `expires_in`, `iss`) and `error…` details.
+- Values live in memory: cleared after five minutes, by Clear now, on leaving, reload or sign-out.
+- The web server must not log this path's query string: `access_log off` in its nginx location
+  (production: `deploy/nginx/spasta-online.conf` in Aureon Agents Assembler). `Cache-Control:
+  no-store` on the response shows that location is live.
+- Not supported: `response_mode=form_post` (a static page can't receive a POST).
+
 ## Writing assistant
 
 `features/writing-assistant/`: one engine (`engine.ts`, Pinia) for every editor that opts in with
