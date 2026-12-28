@@ -1,3 +1,5 @@
+// first: takes an OAuth response out of the address bar before anything else runs
+import './features/oauth-inspector/capture'
 import { installAutofillGuard } from './interaction/autofill'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
