@@ -21,6 +21,35 @@ export async function beginRequest(session: string, now = Date.now()): Promise<s
   return state
 }
 
+/** Is this the state of the request now open for this session? Uses nothing up. */
+export async function isOpenRequest(session: string, state: string, now = Date.now()): Promise<boolean> {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) || 'null') as { d?: unknown; exp?: unknown } | null
+    return !!kept && typeof kept.exp === 'number' && kept.exp > now && kept.d === (await digest(session, state))
+  } catch {
+    return false
+  }
+}
+
+export class StaleState extends Error {}
+
+/**
+ * The state for a pasted authorization URL. One that already carries this session's open state
+ * keeps it: whoever made the link (a command line tool, say) expects exactly that value back.
+ * An older value of ours can't be honoured and is refused, never swapped silently.
+ */
+export async function stateFor(pasted: string, session: string, now = Date.now()): Promise<string> {
+  const had = new URL(pasted.trim()).searchParams.getAll('state')
+  if (had.length === 1 && (await isOpenRequest(session, had[0], now))) return had[0]
+  if (had.some((s) => /^[0-9a-f]{64}$/.test(s))) throw new StaleState('This link carries a state value that is no longer open here. Copy a new state value and make the link again.')
+  return beginRequest(session, now)
+}
+
+/** Short and safe to show or compare: the random value can't be worked out from it. */
+export async function fingerprint(state: string): Promise<string> {
+  return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(state)))).slice(0, 8)
+}
+
 /** True once for the response this session asked for. A wrong response leaves the request open. */
 export async function acceptResponse(session: string, state: string | null, now = Date.now()): Promise<boolean> {
   let kept: { d?: unknown; exp?: unknown } | null = null

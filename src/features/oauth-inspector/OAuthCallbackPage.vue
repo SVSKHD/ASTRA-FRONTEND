@@ -8,9 +8,10 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import ScrollArea from '@/components/ui/ScrollArea.vue'
 import { copyText } from '@/lib/clipboard'
 import { useUi } from '@/stores/ui'
-import { authorizationUrl, beginRequest } from './binding'
+import { authorizationUrl, beginRequest, fingerprint, StaleState, stateFor } from './binding'
 import { CALLBACK_PATH } from './capture'
 import { currentSession, useInspector } from './inspector'
+import { stateOf } from './params'
 
 const ui = useUi()
 const x = useInspector()
@@ -52,19 +53,28 @@ async function go() {
   }
   busy.value = true
   try {
-    const url = authorizationUrl(authUrl.value, await beginRequest(await currentSession()), callback)
+    const url = authorizationUrl(authUrl.value, await stateFor(authUrl.value, await currentSession()), callback)
     location.assign(url)
-  } catch {
-    startErr.value = NO_SESSION
+  } catch (e) {
+    startErr.value = e instanceof StaleState ? e.message : NO_SESSION
   } finally {
     busy.value = false
   }
 }
+/* what this page handed out or received, so it can be compared with the tool on the other side */
+const describe = async (state: string) => `${state.length} characters, fingerprint ${await fingerprint(state)}`
+const issued = ref('')
+const received = ref('')
+watch(params, async (list) => {
+  const s = stateOf(list)
+  received.value = s ? await describe(s) : ''
+})
 async function copyState() {
   startErr.value = ''
+  issued.value = ''
   const state = currentSession().then((s) => beginRequest(s))
   state.catch(() => (startErr.value = NO_SESSION))
-  await copy(state, 'a state value · valid for 10 minutes')
+  if (await copy(state, 'a state value · valid for 10 minutes')) issued.value = await describe(await state)
 }
 
 function leave() {
@@ -121,6 +131,8 @@ onBeforeUnmount(() => {
             <button type="button" class="btn btn-quiet" data-test="copy-url" @click="copy(x.url(), 'the full callback URL')"><span class="ms text-[18px]" aria-hidden="true">link</span>Copy full callback URL</button>
             <span class="px-1 text-[.82em] tabular-nums text-text2">Clears in {{ left }}</span>
           </div>
+
+          <p v-if="received" class="m-0 text-[.9em] text-text2" data-test="received">State received: <span class="font-mono">{{ received }}</span></p>
 
           <table class="w-full table-fixed border-collapse text-left text-[.9em]">
             <thead>
@@ -180,7 +192,7 @@ onBeforeUnmount(() => {
 
           <form class="flex flex-col gap-2" @submit.prevent="go">
             <h2 class="m-0 text-[1.08em] font-[650]">Start a request</h2>
-            <p class="m-0 text-[.9em] text-text2">Paste the provider’s authorization URL. A one-time state and this callback URL are filled in, then the provider opens. You have 10 minutes to finish.</p>
+            <p class="m-0 text-[.9em] text-text2">Paste the provider’s authorization URL. A one-time state and this callback URL are filled in, then the provider opens. A link made with the state value you copied here keeps it. You have 10 minutes to finish.</p>
             <label class="label" for="oauth-url">Authorization URL</label>
             <input id="oauth-url" v-model="authUrl" class="field" type="url" inputmode="url" spellcheck="false" placeholder="https://" :aria-invalid="!!startErr" aria-describedby="oauth-err" />
             <p v-if="startErr" id="oauth-err" class="m-0 text-[.88em] text-bad" role="alert">{{ startErr }}</p>
@@ -188,6 +200,7 @@ onBeforeUnmount(() => {
               <button type="submit" class="btn btn-primary" :disabled="busy || !authUrl.trim()">Continue to provider</button>
               <button type="button" class="btn btn-quiet" data-tip="For a request you start somewhere else" @click="copyState">Copy a state value</button>
             </div>
+            <p v-if="issued" class="m-0 text-[.88em] text-text2" role="status" data-test="issued">State copied: <span class="font-mono">{{ issued }}</span></p>
           </form>
         </template>
       </ScrollArea>

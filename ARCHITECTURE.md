@@ -134,6 +134,9 @@ Independent of every other feature; nothing in it names a provider.
 - `binding.ts`: starting a request makes a random `state` and keeps only
   SHA-256(session id, state) for ten minutes. A response is accepted once, and only with the same
   signed-in session; otherwise its values are discarded and only the parameter names are shown.
+  A link pasted into Start a request keeps the `state` it carries when that is the one open here
+  (a tool elsewhere made the link and expects it back); an older one of ours is refused, never
+  swapped. The page shows a state's length and an 8-character SHA-256 fingerprint for comparing.
 - `params.ts`: every query and fragment parameter, in order. All values are masked except the
   standard public ones (`scope`, `token_type`, `expires_in`, `iss`) and `error…` details.
 - Values live in memory: cleared after five minutes, by Clear now, on leaving, reload or sign-out.
