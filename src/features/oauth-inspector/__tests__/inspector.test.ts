@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { authorizationUrl, acceptResponse, beginRequest, START_TTL_MS } from '../binding'
+import { authorizationUrl, acceptResponse, beginRequest, fingerprint, StaleState, START_TTL_MS, stateFor } from '../binding'
 import { oauthError, parseCallback, stateOf, toJson } from '../params'
 
 const BASE = 'https://spasta.online/oauth/callback'
@@ -56,6 +56,29 @@ describe('session binding', () => {
     const state = await beginRequest('s1', 1000)
     expect(await acceptResponse('s1', state, 1000 + START_TTL_MS)).toBe(false)
   })
+  it('keeps the open state a pasted link already carries, and refuses an older one of ours', async () => {
+    const link = (s: string) => ` https://p.example/auth?client_id=1&state=${s} `
+    const first = await beginRequest('s1')
+    expect(await stateFor(link(first), 's1')).toBe(first)
+    expect(await acceptResponse('s1', first)).toBe(true)
+    await expect(stateFor(link(first), 's1')).rejects.toThrow(StaleState) // used up
+    const old = await beginRequest('s1')
+    const open = await beginRequest('s1')
+    await expect(stateFor(link(old), 's1')).rejects.toThrow(StaleState)
+    await expect(stateFor(link(open), 's2')).rejects.toThrow(StaleState)
+    await expect(stateFor(link(open), 's1', Date.now() + START_TTL_MS + 1)).rejects.toThrow(StaleState)
+    expect(await acceptResponse('s1', open)).toBe(true) // the refusals left it open
+  })
+  it('gives links without a value of ours a new state', async () => {
+    for (const q of ['', '&state=example']) {
+      const s = await stateFor('https://p.example/auth?client_id=1' + q, 's1')
+      expect(s).toMatch(/^[0-9a-f]{64}$/)
+      expect(await acceptResponse('s1', s)).toBe(true)
+    }
+  })
+  it('describes a state without giving it away', async () => {
+    expect(await fingerprint('abc')).toBe('ba7816bf')
+  })
   it('sets state and redirect_uri, leaves the rest, and refuses what it cannot serve', () => {
     const u = new URL(authorizationUrl(' https://p.example/auth?client_id=1&state=old&redirect_uri=x ', 'new', BASE))
     expect(Object.fromEntries(u.searchParams)).toEqual({ client_id: '1', state: 'new', redirect_uri: BASE })
@@ -63,7 +86,8 @@ describe('session binding', () => {
   })
 })
 
-describe('page', () => {
+// the first page import compiles the component, which can take seconds on a busy build machine
+describe('page', { timeout: 30_000 }, () => {
   async function open(url: string) {
     vi.resetModules()
     history.replaceState(null, '', url)
@@ -72,7 +96,7 @@ describe('page', () => {
     const w = mount(Page, { global: { plugins: [createPinia()] } })
     await w.vm.$nextTick()
     // digests settle outside the microtask queue
-    await vi.waitFor(() => expect(w.text()).not.toContain('Checking this response'))
+    await vi.waitFor(() => expect(w.text()).not.toContain('Checking this response'), 10_000)
     await flushPromises()
     return w
   }
@@ -80,6 +104,9 @@ describe('page', () => {
     const state = await beginRequest('s1')
     const w = await open(`/oauth/callback?code=SECRET&state=${state}&scope=email#extra=HIDDEN`)
     expect(w.findAll('[data-test=param]')).toHaveLength(4)
+    await vi.waitFor(() => expect(w.find('[data-test=received]').exists()).toBe(true), 10_000)
+    expect(w.get('[data-test=received]').text()).toContain(`64 characters, fingerprint ${await fingerprint(state)}`)
+    expect(w.html()).not.toContain(state)
     expect(w.html()).not.toMatch(/SECRET|HIDDEN/)
     expect(w.text()).toContain('email')
     await w.get('[aria-label="Show code"]').trigger('click')
