@@ -12,9 +12,9 @@ function fresh(stored?: string | null) {
 describe('primary navigation', () => {
   beforeEach(() => localStorage.clear())
 
-  it('has exactly seven tabs in order, Learning beside Fitness', () => {
-    expect(TABS.map((t) => t.id)).toEqual(['todo', 'calendar', 'notes', 'timeline', 'chat', 'fitness', 'learning'])
-    expect(TABS.map((t) => t.l)).toEqual(['Todo', 'Calendar', 'Notes', 'Timeline', 'Chat', 'Fitness', 'Learning'])
+  it('has exactly eight tabs in order, the Trade journal last', () => {
+    expect(TABS.map((t) => t.id)).toEqual(['todo', 'calendar', 'notes', 'timeline', 'chat', 'fitness', 'learning', 'journal'])
+    expect(TABS.map((t) => t.l)).toEqual(['Todo', 'Calendar', 'Notes', 'Timeline', 'Chat', 'Fitness', 'Learning', 'Trade journal'])
     expect(TABS.some((t) => /gemini/i.test(t.l))).toBe(false)
   })
 

@@ -25,7 +25,7 @@ watch(
 </script>
 
 <template>
-  <div class="relative flex h-full min-h-0 flex-col" data-learning>
+  <div v-swipe-tabs="'Learning sections'" class="relative flex h-full min-h-0 flex-col" data-learning>
     <div v-if="!L.available" class="grid h-full place-items-center p-6 text-center">
       <div class="flex max-w-[380px] flex-col items-center gap-2">
         <span class="ms text-[44px] text-text3">school</span>

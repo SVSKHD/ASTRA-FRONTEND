@@ -17,7 +17,9 @@ watchEffect(() => {
 </script>
 
 <template>
-  <ProjectsPane v-show="tl.mode === 'projects'" />
-  <ActivityView v-show="tl.mode === 'activity'" />
-  <PlacesView v-if="tl.placesSeen" v-show="tl.mode === 'places'" />
+  <div v-swipe-tabs="'Timeline sections'" class="h-full">
+    <ProjectsPane v-show="tl.mode === 'projects'" />
+    <ActivityView v-show="tl.mode === 'activity'" />
+    <PlacesView v-if="tl.placesSeen" v-show="tl.mode === 'places'" />
+  </div>
 </template>

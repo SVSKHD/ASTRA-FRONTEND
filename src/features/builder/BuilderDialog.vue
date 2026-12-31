@@ -44,7 +44,7 @@ const aiLine = computed(() => {
 </script>
 
 <template>
-  <GlassDialog name="builder" label="Agent Builder" title="Agent Builder" subtitle="Describe it · reuse or compose · approve · run" icon="construction" size="L" tall :scroll="false">
+  <GlassDialog v-swipe-tabs="'Builder sections'" name="builder" label="Agent Builder" title="Agent Builder" subtitle="Describe it · reuse or compose · approve · run" icon="construction" size="L" tall :scroll="false">
     <div class="flex min-h-0 flex-1 flex-col">
       <p v-if="b.mock" class="m-0 border-b border-sep px-4 py-1.5 text-[.72em] font-semibold text-warn" role="note" data-test="mock-banner">Mock mode: sample data from the development mock adapter, not from Aureon.</p>
 

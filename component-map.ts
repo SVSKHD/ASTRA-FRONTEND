@@ -28,7 +28,7 @@ const SHARED_ELSEWHERE = [
   'features/fitness/three/Exercise3DViewer.vue',
 ]
 export const CLASSES = ['btn', 'btn-primary', 'btn-quiet', 'btn-danger', 'icon-btn', 'field', 'chip', 'label', 'glass', 'glass-strong']
-const DIRECTIVES = ['v-writing', 'v-roving']
+const DIRECTIVES = ['v-writing', 'v-roving', 'v-swipe-tabs']
 const APIS: [string, RegExp][] = [
   ['ui.openMenu', /\bui\.openMenu\(/g],
   ['ui.toast', /\bui\.toast\(/g],

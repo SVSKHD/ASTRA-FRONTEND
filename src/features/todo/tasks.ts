@@ -10,6 +10,8 @@ import { TODAY, addDays, diffMinutes, fmtDate, fmtDuration, fmtTime, fromMinutes
 import { parseQuickAdd } from '@/lib/quickAdd'
 import { stripHtml, uid } from '@/lib/util'
 import { useSettings } from '@/stores/settings'
+import { useJournal } from '@/features/journal/store'
+import { tradeHue, tradeTitle } from '@/features/journal/engine'
 import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
 import { useProjects } from '@/features/projects/store'
@@ -335,7 +337,7 @@ export function remRowMenu(e: MouseEvent, r: Reminder, ds: ISODate, done: boolea
 // ── Everything on a day (agenda) ────────────────────────────────────────────
 
 export interface DayItem {
-  k: 'task' | 'event' | 'rem' | 'hol'
+  k: 'task' | 'event' | 'rem' | 'trade' | 'hol'
   id: string
   title: string
   time: HM | null
@@ -369,6 +371,9 @@ export function itemsOn(ds: ISODate): DayItem[] {
       time: hr ? null : occurrenceTime(r, ds), h: CAT_HUE.reminders, done: occurrenceDone(r, ds), rec: r.rec.freq !== 'none', allDay: hr,
     })
   })
+  useJournal()
+    .on(ds)
+    .forEach((t) => out.push({ k: 'trade', id: t.id, title: tradeTitle(t), time: t.time, h: tradeHue(t), allDay: !t.time }))
   HOLIDAYS.forEach((h) => {
     if (h.d === ds && st[h.k]) out.push({ k: 'hol', id: h.d + h.k, title: h.t, time: null, allDay: true, h: CAT_HUE.calendar, hk: h.k })
   })
@@ -381,5 +386,6 @@ export function openDayItem(it: DayItem, ds: ISODate) {
   if (it.k === 'task') a.openTask(it.id)
   else if (it.k === 'event') a.openEvent(it.id)
   else if (it.k === 'rem') a.openReminder(it.id, ds)
+  else if (it.k === 'trade') a.openTradeEntry(it.id)
   else useUi().toast(it.title + ' · ' + fmtDate(ds), 'star')
 }

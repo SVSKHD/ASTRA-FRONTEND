@@ -1,4 +1,4 @@
-/** What the calendar shows on a day (tasks, events, reminders, holidays) and the calendar's actions. */
+/** What the calendar shows on a day (tasks, events, reminders, trades, holidays) and the calendar's actions. */
 import { useWorkspace } from '@/stores/workspace'
 import { useSettings } from '@/stores/settings'
 import { useTheme } from '@/stores/theme'
@@ -8,6 +8,8 @@ import { occursOn, occurrenceDone, occurrenceTime } from '@/features/reminders/r
 import { HOLIDAYS, HOLIDAY_ICON } from '@/data/seed'
 import { fmtDate, fmtTime, fromMinutes, relDate, toMinutes } from '@/lib/date'
 import { tagColor, tagSoft } from '@/lib/util'
+import { useJournal } from '@/features/journal/store'
+import { tradeHue, tradeTitle } from '@/features/journal/engine'
 import { useCalendar } from './store'
 import type { Holiday, ISODate } from '@/types'
 
@@ -15,7 +17,7 @@ import type { Holiday, ISODate } from '@/types'
 const HUE_REMINDERS = 25
 const HUE_CALENDAR = 150
 
-export type CalKind = 'task' | 'event' | 'rem' | 'hol'
+export type CalKind = 'task' | 'event' | 'rem' | 'trade' | 'hol'
 export interface CalItem {
   k: CalKind
   id: string
@@ -60,6 +62,9 @@ export function itemsOn(ds: ISODate): CalItem[] {
       time: hr ? null : occurrenceTime(r, ds), dur: 20, h: HUE_REMINDERS, done: occurrenceDone(r, ds), rec: r.rec.freq !== 'none', allDay: hr,
     })
   })
+  useJournal()
+    .on(ds)
+    .forEach((t) => out.push({ k: 'trade', id: t.id, title: tradeTitle(t), time: t.time, dur: 30, h: tradeHue(t), allDay: !t.time }))
   HOLIDAYS.forEach((h) => {
     if (h.d === ds && st[h.k]) out.push({ k: 'hol', id: h.d + h.k, title: h.t, allDay: true, time: null, dur: 0, h: HUE_CALENDAR, hk: h.k })
   })
@@ -99,6 +104,7 @@ export function chip(it: CalItem, ds: ISODate, mob: boolean): Chip {
   if (it.k === 'task') return { ...b, bg: tagSoft(it.h, d), dot: true, dotFill: it.done ? c : 'transparent' }
   if (it.k === 'event') return { ...b, bg: `oklch(${d ? 0.76 : 0.6} .14 ${it.h} / ${d ? 0.36 : 0.26})`, fw: 600 }
   if (it.k === 'rem') return { ...b, icon: it.rec ? 'repeat' : 'notifications' }
+  if (it.k === 'trade') return { ...b, bg: tagSoft(it.h, d), icon: 'candlestick_chart' }
   return { ...b, bg: 'var(--fill)', icon: (it.hk && HOLIDAY_ICON[it.hk]) || 'star', c: 'var(--text2)' }
 }
 
@@ -108,6 +114,7 @@ export function openItem(it: CalItem, ds: ISODate) {
   if (it.k === 'task') a.openTask(it.id)
   else if (it.k === 'event') a.openEvent(it.id)
   else if (it.k === 'rem') a.openReminder(it.id, ds)
+  else if (it.k === 'trade') a.openTradeEntry(it.id)
   else useUi().toast(it.title + ' · ' + fmtDate(ds), 'star')
 }
 
@@ -172,6 +179,7 @@ export function createMenu(e: MouseEvent, ds: ISODate, time: string | null) {
       { icon: 'add_task', label: 'New task · ' + fmtDate(ds) + (time ? ', ' + fmtTime(time) : ''), run: () => a.newTask({ date: ds, time: time || '' }) },
       { icon: 'event', label: 'New event', run: () => a.newEvent({ date: ds, start: time || undefined }) },
       { icon: 'notification_add', label: 'New reminder', run: () => a.newReminder({ date: ds, time: time || '09:00' }) },
+      ...(useJournal().ready ? [{ icon: 'candlestick_chart', label: 'Log a trade', run: () => a.newTrade({ date: ds, time: time || undefined }) }] : []),
       { sep: true },
       { icon: 'view_agenda', label: 'Open day agenda', run: () => openAgenda(ds) },
     ],

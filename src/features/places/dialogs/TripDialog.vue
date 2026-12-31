@@ -200,7 +200,7 @@ const TABS = computed(() => (ui.width < 440 ? TABS_ALL.map(({ i: _i, ...o }) => 
 </script>
 
 <template>
-  <GlassDialog name="trip" :label="t?.name ?? 'Trip'" size="L" tall :scroll="false">
+  <GlassDialog v-swipe-tabs="'Trip'" name="trip" :label="t?.name ?? 'Trip'" size="L" tall :scroll="false">
     <template #header="{ close }">
       <div class="cover">
         <PlacePhoto :src="cover.src" alt="" :category="cover.cat" ratio="auto" />

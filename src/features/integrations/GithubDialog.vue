@@ -123,7 +123,7 @@ const isMock = useMockAdapters()
 </script>
 
 <template>
-  <GlassDialog name="gh" label="GitHub repositories" size="L" tall :scroll="false">
+  <GlassDialog v-swipe-tabs="'Repository panes'" name="gh" label="GitHub repositories" size="L" tall :scroll="false">
     <template #header="{ close }">
       <div class="flex flex-none items-center gap-2.5 border-b border-sep pb-3 pl-[18px] pr-3 pt-3.5">
         <button v-if="mob && g.detail" aria-label="Back" class="hbtn" @click="g.detail = false"><span class="ms text-[20px]">arrow_back</span></button>

@@ -12,6 +12,7 @@ const registry: Record<DialogName, Component> = {
   roll: defineAsyncComponent(() => import('@/features/todo/RolloverDialog.vue')),
   agenda: defineAsyncComponent(() => import('@/features/todo/AgendaDialog.vue')),
   dp: defineAsyncComponent(() => import('@/features/todo/DatePickerDialog.vue')),
+  tradeEdit: defineAsyncComponent(() => import('@/features/journal/TradeEditDialog.vue')),
   evt: defineAsyncComponent(() => import('@/features/calendar/EventDialog.vue')),
   note: defineAsyncComponent(() => import('@/features/notes/NoteDialog.vue')),
   notePick: defineAsyncComponent(() => import('@/features/notes/NotePickDialog.vue')),

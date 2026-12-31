@@ -125,7 +125,7 @@ function setEdit(k: 'title' | 'date' | 'time', e: Event) {
 </script>
 
 <template>
-  <GlassDialog name="mail" label="Gmail Intelligence" size="L" max-width="820px" tall body-class="flex flex-col gap-3 px-4 pb-[18px] pt-3.5">
+  <GlassDialog v-swipe-tabs="'Gmail Intelligence sections'" name="mail" label="Gmail Intelligence" size="L" max-width="820px" tall body-class="flex flex-col gap-3 px-4 pb-[18px] pt-3.5">
     <template #header="{ close }">
       <div class="flex flex-none items-center gap-2.5 pb-2.5 pl-[18px] pr-3 pt-3.5">
         <span class="ms text-[24px] text-accent">mail</span>

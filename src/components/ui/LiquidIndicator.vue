@@ -227,6 +227,7 @@ onMounted(() => {
     ro.observe(c)
   }
   if (props.draggable) {
+    c.dataset.liquidDrag = ''
     c.addEventListener('pointerdown', onDown)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerup', onUp)
@@ -310,7 +311,8 @@ defineExpose({ retarget })
   position: relative;
   z-index: 1;
 }
-:global(.has-liquid) {
+/* only a row whose drop is dragged takes sideways moves; any other row can be swiped along */
+:global(.has-liquid[data-liquid-drag]) {
   touch-action: pan-y;
 }
 </style>

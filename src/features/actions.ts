@@ -33,6 +33,9 @@ export interface AppActions {
   // calendar
   newEvent(o?: { title?: string; date?: ISODate; start?: string }): void
   openEvent(id: string): void
+  // trade journal
+  newTrade(o?: { date?: ISODate; time?: string }): void
+  openTradeEntry(id: string): void
   // notes
   /** md: true for an empty Markdown note, or Markdown content */
   newNote(o?: { title?: string; md?: string | boolean; body?: string; tags?: string[]; attachTo?: string; onCreated?: (id: string) => void; open?: boolean }): void
@@ -93,6 +96,8 @@ function defaults(): AppActions {
     openDatePicker: (kind) => ui.open('dp', { kind: kind || 'calendar' }),
     newEvent: (init) => ui.open('evt', { init }),
     openEvent: (id) => ui.open('evt', { id }),
+    newTrade: (init) => ui.open('tradeEdit', { init: init ?? {} }),
+    openTradeEntry: (id) => ui.open('tradeEdit', { id }),
     newNote: () => ui.open('note', {}),
     openNote: (id) => ui.open('note', { id }),
     importMarkdown: () => {},

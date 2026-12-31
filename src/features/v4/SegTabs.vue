@@ -6,14 +6,14 @@ const model = defineModel<K>({ required: true })
 </script>
 
 <template>
-  <div v-roving role="tablist" :aria-label="label" class="flex gap-0.5 rounded-xl bg-fill p-[3px] has-liquid relative">
+  <div v-roving role="tablist" :aria-label="label" class="flex max-w-full gap-0.5 overflow-x-auto rounded-xl bg-fill p-[3px] has-liquid relative [scrollbar-width:none]">
     <LiquidIndicator />
     <button
       v-for="o in options"
       :key="o.k"
       role="tab"
       :aria-selected="model === o.k"
-      class="h-[30px] cursor-pointer whitespace-nowrap rounded-[9px] border-0 px-3 text-[.82em] font-semibold"
+      class="h-[30px] flex-none cursor-pointer whitespace-nowrap rounded-[9px] border-0 px-3 text-[.82em] font-semibold"
       :style="{
         color: model === o.k ? 'var(--text)' : 'var(--text2)',
       }"
