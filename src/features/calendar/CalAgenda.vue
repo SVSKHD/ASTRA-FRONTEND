@@ -7,7 +7,7 @@ import { useCalendar } from './store'
 import CalScroll from './CalScroll.vue'
 
 const cal = useCalendar()
-const KIND = { task: 'Task', event: 'Event', rem: 'Reminder', hol: 'Calendar' } as const
+const KIND = { task: 'Task', event: 'Event', rem: 'Reminder', trade: 'Trade', hol: 'Calendar' } as const
 
 const days = computed(() => {
   const out = []

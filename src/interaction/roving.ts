@@ -8,8 +8,10 @@
  * - Disabled items are skipped. Keys with Ctrl, Alt or ⌘ are left to the browser and the app.
  *
  * Selecting is the item's own click handler, so every row keeps its existing behaviour.
+ * A row that scrolls sideways (phones) keeps its selected item in view, with a bit of the next.
  */
 import type { Directive } from 'vue'
+import { device } from './device'
 
 const ITEM = '[role="tab"],[role="radio"]'
 type Root = HTMLElement & { __roving?: { onKey: (e: KeyboardEvent) => void; mo?: MutationObserver } }
@@ -27,6 +29,21 @@ export function syncTabStops(root: HTMLElement) {
   const items = rovingItems(root)
   const stop = items.find(isSelected) ?? items[0]
   for (const it of items) it.tabIndex = it === stop ? 0 : -1
+}
+
+/** scroll the row (never the page) so the selected item is fully visible, with its neighbour peeking in */
+export function revealSelected(root: HTMLElement, smooth = true) {
+  const it = rovingItems(root).find(isSelected)
+  if (!it) return
+  let s: HTMLElement | null = root
+  // the row itself scrolls, or the box right around it
+  for (let i = 0; s && i < 2 && s.scrollWidth <= s.clientWidth + 1; i++) s = i === 0 ? s.parentElement : null
+  if (!s || !/auto|scroll/.test(getComputedStyle(s).overflowX)) return
+  const a = it.getBoundingClientRect()
+  const b = s.getBoundingClientRect()
+  const peek = Math.min(48, b.width / 5)
+  const dx = a.left < b.left + peek ? a.left - b.left - peek : a.right > b.right - peek ? a.right - b.right + peek : 0
+  if (dx) s.scrollBy?.({ left: dx, behavior: smooth && !device.reducedMotion() ? 'smooth' : 'auto' })
 }
 
 /** the item a key moves to, or null when the key isn't ours */
@@ -67,8 +84,16 @@ export const vRoving: Directive<Root> = {
     }
     el.addEventListener('keydown', onKey)
     syncTabStops(el)
-    // the selection can change from outside (a click, a store): keep the tab stop on it
-    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(() => syncTabStops(el)) : undefined
+    revealSelected(el, false)
+    let sel = rovingItems(el).find(isSelected)
+    // the selection can change from outside (a click, a swipe, a store): keep the tab stop on it, and in view
+    const onChange = () => {
+      syncTabStops(el)
+      const now = rovingItems(el).find(isSelected)
+      if (now !== sel) revealSelected(el)
+      sel = now
+    }
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(onChange) : undefined
     mo?.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'aria-checked', 'disabled', 'aria-disabled'] })
     el.__roving = { onKey, mo }
   },

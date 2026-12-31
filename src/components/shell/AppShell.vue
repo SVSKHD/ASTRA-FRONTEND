@@ -55,6 +55,8 @@ const FitnessToolbar = defineAsyncComponent(loadFitnessToolbar)
 // Learning too: nothing of it loads until the tab is opened (or prewarmed while idle)
 const LearningView = defineAsyncComponent(() => import('@/features/learning/LearningView.vue'))
 const LearningToolbar = defineAsyncComponent(() => import('@/features/learning/LearningToolbar.vue'))
+const JournalView = defineAsyncComponent(() => import('@/features/journal/JournalView.vue'))
+const JournalToolbar = defineAsyncComponent(() => import('@/features/journal/JournalToolbar.vue'))
 const prefetchChat = () => void Promise.all([loadChatView(), loadChatToolbar()]).catch(() => {})
 /** /oauth/callback: the OAuth Callback Inspector (its own chunk, signed-in only); the workspace is not mounted or prefetched there */
 const oauthCallback = isCallbackPath()
@@ -98,6 +100,7 @@ const VIEWS: Record<string, [Component, Component]> = {
   chat: [ChatView, ChatToolbar],
   fitness: [FitnessView, FitnessToolbar],
   learning: [LearningView, LearningToolbar],
+  journal: [JournalView, JournalToolbar],
 }
 /** screens mount on first visit and then stay mounted */
 const seen = reactive(new Set<string>([ui.tab]))
@@ -119,7 +122,7 @@ const toolbar = paneMotion({ distance: 14, duration: 380 })
 watch(
   () => ui.tab,
   async (to, from) => {
-    // Alt+1…7 on the storage page goes to that tab
+    // Alt+1…8 on the storage page goes to that tab
     storage.leave()
     seen.add(to)
     await nextTick()

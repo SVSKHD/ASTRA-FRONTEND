@@ -54,7 +54,7 @@ watch(
       <button v-if="!blocked" type="button" class="icon-btn flex-none" aria-label="Refresh" data-tip="Refresh" @click="st.refresh()"><span class="ms text-[21px]">refresh</span></button>
     </header>
 
-    <main class="glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-r1">
+    <main v-swipe-tabs="'Storage sections'" class="glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-r1">
       <div v-if="blocked" class="flex h-full flex-col items-center justify-center gap-2 p-6 text-center" role="status" data-test="blocked">
         <span class="ms text-[36px] text-text3" aria-hidden="true">{{ blocked.icon }}</span>
         <p class="m-0 font-[650]">{{ blocked.title }}</p>

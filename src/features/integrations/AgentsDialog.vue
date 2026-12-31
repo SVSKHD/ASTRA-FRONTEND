@@ -206,7 +206,7 @@ const isMock = useMockAdapters()
 </script>
 
 <template>
-  <GlassDialog name="agents" label="Agents" size="L" tall :scroll="false">
+  <GlassDialog v-swipe-tabs="'Agent panes'" name="agents" label="Agents" size="L" tall :scroll="false">
     <template #header="{ close }">
       <div class="flex flex-none items-center gap-2.5 border-b border-sep pb-3 pl-[18px] pr-3 pt-3.5">
         <button v-if="mob && st.agDetail" aria-label="Back" class="hbtn" @click="st.agDetail = false"><span class="ms text-[20px]">arrow_back</span></button>

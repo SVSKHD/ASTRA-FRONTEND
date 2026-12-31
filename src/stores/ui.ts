@@ -12,6 +12,8 @@ export type DialogName =
   | 'rem' | 'remEdit' | 'scope'
   // calendar
   | 'evt'
+  // trade journal
+  | 'tradeEdit'
   // projects (Timeline tab)
   | 'project' | 'projPick'
   // integrations
@@ -40,7 +42,7 @@ export type DialogName =
   // profile (/profile)
   | 'profileEntry' | 'profileConfirm'
 
-export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat' | 'fitness' | 'learning'
+export type TabId = 'todo' | 'calendar' | 'notes' | 'timeline' | 'chat' | 'fitness' | 'learning' | 'journal'
 export const TABS: { id: TabId; i: string; l: string }[] = [
   { id: 'todo', i: 'checklist', l: 'Todo' },
   { id: 'calendar', i: 'calendar_month', l: 'Calendar' },
@@ -49,6 +51,7 @@ export const TABS: { id: TabId; i: string; l: string }[] = [
   { id: 'chat', i: 'forum', l: 'Chat' },
   { id: 'fitness', i: 'fitness_center', l: 'Fitness' },
   { id: 'learning', i: 'school', l: 'Learning' },
+  { id: 'journal', i: 'candlestick_chart', l: 'Trade journal' },
 ]
 
 /** A tab id this build knows (stored ids from older or newer builds are not trusted). */

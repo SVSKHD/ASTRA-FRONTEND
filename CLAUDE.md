@@ -124,6 +124,14 @@ Contract in `docs/learning-api.md`, status and plan in `docs/learning/TRACKING.m
 - Thinking Orbs keep the library's own ink on their contrast plate; tint only outcomes and the
   provider. Chat's AIActivityBubble is the same orb; never replace it with CSS dots.
 
+## Trade journal tab
+
+Architecture in ARCHITECTURE.md, code in `features/journal/`.
+
+- Trades are Aureon's finance trades; the Calendar shows the same records, never copies.
+- Every figure comes from logged trades: no sample trades, no assumed currency, no estimated profit.
+  A missing Aureon route shows "aren't on this server yet".
+
 ## Places to Visit & trips (Timeline → Places)
 
 Architecture in ARCHITECTURE.md, contract in `docs/places-api.md`.
@@ -165,7 +173,9 @@ Contract in `docs/profile-api.md` (Aureon docs/53-profile.md), code in `features
   `component-map.test.ts` fails the build on a browser `<select>`, native checkbox / radio or
   `window.prompt` / `confirm`.
 - **Keyboard:** every row of tabs takes `v-roving` (← → / Home / End, one tab stop); the main tabs
-  open with Alt+1…7.
+  open with Alt+1…8.
+- **Swipe:** the content a row of tabs switches takes `v-swipe-tabs="'<the row's aria-label>'"`; no arrow
+  buttons to reach tabs. A gesture of its own inside it is marked `data-no-tab-swipe`.
 - Panel radius is `rounded-r1` (also `rounded-r2`, `rounded-r3`). Never `rounded-r`: that is
   Tailwind's "right side only, 4px" and squares the right corners.
 - Polish on top of the existing design; don't restyle it. Prototype-only text (hints for the

@@ -189,7 +189,7 @@ const host = (u: string) => {
 </script>
 
 <template>
-  <GlassDialog name="project" :label="p ? 'Project ' + p.title : 'Project'" size="L" tall :scroll="!!p" body-class="flex flex-col gap-4 px-4 pb-6 pt-3 [&>*]:flex-none">
+  <GlassDialog v-swipe-tabs="'Project'" name="project" :label="p ? 'Project ' + p.title : 'Project'" size="L" tall :scroll="!!p" body-class="flex flex-col gap-4 px-4 pb-6 pt-3 [&>*]:flex-none">
     <template #header="{ close }">
       <div class="flex flex-none items-center gap-2 pb-2 pl-4 pr-3 pt-3">
         <span class="grid h-9 w-9 flex-none place-items-center rounded-xl" :style="{ background: bg, color: c }"><span class="ms text-[20px]">folder_special</span></span>

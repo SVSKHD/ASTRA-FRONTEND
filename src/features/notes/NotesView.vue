@@ -152,7 +152,7 @@ const onKey = (e: KeyboardEvent, id: string) => {
             :key="c.key"
             role="button"
             tabindex="0"
-            class="note-card flex min-h-[150px] min-w-0 cursor-pointer select-none flex-col gap-2 rounded-r2 border border-line bg-glass-strong p-3.5 transition-transform duration-200 hover:-translate-y-0.5"
+            class="note-card flex min-h-[150px] min-w-0 overflow-hidden [overflow-wrap:anywhere] cursor-pointer select-none flex-col gap-2 rounded-r2 border border-line bg-glass-strong p-3.5 transition-transform duration-200 hover:-translate-y-0.5"
             :class="{ picked: sel.active && sel.has(c.key) }"
             :aria-pressed="sel.active ? sel.has(c.key) : undefined"
             v-bind="lp.bind(c.key)"
@@ -173,13 +173,13 @@ const onKey = (e: KeyboardEvent, id: string) => {
               </button>
             </div>
             <div v-if="c.snip" class="clamp-4 text-[.84em] leading-[1.45] text-text2" style="text-wrap: pretty">{{ c.snip }}</div>
-            <div class="flex flex-col gap-[3px]">
+            <div class="flex min-w-0 flex-col gap-[3px]">
               <span
                 v-for="ck in c.checks"
                 :key="ck.key"
-                class="flex items-center gap-1.5 text-[.82em] text-text2"
+                class="flex min-w-0 items-center gap-1.5 text-[.82em] text-text2"
                 :style="{ textDecoration: ck.strike ? 'line-through' : 'none' }"
-                ><span class="ms text-[15px] text-text3">{{ ck.i }}</span>{{ ck.t }}</span
+                ><span class="ms flex-none text-[15px] text-text3">{{ ck.i }}</span><span class="clamp-2 min-w-0">{{ ck.t }}</span></span
               >
             </div>
             <div class="mt-auto flex items-center gap-2 text-[.74em] text-text3">

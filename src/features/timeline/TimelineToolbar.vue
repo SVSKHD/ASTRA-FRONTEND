@@ -23,7 +23,7 @@ const MODES = computed(() => (ui.width < 400 ? ALL.map(({ i: _i, ...o }) => o) :
 </script>
 
 <template>
-  <SegmentedControl v-model="tl.mode" :options="MODES" label="Show" small class="flex-none" />
+  <SegmentedControl v-model="tl.mode" :options="MODES" label="Timeline sections" small class="flex-none" />
   <ProjectsToolbar v-if="tl.mode === 'projects'" />
   <ActivityToolbar v-else-if="tl.mode === 'activity'" />
   <PlacesToolbar v-else />

@@ -33,11 +33,12 @@ const items = computed(() => {
       it, key: it.k + it.id, title: it.title, c, tail, strike: it.done ? 'line-through' : 'none', op: it.done ? 0.5 : 1,
       dot: false, dotFill: 'transparent', icon: '', bg: 'transparent',
       when: it.allDay ? 'All day' : fmtTime(it.time),
-      kind: { task: 'Task', event: 'Event', rem: it.rec ? 'Recurring reminder' : 'Reminder', hol: 'Calendar' }[it.k],
+      kind: { task: 'Task', event: 'Event', rem: it.rec ? 'Recurring reminder' : 'Reminder', trade: 'Trade', hol: 'Calendar' }[it.k],
     }
     if (it.k === 'task') return { ...b, bg: tagSoft(it.h, d), dot: true, dotFill: it.done ? c : 'transparent' }
     if (it.k === 'event') return { ...b, bg: `oklch(${d ? 0.76 : 0.6} .14 ${it.h} / ${d ? 0.36 : 0.26})` }
     if (it.k === 'rem') return { ...b, icon: it.rec ? 'repeat' : 'notifications' }
+    if (it.k === 'trade') return { ...b, bg: tagSoft(it.h, d), icon: 'candlestick_chart' }
     return { ...b, bg: 'var(--fill)', icon: HOLIDAY_ICON[it.hk as Holiday['k']] || 'star', c: 'var(--text2)' }
   })
 })

@@ -10,6 +10,7 @@ import { install as v4 } from './v4'
 import { install as timeline } from './timeline'
 import { install as chat } from './chat'
 import { install as places } from './places'
+import { install as journal } from './journal'
 
 export function installFeatures() {
   todo()
@@ -23,4 +24,5 @@ export function installFeatures() {
   timeline()
   chat()
   places()
+  journal()
 }
