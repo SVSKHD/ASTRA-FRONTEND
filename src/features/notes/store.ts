@@ -108,6 +108,13 @@ export const useNotes = defineStore('notes', () => {
     if (content(n) !== base.v) ws.updNote(n.id, (x) => ({ versions: [{ at: nowStamp(), v: base.v }, ...(x.versions || [])].slice(0, 20) }))
   }
 
+  /** Keep the note as it is now in its version history (before Format changes it). */
+  function keepVersion(id: string) {
+    const n = ws.note(id)
+    if (!n || !content(n).trim() || n.versions?.[0]?.v === content(n)) return
+    ws.updNote(id, (x) => ({ versions: [{ at: nowStamp(), v: content(n) }, ...(x.versions || [])].slice(0, 20) }))
+  }
+
   // ---- create / open / delete --------------------------------------------
   function openNote(id: string) {
     beginEdit(id)
@@ -393,7 +400,7 @@ export const useNotes = defineStore('notes', () => {
 
   return {
     q, tag, layout, showArchived, mdMode, saving, importEl,
-    markSaving, logEdit, updNote, beginEdit, snapNote, openNote, newNote, attach, unlink, deleteNote, createTask, convertNote,
+    markSaving, logEdit, updNote, beginEdit, snapNote, keepVersion, openNote, newNote, attach, unlink, deleteNote, createTask, convertNote,
     mdToTasks, importMarkdown, importFile, exportMd, exportPdf, copyText, consolidate, mergeSources, openMerge, mergeCmd, saveMerge,
     tagMenu,
   }

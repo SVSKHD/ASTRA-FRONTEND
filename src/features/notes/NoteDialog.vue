@@ -6,7 +6,7 @@ import LiquidIndicator from '@/components/ui/LiquidIndicator.vue'
  * contenteditable editor (innerHTML set on open, read on input). A version is
  * kept on close when the content changed.
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useUi } from '@/stores/ui'
 import { useWorkspace } from '@/stores/workspace'
@@ -21,7 +21,10 @@ import { consOf, fDT, useNotes, type MdMode } from './store'
 import MarkdownPreview from './MarkdownPreview.vue'
 import MarkdownImport from './MarkdownImport.vue'
 import MarkdownVisual from './MarkdownVisual.vue'
-import { VISUAL_TOOLS } from './mdVisual'
+import { editorToMd, mdToEditor, VISUAL_TOOLS } from './mdVisual'
+import { formatLocal, inserted, sameWords } from './format'
+import { formatWithGemini, gemini } from './formatAi'
+import { useSettings } from '@/stores/settings'
 
 const props = defineProps<{ id?: string; taskId?: string }>()
 const ui = useUi()
@@ -131,6 +134,104 @@ function refresh() {
   else ui.toast('No linked task to refresh from', 'info')
 }
 const visual = ref<InstanceType<typeof MarkdownVisual> | null>(null)
+
+// ---- format --------------------------------------------------------------------
+/**
+ * Lays the note out (headings, lists, paragraphs) without changing a word: Gemini labels the
+ * lines, format.ts builds the Markdown; without Gemini the same is done by rules on this device.
+ */
+const settings = useSettings()
+const formatting = ref(false)
+let stopFormat: AbortController | null = null
+/** text pasted a moment ago, laid out on this device: Gemini can do it better, if asked */
+const pasted = ref<{ text: string; from: number; to: number; md: string } | null>(null)
+watch(nid, () => {
+  stopFormat?.abort()
+  pasted.value = null
+})
+onBeforeUnmount(() => stopFormat?.abort())
+
+async function layout(src: string, tables = true): Promise<{ md: string; by: string } | null> {
+  const ctrl = (stopFormat = new AbortController())
+  formatting.value = true
+  try {
+    if (!settings.s.aiOn) return { md: formatLocal(src, { tables }), by: 'on this device' }
+    return { md: (await formatWithGemini(src, { tables, signal: ctrl.signal })).md, by: 'with Gemini' }
+  } catch (e) {
+    if (ctrl.signal.aborted) return null
+    return { md: formatLocal(src, { tables }), by: 'on this device · ' + (e as Error).message }
+  } finally {
+    if (stopFormat === ctrl) formatting.value = false
+  }
+}
+const stored = (id: string) => {
+  const x = ws.note(id)
+  return x ? (x.kind === 'md' ? x.md || '' : x.body) : null
+}
+/** write the new layout, with Undo while nothing else has changed */
+function putLayout(id: string, was: string, now: string, by: string) {
+  const write = (v: string) => {
+    const md = ws.note(id)?.kind === 'md'
+    notes.updNote(id, md ? { md: v } : { body: v })
+    if (id !== nid.value) return
+    if (md) visual.value?.show(v)
+    touch()
+  }
+  notes.keepVersion(id)
+  write(now)
+  ui.toast('Formatted ' + by, 'format_paint', () => (stored(id) === now ? write(was) : ui.toast('The note changed since · the earlier text is in Version history', 'info')))
+}
+async function formatNote() {
+  if (formatting.value || !n.value) return
+  visual.value?.save()
+  pasted.value = null
+  const id = nid.value
+  const was = stored(id) ?? ''
+  let src = was
+  if (!isMd.value) {
+    const box = document.createElement('div')
+    box.innerHTML = was
+    if (box.querySelector('img,table,video,iframe,u,[style*="underline"]')) return ui.toast('This note has images, tables or underlining that Format can’t keep, so nothing was changed', 'info')
+    // line breaks are lines of their own here
+    box.querySelectorAll('br').forEach((b) => b.closest('li,pre') || b.replaceWith('\u2028'))
+    src = editorToMd(box).replace(/[ \t]*\u2028[ \t]*/g, '\n')
+  }
+  if (!src.trim()) return ui.toast('Nothing to format yet', 'info')
+  const r = await layout(src, isMd.value)
+  if (!r) return
+  if (stored(id) !== was) return ui.toast('The note changed while it was being formatted, so nothing was replaced', 'info')
+  const now = ws.note(id)?.kind === 'md' ? r.md : mdToEditor(r.md)
+  if (now === was) return ui.toast('Already formatted ' + r.by, 'check_circle')
+  putLayout(id, was, now, r.by)
+}
+async function onPasted(p: { text: string; before: string; after: string }) {
+  const at = inserted(p.before, p.after)
+  const md = p.after.slice(at.from, at.to)
+  // pasted into the middle of a line: that line's own words are not part of the paste
+  if (!settings.s.aiOn || !sameWords(p.text, md)) return void (pasted.value = null)
+  const id = nid.value
+  const g = await gemini().catch(() => null)
+  if (!g || id !== nid.value) return
+  pasted.value = { text: p.text, ...at, md }
+  if (settings.s.notesAiFormat) void formatPasted()
+}
+async function formatPasted(always = false) {
+  const p = pasted.value
+  if (!p || formatting.value) return
+  if (always) settings.set('notesAiFormat', true)
+  const id = nid.value
+  const r = await layout(p.text)
+  pasted.value = null
+  if (!r || id !== nid.value) return
+  visual.value?.save()
+  const was = stored(id) ?? ''
+  // typing went on meanwhile: the pasted part must still be there, once, as it was
+  const from = was.slice(p.from, p.to) === p.md ? p.from : was.indexOf(p.md)
+  if (from < 0 || (from !== p.from && was.indexOf(p.md, from + 1) >= 0)) return ui.toast('You edited the pasted text, so its layout was left as it is', 'info')
+  const now = was.slice(0, from) + r.md + was.slice(from + p.md.length)
+  if (now !== was) putLayout(id, was, now, r.by)
+  else ui.toast('Formatted ' + r.by, 'format_paint')
+}
 const words = computed(() => mdPlain(n.value?.md).split(' ').filter(Boolean).length + ' words')
 
 // ---- checklist, files, tags, reminders, links ------------------------------
@@ -236,6 +337,10 @@ const close = () => ui.close('note')
         >
           <span class="ms text-[19px]">{{ f[0] }}</span>
         </button>
+        <span class="min-w-2 flex-1" />
+        <button class="chip flex-none" :disabled="formatting" :aria-busy="formatting" data-tip="Lay out headings, lists and paragraphs with Gemini · your words stay the same" data-format-note @mousedown.prevent @click="formatNote">
+          <span class="ms text-[17px]" :class="{ 'animate-spin': formatting }">{{ formatting ? 'progress_activity' : 'format_paint' }}</span>{{ formatting ? 'Formatting…' : 'Format' }}
+        </button>
       </div>
       <div v-else class="flex flex-none items-center gap-0.5 overflow-x-auto border-b border-sep px-3 py-1.5 [scrollbar-width:none]">
         <div role="group" aria-label="Editor mode" class="has-liquid relative flex flex-none gap-0.5 rounded-[10px] bg-fill p-0.5">
@@ -254,6 +359,9 @@ const close = () => ui.close('note')
             <span class="ms text-[18px]">{{ b[1] }}</span>
           </button>
         </div>
+        <button class="chip ml-1.5 flex-none" :disabled="formatting" :aria-busy="formatting" data-tip="Lay out headings, lists and paragraphs with Gemini · your words stay the same" data-format-note @mousedown.prevent @click="formatNote">
+          <span class="ms text-[17px]" :class="{ 'animate-spin': formatting }">{{ formatting ? 'progress_activity' : 'format_paint' }}</span>{{ formatting ? 'Formatting…' : 'Format' }}
+        </button>
         <template v-if="mode === 'visual'">
           <span class="mx-1.5 h-5 w-px flex-none bg-sep" aria-hidden="true" />
           <button
@@ -333,7 +441,13 @@ const close = () => ui.close('note')
               {{ ws.noteTitle(id) }}
             </button>
           </div>
-          <MarkdownVisual v-if="mode === 'visual'" ref="visual" :key="nid" :model-value="n.md || ''" :writing="`note:${nid}:visual`" @update:model-value="setMd" />
+          <div v-if="pasted && !formatting" role="status" class="flex flex-wrap items-center gap-2 rounded-r3 bg-fill px-3 py-2 text-[.84em]" data-pasted-bar>
+            <span class="min-w-[180px] flex-1 text-text2">Pasted text was laid out on this device. Gemini can do it better: the text goes to Google through Aureon.</span>
+            <button class="chip" data-pasted-format @mousedown.prevent @click="formatPasted()">Format with Gemini</button>
+            <button class="chip" data-tip="Every time you paste plain text into a note · turn off in Settings" data-pasted-always @mousedown.prevent @click="formatPasted(true)">Always</button>
+            <button class="icon-btn" aria-label="Dismiss" @click="pasted = null"><span class="ms text-[18px]">close</span></button>
+          </div>
+          <MarkdownVisual v-if="mode === 'visual'" ref="visual" :key="nid" :model-value="n.md || ''" :writing="`note:${nid}:visual`" @update:model-value="setMd" @pasted="onPasted" />
           <div v-else class="grid items-start gap-3.5" :style="{ gridTemplateColumns: mode === 'split' ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)' }">
             <textarea
               v-if="mode !== 'preview'"

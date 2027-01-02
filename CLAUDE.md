@@ -57,6 +57,13 @@ server" and never fakes it.
   checked, never other records, ids or metadata. Do not log the text.
 - Offsets: the server speaks Unicode code points, the app UTF-16; convert, then re-check `original`.
 
+## Formatting notes
+
+- Format changes layout only, never a word: AI answers labels per line (`features/notes/formatAi.ts`),
+  the app builds the Markdown and `sameWords` must pass. Never insert AI-written text into a note here.
+- Pasted text goes to Gemini only on a tap, or after the person chose "Always" (`notesAiFormat`, off by
+  default). Say whether Gemini or this device did it. Keep a version and offer Undo.
+
 ## AI workspace (Chat tab)
 
 Architecture in ARCHITECTURE.md, contract in `docs/ai-workspace-api.md`.
