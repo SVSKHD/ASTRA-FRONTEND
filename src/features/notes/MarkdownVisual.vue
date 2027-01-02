@@ -9,11 +9,13 @@
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { formatLocal, looksMarkdown } from './format'
+import { createTracker } from './autoFormat'
+import type { Label } from './format'
 import { editorToMd, mdToEditor, type VisualCmd } from './mdVisual'
 import { htmlToMd } from './pasteHtml'
 
-const props = defineProps<{ modelValue: string; placeholder?: string; /** writing assistant editor id (explicit opt-in) */ writing?: string }>()
-const emit = defineEmits<{ 'update:modelValue': [string]; /** plain text was pasted and laid out here: the note before and after */ pasted: [{ text: string; before: string; after: string }] }>()
+const props = defineProps<{ modelValue: string; placeholder?: string; /** writing assistant editor id (explicit opt-in) */ writing?: string; /** formats finished lines after a typing pause; null = not now */ auto?: ((lines: string[], signal: AbortSignal) => Promise<(Label | undefined)[] | null>) | null }>()
+const emit = defineEmits<{ 'update:modelValue': [string]; /** plain text was pasted and laid out here: the note before and after */ pasted: [{ text: string; before: string; after: string }]; /** lines were formatted while typing */ formatted: [undo: () => void] }>()
 
 const el = ref<HTMLElement | null>(null)
 let last = props.modelValue
@@ -21,11 +23,73 @@ let last = props.modelValue
 let base = ''
 let timer: ReturnType<typeof setTimeout> | undefined
 
+// ── formatting while typing ──
+const PAUSE = 2500
+/** the chat route allows about 10 requests a minute, shared with Chat */
+const EVERY = 12_000
+const tracker = createTracker(() => el.value)
+let autoTimer: ReturnType<typeof setTimeout> | undefined
+let autoRun: AbortController | null = null
+let autoAt = 0
+const caretNode = () => {
+  const n = document.activeElement === el.value ? window.getSelection()?.anchorNode : null
+  return n && el.value?.contains(n) ? n : null
+}
+function autoSoon(ms = PAUSE) {
+  clearTimeout(autoTimer)
+  if (props.auto) autoTimer = setTimeout(autoFormat, Math.max(ms, autoAt + EVERY - Date.now()))
+}
+/** Gemini didn't answer: no more tries for two minutes */
+const rest = () => void (autoAt = Date.now() + 120_000)
+async function autoFormat() {
+  const picked = window.getSelection()
+  // never under a selection, or while a word is being composed (IME)
+  if (!props.auto || autoRun || composing.value || (caretNode() && picked && !picked.isCollapsed)) return
+  const ask = tracker.collect(caretNode())
+  if (!ask) return
+  const ctrl = (autoRun = new AbortController())
+  autoAt = Date.now()
+  try {
+    const labels = await props.auto(ask.lines, ctrl.signal)
+    if (ctrl.signal.aborted || !el.value) return
+    if (!labels) return rest()
+    const undo = tracker.apply(ask, labels, caretNode())
+    // what was finished meanwhile gets its turn
+    autoSoon()
+    if (!undo) return
+    save()
+    emit('formatted', () => {
+      if (!el.value) return
+      undo()
+      save()
+    })
+  } catch {
+    // formatting by itself stays quiet; the Format button says what is wrong
+    rest()
+  } finally {
+    autoRun = null
+  }
+}
+const composing = ref(false)
+onBeforeUnmount(() => {
+  clearTimeout(autoTimer)
+  autoRun?.abort()
+})
+watch(
+  () => props.auto,
+  (v) => {
+    if (v) return
+    clearTimeout(autoTimer)
+    autoRun?.abort()
+  },
+)
+
 function render(md: string) {
   if (!el.value) return
   el.value.innerHTML = mdToEditor(md) || '<p><br></p>'
   last = md
   base = editorToMd(el.value)
+  tracker.baseline()
 }
 const INLINE_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'S', 'STRIKE', 'DEL', 'CODE', 'A', 'SPAN', 'IMG', 'BR', 'U', 'FONT'])
 /** Every top-level piece is a block: stray text / inline nodes are wrapped in a paragraph. */
@@ -203,6 +267,7 @@ function onInput(e: Event) {
   }
   fixTasks()
   saveSoon()
+  autoSoon()
 }
 /** Enter on an empty list item leaves the list (a checkbox doesn't count as content). */
 function leaveList(li: HTMLElement) {
@@ -287,6 +352,7 @@ function onPaste(e: ClipboardEvent) {
     normalizeRoot()
     fixTasks()
     save()
+    tracker.baseline()
     emit('pasted', { text, before, after: last })
     return
   }
@@ -296,6 +362,11 @@ function onPaste(e: ClipboardEvent) {
   else document.execCommand('insertText', false, text)
   fixTasks()
   saveSoon()
+  if (rich !== null || /\n/.test(text)) tracker.baseline()
+}
+function onBlur() {
+  save()
+  autoSoon(600)
 }
 function onFocus() {
   document.execCommand('defaultParagraphSeparator', false, 'p')
@@ -430,7 +501,9 @@ defineExpose({ cmd, save, show })
     @click="onClick"
     @paste="onPaste"
     @focus="onFocus"
-    @blur="save"
+    @blur="onBlur"
+    @compositionstart="composing = true"
+    @compositionend="composing = false"
   />
 </template>
 

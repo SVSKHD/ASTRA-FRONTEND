@@ -37,6 +37,8 @@ const note = computed(() =>
     ? 'The server checks your password, then the value goes to your clipboard and shows for a minute. It is never stored in the browser; the copy is recorded by key name only.'
     : pend.value?.action === 'reveal'
     ? 'The server checks your password before it shows a credential. The value stays on screen for a minute, is never stored in the browser, and the reveal is recorded by key name only.'
+    : pend.value?.action === 'edit'
+    ? 'Enter the password you sign in with, not the key. You enter the new value in the next step. The password is sent once and never stored.'
     : 'The server checks your password before it changes a credential. It is sent once with this change and never stored.',
 )
 

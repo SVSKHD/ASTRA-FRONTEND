@@ -61,8 +61,10 @@ server" and never fakes it.
 
 - Format changes layout only, never a word: AI answers labels per line (`features/notes/formatAi.ts`),
   the app builds the Markdown and `sameWords` must pass. Never insert AI-written text into a note here.
-- Pasted text goes to Gemini only on a tap, or after the person chose "Always" (`notesAiFormat`, off by
-  default). Say whether Gemini or this device did it. Keep a version and offer Undo.
+- Auto-format (`notesAutoFormat`, **on by default**, owner decision 2027-01-02) sends what is typed or
+  pasted in a note to Gemini; the Auto chip and Settings turn it off. Text that was already in a note is
+  sent only when Format is pressed. Never touch the line with the caret, and never redo a layout the
+  person undid. Say whether Gemini or this device did it, and offer Undo.
 
 ## AI workspace (Chat tab)
 
