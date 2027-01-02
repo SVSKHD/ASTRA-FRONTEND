@@ -39,6 +39,8 @@ export interface WorkspaceSettings {
   writingStyle: 'neutral' | 'professional' | 'friendly' | 'concise' | string
   /** typing pause before an automatic check, ms */
   writingDelay: number
+  /** Notes: lay out pasted text with Gemini without asking each time (off until "Always" is chosen) */
+  notesAiFormat: boolean
   /**
    * GitHub branches archived in this app (hidden from the Branches pane; still on GitHub):
    * repo id → branch names. Synced with the other settings, so every device agrees.
@@ -70,6 +72,7 @@ export const useSettings = defineStore('settings', () => {
     snooze: '10m', ai: 'http://ai.local:8700', aiOn: true, provider: 'aureon', mSpell: 'aureon-lite', mGrammar: 'aureon-lite',
     mMerge: 'claude-sonnet', mVoice: 'aureon-voice', mTask: 'llama3.1-8b',
     writingOn: false, writingMode: 'manual', writingSpell: true, writingGrammar: true, writingSentences: false, writingStyle: 'neutral', writingDelay: 1500,
+    notesAiFormat: false,
     ghArchived: {},
     aiVocabulary: ['Astra', 'Aureon', 'Aquakart', 'Spasta', 'Kratos', 'Jenkins', 'GitHub', 'cTrader', 'MT5', 'XAUUSD'],
     fitnessUnit: 'kg', fitnessLength: 'cm', fitnessRest: 90, fitnessAutoRest: true, fitnessAwake: true,

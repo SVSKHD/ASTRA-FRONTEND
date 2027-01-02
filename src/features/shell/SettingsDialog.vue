@@ -115,6 +115,7 @@ const groups = computed<Group[]>(() => {
               sel('mTask', 'Task analysis', M),
             ]
           : []),
+        tg('notesAiFormat', 'Format pasted notes with Gemini', st.notesAiFormat ? 'On · plain text you paste into a note is sent to Gemini through Aureon for its layout' : 'Off · pasted text is laid out on this device; Gemini only when you tap it'),
         tg('writingOn', 'Writing assistant', writingSub.value),
         ...(st.writingOn
           ? [

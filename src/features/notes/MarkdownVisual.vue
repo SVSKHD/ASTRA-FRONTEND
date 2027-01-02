@@ -5,22 +5,27 @@
  *
  * Typing shortcuts at the start of a line: "# " "## " "### " headings, "- " or "* " bullets,
  * "1. " numbers, "[] " or "[ ] " checklist, "> " quote; "```" + Enter code block, "---" + Enter rule.
- * Pasting Markdown pastes it formatted.
+ * Pasting Markdown, formatted text (a web page, Word) or several plain lines pastes it formatted.
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { formatLocal, looksMarkdown } from './format'
 import { editorToMd, mdToEditor, type VisualCmd } from './mdVisual'
+import { htmlToMd } from './pasteHtml'
 
 const props = defineProps<{ modelValue: string; placeholder?: string; /** writing assistant editor id (explicit opt-in) */ writing?: string }>()
-const emit = defineEmits<{ 'update:modelValue': [string] }>()
+const emit = defineEmits<{ 'update:modelValue': [string]; /** plain text was pasted and laid out here: the note before and after */ pasted: [{ text: string; before: string; after: string }] }>()
 
 const el = ref<HTMLElement | null>(null)
 let last = props.modelValue
+/** what the editor turns back into while nothing has been edited: never saved over the note */
+let base = ''
 let timer: ReturnType<typeof setTimeout> | undefined
 
 function render(md: string) {
   if (!el.value) return
   el.value.innerHTML = mdToEditor(md) || '<p><br></p>'
   last = md
+  base = editorToMd(el.value)
 }
 const INLINE_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'S', 'STRIKE', 'DEL', 'CODE', 'A', 'SPAN', 'IMG', 'BR', 'U', 'FONT'])
 /** Every top-level piece is a block: stray text / inline nodes are wrapped in a paragraph. */
@@ -106,8 +111,8 @@ function save() {
   clearTimeout(timer)
   if (!el.value) return
   const md = editorToMd(el.value)
-  if (md === last) return
-  last = md
+  if (md === last || md === base) return
+  last = base = md
   emit('update:modelValue', md)
 }
 const saveSoon = () => {
@@ -271,8 +276,23 @@ function onPaste(e: ClipboardEvent) {
   const text = e.clipboardData?.getData('text/plain') ?? ''
   if (!text) return
   e.preventDefault()
-  // Markdown (or several lines) pastes formatted; one plain line pastes as text
-  if (/\n/.test(text) || /(^|\s)(#{1,6}\s|[-*]\s|\d+\.\s|>\s|```)|\*\*|\[[^\]]+\]\(/.test(text)) document.execCommand('insertHTML', false, mdToEditor(text))
+  if (currentBlock()?.tagName === 'PRE') {
+    document.execCommand('insertText', false, text)
+    return saveSoon()
+  }
+  const rich = htmlToMd(e.clipboardData?.getData('text/html') ?? '', text)
+  if (rich === null && !looksMarkdown(text) && (/\n\s*\S/.test(text.trim()) || text.length > 300)) {
+    const before = editorToMd(el.value!)
+    document.execCommand('insertHTML', false, mdToEditor(formatLocal(text)))
+    normalizeRoot()
+    fixTasks()
+    save()
+    emit('pasted', { text, before, after: last })
+    return
+  }
+  // Markdown pastes formatted; one plain line pastes as text
+  if (rich !== null) document.execCommand('insertHTML', false, mdToEditor(rich))
+  else if (/\n/.test(text) || /(^|\s)(#{1,6}\s|[-*]\s|\d+\.\s|>\s|```)|\*\*|\[[^\]]+\]\(/.test(text)) document.execCommand('insertHTML', false, mdToEditor(text))
   else document.execCommand('insertText', false, text)
   fixTasks()
   saveSoon()
@@ -379,7 +399,13 @@ function closeLink() {
   linkRange = null
 }
 
-defineExpose({ cmd, save })
+/** show Markdown written elsewhere (Format), even while the editor has the caret */
+function show(md: string) {
+  clearTimeout(timer)
+  render(md)
+}
+
+defineExpose({ cmd, save, show })
 </script>
 
 <template>

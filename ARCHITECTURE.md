@@ -146,6 +146,20 @@ Independent of every other feature; nothing in it names a provider.
   no-store` on the response shows that location is live.
 - Not supported: `response_mode=form_post` (a static page can't receive a POST).
 
+## Formatting notes
+
+- `features/notes/format.ts` (pure): splits text into lines, gives each a label (heading, paragraph,
+  list item…) and builds the Markdown from the original words. `sameWords` rejects any result whose
+  letters or digits differ. Code, tables, quotes, math and existing lists are kept.
+- `formatAi.ts`: Gemini answers only labels ("3 h2"), never text, so Aureon's redaction
+  (`[NAME]`) or a reworded sentence can't reach the note. It uses `/api/ai/chat` with
+  `provider: google`, no tools and no context, and deletes that conversation afterwards.
+- Without Gemini (or when it fails) the same builder runs on labels from rules on the device, and the
+  message says so.
+- Paste (`MarkdownVisual`): formatting copied from a page is converted (`pasteHtml.ts`), plain lines
+  are laid out on the device, and Gemini is offered for the pasted part only. "Always"
+  (`settings.notesAiFormat`, off by default) skips the question. Each run can be undone and keeps a version.
+
 ## Writing assistant
 
 `features/writing-assistant/`: one engine (`engine.ts`, Pinia) for every editor that opts in with
