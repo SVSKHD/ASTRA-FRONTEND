@@ -23,7 +23,7 @@ import MarkdownImport from './MarkdownImport.vue'
 import MarkdownVisual from './MarkdownVisual.vue'
 import { editorToMd, mdToEditor, VISUAL_TOOLS } from './mdVisual'
 import { formatLocal, inserted, sameWords } from './format'
-import { formatWithGemini, gemini } from './formatAi'
+import { formatWithGemini, gemini, labelBlocks } from './formatAi'
 import { useSettings } from '@/stores/settings'
 
 const props = defineProps<{ id?: string; taskId?: string }>()
@@ -213,12 +213,12 @@ async function onPasted(p: { text: string; before: string; after: string }) {
   const g = await gemini().catch(() => null)
   if (!g || id !== nid.value) return
   pasted.value = { text: p.text, ...at, md }
-  if (settings.s.notesAiFormat) void formatPasted()
+  if (settings.s.notesAutoFormat) void formatPasted()
 }
 async function formatPasted(always = false) {
   const p = pasted.value
   if (!p || formatting.value) return
-  if (always) settings.set('notesAiFormat', true)
+  if (always) settings.set('notesAutoFormat', true)
   const id = nid.value
   const r = await layout(p.text)
   pasted.value = null
@@ -231,6 +231,14 @@ async function formatPasted(always = false) {
   const now = was.slice(0, from) + r.md + was.slice(from + p.md.length)
   if (now !== was) putLayout(id, was, now, r.by)
   else ui.toast('Formatted ' + r.by, 'format_paint')
+}
+/** while typing: Gemini labels the finished lines, the editor reshapes them (autoFormat.ts) */
+const auto = computed(() => (settings.s.aiOn && settings.s.notesAutoFormat && !formatting.value ? labelBlocks : null))
+const onFormatted = (undo: () => void) => ui.toast('Formatted with Gemini', 'format_paint', undo)
+function toggleAuto() {
+  const on = !settings.s.notesAutoFormat
+  settings.set('notesAutoFormat', on)
+  ui.toast(on ? 'Auto-format on · finished lines and pasted text go to Gemini through Aureon' : 'Auto-format off · press Format when you want it', 'format_paint')
 }
 const words = computed(() => mdPlain(n.value?.md).split(' ').filter(Boolean).length + ' words')
 
@@ -362,6 +370,19 @@ const close = () => ui.close('note')
         <button class="chip ml-1.5 flex-none" :disabled="formatting" :aria-busy="formatting" data-tip="Lay out headings, lists and paragraphs with Gemini · your words stay the same" data-format-note @mousedown.prevent @click="formatNote">
           <span class="ms text-[17px]" :class="{ 'animate-spin': formatting }">{{ formatting ? 'progress_activity' : 'format_paint' }}</span>{{ formatting ? 'Formatting…' : 'Format' }}
         </button>
+        <button
+          v-if="mode === 'visual'"
+          class="chip ml-1 flex-none"
+          :aria-pressed="settings.s.notesAutoFormat"
+          :style="settings.s.notesAutoFormat ? { background: 'var(--accent-soft)', color: 'var(--accent)' } : undefined"
+          aria-label="Format automatically while I type"
+          data-tip="Format automatically while I type and paste, with Gemini"
+          data-format-auto
+          @mousedown.prevent
+          @click="toggleAuto"
+        >
+          Auto
+        </button>
         <template v-if="mode === 'visual'">
           <span class="mx-1.5 h-5 w-px flex-none bg-sep" aria-hidden="true" />
           <button
@@ -447,7 +468,7 @@ const close = () => ui.close('note')
             <button class="chip" data-tip="Every time you paste plain text into a note · turn off in Settings" data-pasted-always @mousedown.prevent @click="formatPasted(true)">Always</button>
             <button class="icon-btn" aria-label="Dismiss" @click="pasted = null"><span class="ms text-[18px]">close</span></button>
           </div>
-          <MarkdownVisual v-if="mode === 'visual'" ref="visual" :key="nid" :model-value="n.md || ''" :writing="`note:${nid}:visual`" @update:model-value="setMd" @pasted="onPasted" />
+          <MarkdownVisual v-if="mode === 'visual'" ref="visual" :key="nid" :model-value="n.md || ''" :writing="`note:${nid}:visual`" @update:model-value="setMd" :auto="auto" @pasted="onPasted" @formatted="onFormatted" />
           <div v-else class="grid items-start gap-3.5" :style="{ gridTemplateColumns: mode === 'split' ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)' }">
             <textarea
               v-if="mode !== 'preview'"

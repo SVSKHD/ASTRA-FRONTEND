@@ -157,8 +157,11 @@ Independent of every other feature; nothing in it names a provider.
 - Without Gemini (or when it fails) the same builder runs on labels from rules on the device, and the
   message says so.
 - Paste (`MarkdownVisual`): formatting copied from a page is converted (`pasteHtml.ts`), plain lines
-  are laid out on the device, and Gemini is offered for the pasted part only. "Always"
-  (`settings.notesAiFormat`, off by default) skips the question. Each run can be undone and keeps a version.
+  are laid out on the device, then by Gemini for the pasted part only (asked first when Auto is off).
+  Each run can be undone and keeps a version.
+- While typing (`autoFormat.ts`, visual editor): after a 2.5 s pause, at most every 12 s, paragraphs
+  written since the note was opened are labelled by Gemini and reshaped in place by moving their nodes.
+  The caret's paragraph is skipped and each paragraph is judged once. `settings.notesAutoFormat`, on by default.
 
 ## Writing assistant
 

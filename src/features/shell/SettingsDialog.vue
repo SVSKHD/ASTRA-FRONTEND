@@ -12,6 +12,7 @@ import GlassDialog from '@/components/ui/GlassDialog.vue'
 import SwitchToggle from '@/components/ui/SwitchToggle.vue'
 import { useShell } from './store'
 import { useWriting } from '@/features/writing-assistant/engine'
+import { geminiStatus, pickModel, type GeminiStatus } from '@/features/notes/formatAi'
 import { useLegacyImport } from '@/stores/legacyImport'
 
 const props = defineProps<{ section?: string | null }>()
@@ -37,6 +38,15 @@ const writingSub = computed(() => {
   if (c.state === 'unsupported') return 'Not available on this Aureon server yet'
   if (c.state === 'off') return c.reason || 'Turned off on the Aureon server'
   return c.reason || 'Aureon is not reachable'
+})
+/** whether Gemini really is ready to format notes, as Aureon reports it */
+const geminiState = ref<GeminiStatus | null>(null)
+onMounted(() => void geminiStatus().then((x) => (geminiState.value = x), () => (geminiState.value = { info: null, why: 'Aureon is not reachable' })))
+const formatSub = computed(() => {
+  if (!settings.s.notesAutoFormat) return 'Off · notes are formatted only when you press Format'
+  const g = geminiState.value
+  if (!g) return 'Connecting to Aureon…'
+  return g.info ? `On · what you type or paste in a note is laid out by ${pickModel(g.info)}, sent to Google through Aureon` : 'Waiting · ' + g.why
 })
 const pl = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 const legacyRow = computed<Row>(() => {
@@ -115,7 +125,7 @@ const groups = computed<Group[]>(() => {
               sel('mTask', 'Task analysis', M),
             ]
           : []),
-        tg('notesAiFormat', 'Format pasted notes with Gemini', st.notesAiFormat ? 'On · plain text you paste into a note is sent to Gemini through Aureon for its layout' : 'Off · pasted text is laid out on this device; Gemini only when you tap it'),
+        tg('notesAutoFormat', 'Format notes automatically', formatSub.value),
         tg('writingOn', 'Writing assistant', writingSub.value),
         ...(st.writingOn
           ? [
